@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multicompartment Models | PharmKinetix</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Atkinson+Hyperlegible+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --crimson:#981E32; --crimson-dark:#7a1828; --crimson-tint:#f6e3e7;
+  --gray:#5E6A71; --gray-tint:#eceff0; --ink:#1d2327; --line:#d3d8db; --bg:#f7f8f8;
+  --blue:#1f5f99; --teal:#1f7a6d; --good:#1d6b3a; --bad:#a3262a; --warn:#8a5a00;
+  --mono:'Atkinson Hyperlegible Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5;font-size:16px}
+.sticky-top{position:sticky;top:0;z-index:20}
+header{background:var(--crimson);color:#fff;padding:10px 28px}
+header .header-row{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+header .header-logo{height:34px;width:auto;flex-shrink:0}
+header .eyebrow{font-size:.78rem;color:#f1cdd4;margin:0 0 2px;text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+header h1{margin:0;font-size:1.35rem;line-height:1.3}
+nav.tabs{display:flex;background:#3f484d;overflow-x:auto}
+nav.tabs button{flex:0 0 auto;padding:12px 20px;border:none;background:transparent;color:#d8dde0;font:inherit;font-size:.92rem;cursor:pointer;border-bottom:3px solid transparent}
+nav.tabs button:hover{background:rgba(255,255,255,.06)}
+nav.tabs button[aria-selected="true"]{background:var(--bg);color:var(--crimson-dark);font-weight:700;border-bottom:3px solid var(--crimson)}
+.twocol{display:grid;grid-template-columns:380px 1fr;gap:20px;align-items:stretch}
+#sim-chart{max-height:350px;width:auto;max-width:100%;display:block;margin:0 auto}
+.sticky-chart .bars{margin-top:6px}
+.sticky-chart{position:sticky;top:var(--sticky-offset,90px)}
+@media (max-width:900px){.twocol{grid-template-columns:1fr}.sticky-chart{position:static}}
+.twocol .frow{grid-template-columns:1fr 100px 44px}
+.twocol .controls{gap:8px 18px}
+main{max-width:1180px;margin:0 auto;padding:20px 16px 60px}
+section.tab{display:none}
+section.tab.active{display:block}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:18px}
+.card h2{margin:0 0 8px;font-size:21px;color:var(--crimson)}
+.card h3{margin:14px 0 6px;font-size:17px;color:var(--ink)}
+.card h3:first-child{margin-top:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+.eq{font-family:var(--mono);background:var(--gray-tint);border-left:4px solid var(--gray);padding:8px 12px;margin:8px 0;border-radius:4px;font-size:15px;overflow-x:auto}
+.eq small{font-family:'Atkinson Hyperlegible',sans-serif;color:var(--gray);margin-left:8px}
+.callout{border-left:4px solid var(--crimson);background:var(--crimson-tint);padding:10px 14px;border-radius:4px;margin:12px 0}
+.callout.ref{border-left-color:var(--gray);background:var(--gray-tint)}
+.callout b.t{display:block;margin-bottom:2px}
+details{margin:10px 0}
+summary{cursor:pointer;font-weight:700;color:var(--crimson)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:right}
+th:first-child,td:first-child{text-align:left}
+thead th{background:var(--gray-tint);color:var(--ink);font-weight:700}
+td.num{font-family:var(--mono)}
+tr.sel td{background:var(--crimson-tint)}
+.frow{display:grid;grid-template-columns:1fr 110px 44px;gap:4px 8px;align-items:center;margin-bottom:8px}
+.frow label{grid-column:1/2;font-size:14px}
+.frow input[type=number]{grid-column:2/3;width:100%;font:inherit;font-family:var(--mono);padding:4px 6px;border:1px solid var(--line);border-radius:4px}
+.frow .unit{grid-column:3/4;font-size:13px;color:var(--gray)}
+.frow input[type=range]{grid-column:1/4;width:100%;accent-color:var(--crimson)}
+.controls{display:flex;gap:14px 22px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+[hidden]{display:none!important}
+.controls label{font-size:14px;display:inline-block}
+.controls label input,.controls label select{margin:0 4px;vertical-align:middle}
+.chartbox .legend svg{width:34px;height:10px;display:inline-block;flex:none}
+.legend .lg span{display:inline}
+select,input[type=number].plain{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:4px;background:#fff}
+button{font:inherit;cursor:pointer}
+button.primary,button.sec{border-radius:6px;padding:7px 14px;font-size:15px}
+button.primary{background:var(--crimson);color:#fff;border:1px solid var(--crimson)}
+button.primary:hover{background:var(--crimson-dark)}
+button.sec,.btnrow button:not(.primary){background:#fff;color:var(--crimson);border:1px solid var(--crimson);border-radius:6px;padding:7px 14px;font-size:15px}
+button.sec:hover,.btnrow button:not(.primary):hover{background:var(--crimson-tint)}
+.chartbox svg{width:100%;height:auto;display:block;background:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;margin:4px 0 6px;color:var(--ink)}
+.legend .lg{display:flex;align-items:center;gap:6px}
+.note{font-size:14px;color:var(--gray)}
+.qrow{display:grid;grid-template-columns:1fr 280px;gap:8px 16px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line)}
+@media(max-width:700px){.qrow{grid-template-columns:1fr}}
+.inp{display:flex;align-items:center;gap:8px}
+.inp input{width:130px;font:inherit;font-family:var(--mono);padding:5px 7px;border:1px solid var(--line);border-radius:4px}
+.inp .unit{color:var(--gray);font-size:14px;min-width:46px}
+.res{font-size:14px;font-weight:700}
+.res.good,.fb.good{color:var(--good)}
+.res.bad,.fb.bad{color:var(--bad)}
+.res.warn,.fb.warn{color:var(--warn)}
+.btnrow{display:flex;gap:10px;margin:10px 0 4px;flex-wrap:wrap}
+.sumline{font-weight:700;margin:6px 0}
+.solbox{background:var(--gray-tint);border-radius:6px;padding:8px 14px;margin-top:8px;font-size:14.5px}
+.solbox div{padding:2px 0}
+.given{background:var(--crimson-tint);border-radius:6px;padding:8px 14px;margin:8px 0 10px}
+.given table{font-size:14.5px}
+.given td,.given th{padding:3px 8px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:4px 0;cursor:pointer}
+.opt input{margin-top:5px;accent-color:var(--crimson)}
+.qtext{font-weight:700;margin-bottom:6px}
+.fb{margin-top:6px;font-size:15px}
+.mcqbox{padding:10px 0 12px;border-bottom:1px solid var(--line)}
+.mcqbox:last-child{border-bottom:0}
+.bars{margin:6px 0 2px}
+.bar{display:flex;height:26px;border-radius:5px;overflow:hidden;border:1px solid var(--line);margin:2px 0}
+.bar div{display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;white-space:nowrap;overflow:hidden}
+.barlabel{font-size:13px;color:var(--gray);margin-top:6px}
+.scrub{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;margin:8px 0}
+.scrub input{accent-color:var(--crimson);width:100%}
+.mono{font-family:var(--mono)}
+footer{max-width:1100px;margin:0 auto;padding:0 16px 40px;color:var(--gray);font-size:13px}
+sub,sup{line-height:0}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:820px){.pgrid{grid-template-columns:1fr}}
+.pcard{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.phead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.phead h3{margin:0}
+:focus-visible{outline:3px solid #1f5f99;outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="sticky-top">
+<header>
+  <div class="header-row">
+    <div>
+      <p class="eyebrow">PharmKinetix &middot; PharDSci 528 Pharmacokinetics</p>
+      <h1>Multicompartment Models</h1>
+    </div>
+    <img class="header-logo" alt="Washington State University" src="data:image/png;base64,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">
+  </div>
+</header>
+<nav class="tabs" role="tablist" aria-label="Module sections">
+    <button role="tab" data-tab="theory" aria-selected="true">Theory</button>
+    <button role="tab" data-tab="sim" aria-selected="false">Simulation</button>
+    <button role="tab" data-tab="recover" aria-selected="false">Parameter Recovery</button>
+    <button role="tab" data-tab="load" aria-selected="false">Loading Dose</button>
+    <button role="tab" data-tab="cases" aria-selected="false">Case Studies</button>
+    <button role="tab" data-tab="assess" aria-selected="false">Assessment</button>
+</nav>
+</div>
+<main>
+
+<!-- ===================== THEORY ===================== -->
+<section class="tab active" id="tab-theory">
+  <div class="card">
+    <h2>The two-compartment model</h2>
+    <p>A compartment is a group of tissues or organs in which drug molecules show similar kinetic behavior, meaning that the rates of distribution and elimination are comparable. Compartments are kinetic groupings and not anatomical structures. Two organs belong to the same compartment when the drug moves into and out of them at similar rates. When the drug moves slowly between two sets of tissues, they are modeled as separate compartments.</p>
+    <p>The <b>central compartment</b> contains blood and the highly perfused organs, which equilibrate with the drug rapidly. The <b>peripheral compartment</b> contains the slowly perfused tissues, which equilibrate slowly. Drug enters the central compartment by IV bolus, moves reversibly to and from the peripheral compartment, and is eliminated from the central compartment.</p>
+    <div class="chartbox">
+      <svg viewBox="0 0 560 240" role="img" aria-label="Two-compartment model diagram: IV bolus into central compartment, reversible transfer with peripheral compartment, elimination from central compartment" style="max-width:640px;margin:auto">
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2327"/></marker></defs>
+        <rect x="170" y="70" width="140" height="100" rx="8" fill="#f6e3e7" stroke="#981E32" stroke-width="2"/>
+        <text x="240" y="108" text-anchor="middle" font-size="15" font-weight="700" fill="#981E32">Central</text>
+        <text x="240" y="130" text-anchor="middle" font-size="14">V<tspan baseline-shift="sub" font-size="10">c</tspan>, C<tspan baseline-shift="sub" font-size="10">c</tspan></text>
+        <rect x="400" y="70" width="140" height="100" rx="8" fill="#eceff0" stroke="#5E6A71" stroke-width="2"/>
+        <text x="470" y="108" text-anchor="middle" font-size="15" font-weight="700" fill="#5E6A71">Peripheral</text>
+        <text x="470" y="130" text-anchor="middle" font-size="14">V<tspan baseline-shift="sub" font-size="10">p</tspan>, C<tspan baseline-shift="sub" font-size="10">p</tspan></text>
+        <line x1="30" y1="120" x2="168" y2="120" stroke="#1d2327" stroke-width="2" marker-end="url(#ah)"/>
+        <text x="100" y="108" text-anchor="middle" font-size="13">IV bolus (dose)</text>
+        <line x1="312" y1="100" x2="398" y2="100" stroke="#1d2327" stroke-width="2" marker-end="url(#ah)"/>
+        <text x="355" y="92" text-anchor="middle" font-size="13">k<tspan baseline-shift="sub" font-size="9">12</tspan></text>
+        <line x1="398" y1="142" x2="312" y2="142" stroke="#1d2327" stroke-width="2" marker-end="url(#ah)"/>
+        <text x="355" y="162" text-anchor="middle" font-size="13">k<tspan baseline-shift="sub" font-size="9">21</tspan></text>
+        <text x="355" y="124" text-anchor="middle" font-size="12" fill="#5E6A71">Cl<tspan baseline-shift="sub" font-size="9">d</tspan></text>
+        <line x1="240" y1="172" x2="240" y2="228" stroke="#a3262a" stroke-width="4" marker-end="url(#ah)"/>
+        <text x="252" y="205" font-size="13">k<tspan baseline-shift="sub" font-size="9">10</tspan> (Cl)</text>
+      </svg>
+    </div>
+    <h3>Variable key</h3>
+    <table>
+      <thead><tr><th>Symbol</th><th style="text-align:left">Definition</th></tr></thead>
+      <tbody>
+        <tr><td>V<sub>c</sub></td><td style="text-align:left">Volume of the central compartment</td></tr>
+        <tr><td>V<sub>p</sub></td><td style="text-align:left">Volume of the peripheral compartment</td></tr>
+        <tr><td>V<sub>ss</sub></td><td style="text-align:left">Volume of distribution at steady state, V<sub>c</sub> + V<sub>p</sub></td></tr>
+        <tr><td>Cl</td><td style="text-align:left">Total (elimination) clearance from the central compartment</td></tr>
+        <tr><td>Cl<sub>d</sub></td><td style="text-align:left">Distributional (intercompartmental) clearance</td></tr>
+        <tr><td>k<sub>12</sub>, k<sub>21</sub></td><td style="text-align:left">First-order rate constants for transfer from central to peripheral and from peripheral to central; k<sub>12</sub> = Cl<sub>d</sub> ÷ V<sub>c</sub> and k<sub>21</sub> = Cl<sub>d</sub> ÷ V<sub>p</sub></td></tr>
+        <tr><td>k<sub>10</sub></td><td style="text-align:left">Elimination rate constant from the central compartment, Cl ÷ V<sub>c</sub></td></tr>
+        <tr><td>α, β</td><td style="text-align:left">Hybrid rate constants of the distribution phase (α) and the terminal elimination phase (β)</td></tr>
+        <tr><td>A, B</td><td style="text-align:left">Intercepts of the distribution and terminal phases; C<sub>0</sub> = A + B</td></tr>
+      </tbody>
+    </table>
+    <div class="callout"><b class="t">Primary and derived parameters</b>
+      Cl, V<sub>c</sub>, V<sub>p</sub>, and Cl<sub>d</sub> are the independent (primary) parameters. The rate constants k<sub>10</sub>, k<sub>12</sub>, and k<sub>21</sub> are derived from them, and α, β, A, and B are in turn derived from the rate constants and the dose.</div>
+    <div class="callout"><b class="t">Assumptions</b>
+      Drug distributes instantly within each compartment. Transfer between compartments and elimination are first-order processes. Elimination occurs only from the central compartment. The IV bolus enters the central compartment instantaneously.</div>
+  </div>
+
+  <div class="card">
+    <h2>Concentration-time profile</h2>
+    <p>After an IV bolus the plasma concentration declines in two phases on a semi-logarithmic plot. During the <b>distribution phase</b> the concentration falls steeply because drug leaves the central compartment by elimination and by transfer into the peripheral compartment. After distributional equilibrium, the central and peripheral concentrations decline in parallel, and the decline reflects <b>elimination</b> from the body.</p>
+    <div class="eq">C(t) = A · e<sup>−αt</sup> + B · e<sup>−βt</sup><small>α is always greater than β</small></div>
+    <div class="eq">C<sub>0</sub> = A + B &nbsp;&nbsp; V<sub>c</sub> = Dose ÷ C<sub>0</sub> = Dose ÷ (A + B)</div>
+    <div class="eq">t<sub>½,α</sub> = 0.693 ÷ α &nbsp;&nbsp; t<sub>½,β</sub> = 0.693 ÷ β</div>
+    <div class="eq">Time to distributional equilibrium ≈ 5 × t<sub>½,α</sub></div>
+    <div class="eq">AUC = A ÷ α + B ÷ β &nbsp;&nbsp; Cl = Dose ÷ AUC &nbsp;&nbsp; k<sub>10</sub> = Cl ÷ V<sub>c</sub></div>
+    <div class="callout"><b class="t">Use of AUC</b>
+      The relationship AUC = Dose ÷ Cl is valid for any route of administration. For a two-compartment drug the AUC equals A ÷ α + B ÷ β. The expression C<sub>0</sub> ÷ β overestimates the AUC because it extends the terminal-phase rate over the entire profile.</div>
+    <p>The peripheral concentration rises from zero, reaches a maximum at the moment it equals the central concentration, and then declines parallel to the central concentration. The Simulation tab shows this crossing point.</p>
+    <details><summary>Fast and slow processes (reference)</summary>
+      <p>A process is fast when it completes within about 5% of the total observation time and slow when it takes longer. Fast distribution allows tissues to be grouped into the same compartment. Slow distribution requires separate compartments.</p>
+    </details>
+    <div class="callout ref"><b class="t">Reference only (not tested)</b>
+      <div class="mono">α + β = k<sub>12</sub> + k<sub>21</sub> + k<sub>10</sub> &nbsp;&nbsp; α · β = k<sub>21</sub> · k<sub>10</sub></div>
+      <div class="mono">A = Dose · (α − k<sub>21</sub>) ÷ [V<sub>c</sub> · (α − β)] &nbsp;&nbsp; B = Dose · (k<sub>21</sub> − β) ÷ [V<sub>c</sub> · (α − β)]</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Clinical implications of distribution</h2>
+    <ul>
+      <li><b>Sampling time.</b> A sample drawn during the distribution phase reads higher than the concentration that represents the elimination phase and can lead to an incorrect dose adjustment.</li>
+      <li><b>Onset and site of action.</b> The rate at which drug enters tissues determines the onset and duration of effect and of side effects.</li>
+      <li><b>Loading dose.</b> For a one-compartment drug, X<sub>LD</sub> = V<sub>d</sub> × C<sub>ss</sub>. For a two-compartment drug, a dose based on V<sub>c</sub> produces the target concentration at t = 0 and is followed by a dip as drug distributes into the peripheral compartment. A dose based on V<sub>ss</sub> produces an initial central concentration well above the target.</li>
+    </ul>
+    <h3>Slow absorption masks the distribution phase</h3>
+    <p>After an oral dose, absorption that is slower than distribution hides the distribution phase. The same drug is shown below after an IV bolus and after an oral dose with slow absorption.</p>
+    <div class="chartbox"><svg id="th-oral"></svg><div class="legend"></div></div>
+  </div>
+</section>
+
+<!-- ===================== SIMULATION ===================== -->
+<section class="tab" id="tab-sim">
+  <div class="twocol">
+    <div class="col">
+      <div class="card">
+        <h2>Two-compartment simulator (IV bolus)</h2>
+        <div class="controls">
+          <label>Drug preset
+            <select id="sim-preset">
+              <option value="lidocaine">Lidocaine</option>
+              <option value="digoxin">Digoxin</option>
+              <option value="morphine">Morphine, hepatic cirrhosis</option>
+              <option value="generic">Generic drug</option>
+            </select></label>
+        </div>
+        <div class="controls">
+          <button class="sec" id="sim-copy" type="button">Set Active as Reference</button>
+          <button class="sec" id="sim-reset" type="button">Reset to preset</button>
+        </div>
+        <p class="note" id="sim-note"></p>
+        <h3>Active parameters</h3><div id="sim-A-fields"></div>
+        <h3>Reference parameters</h3><div id="sim-R-fields"></div>
+      </div>
+      <div class="card">
+        <h3>Derived parameters</h3>
+        <table id="sim-table"></table>
+        <p class="note" id="sim-peak"></p>
+        <p class="note" id="sim-onetxt"></p>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card sticky-chart">
+        <h3>Concentration-time profiles</h3>
+        <div class="controls">
+          <label><input type="checkbox" id="sim-log"> Semi-logarithmic axis</label>
+          <label><input type="checkbox" id="sim-p" checked> Peripheral curves</label>
+          <label><input type="checkbox" id="sim-term" checked> Terminal line (extrapolated to B)</label>
+          <label><input type="checkbox" id="sim-shade" checked> Distribution phase</label>
+          <label>One-compartment overlay
+            <select id="sim-one"><option value="none">None</option><option value="Vc">V = V<sub>c</sub></option><option value="Vss">V = V<sub>ss</sub></option></select></label>
+          <label>Time window
+            <select id="sim-win"><option value="auto">Full profile</option><option value="dist">Distribution phase</option><option value="custom">Custom</option></select></label>
+          <label id="sim-wcust-l" hidden><input type="number" class="plain" id="sim-wcust" value="10" min="0.01" step="any" style="width:90px"> h</label>
+        </div>
+        <div class="chartbox"><svg id="sim-chart"></svg><div class="legend"></div></div>
+        <div class="scrub"><label for="sim-t"><b>Time</b></label><input type="range" id="sim-t" min="0" max="10" step="0.01" value="1"><span class="mono" id="sim-tval"></span></div>
+        <div class="bars" id="sim-bars"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== PARAMETER RECOVERY ===================== -->
+<section class="tab" id="tab-recover">
+  <div class="card">
+    <h2>Parameter recovery from a biexponential fit</h2>
+    <p>The concentration-time data of an IV bolus dose were analyzed by the method of residuals, and the biexponential parameters were recovered. Calculate the remaining parameters.</p>
+    <div class="controls">
+      <label>Data set
+        <select id="pr-mode">
+          <option value="slide">Example: 500 mg IV bolus</option>
+          <option value="morphine">Morphine in hepatic cirrhosis (10 mg IV)</option>
+          <option value="random">Random practice problem</option>
+        </select></label>
+      <button class="sec" id="pr-new" type="button">New random values</button>
+    </div>
+    <div id="pr-given" class="given"></div>
+    <div id="pr-q"></div>
+    <p class="note">Answers within 1% of the exact value are accepted. Carry at least four significant figures through intermediate steps.</p>
+    <div id="pr-ref" class="callout ref" hidden></div>
+  </div>
+</section>
+
+<!-- ===================== LOADING DOSE ===================== -->
+<section class="tab" id="tab-load">
+  <div class="card">
+    <h2>Loading dose design for a two-compartment drug</h2>
+    <p>The maintenance infusion rate equals C<sub>ss</sub> × Cl and starts at the time of the loading dose. Three loading strategies are compared: a bolus based on V<sub>c</sub>, a bolus based on V<sub>ss</sub>, and a V<sub>c</sub>-based bolus followed by a second bolus of 50% of the first at an adjustable delay.</p>
+    <div class="controls">
+      <label>Drug
+        <select id="ld-preset"><option value="lidocaine">Lidocaine</option><option value="generic">Generic drug</option></select></label>
+      <label>Target C<sub>ss</sub> <input type="number" class="plain" id="ld-css" step="any" style="width:90px"> <span id="ld-cu">mg/L</span></label>
+      <label>Second bolus delay <input type="number" class="plain" id="ld-delay" value="20" step="1" min="1" style="width:70px"> min</label>
+      <label>Time window <input type="number" class="plain" id="ld-win" value="4" step="any" min="0.5" style="width:70px"> h</label>
+    </div>
+    <div class="grid2">
+      <div id="ld-fields"></div>
+      <div>
+        <div class="controls"><b>Therapeutic window</b></div>
+        <div class="controls">
+          <label>Lower <input type="number" class="plain" id="ld-lo" step="any" style="width:80px"></label>
+          <label>Upper <input type="number" class="plain" id="ld-hi" step="any" style="width:80px"></label>
+        </div>
+        <p class="note" id="ld-note"></p>
+        <div class="controls"><b>Highlighted strategy</b></div>
+        <div class="controls" id="ld-sel">
+          <label><input type="radio" name="ld-pick" value="vc" checked> V<sub>c</sub> based</label>
+          <label><input type="radio" name="ld-pick" value="vss"> V<sub>ss</sub> based</label>
+          <label><input type="radio" name="ld-pick" value="split"> V<sub>c</sub> based with second bolus</label>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Central compartment concentration</h3>
+    <div class="chartbox"><svg id="ld-chart"></svg><div class="legend"></div></div>
+    <div id="ld-sumtxt" class="note"></div>
+  </div>
+  <div class="card">
+    <h3>Comparison of strategies</h3>
+    <table id="ld-table"></table>
+    <p class="note">The second bolus is calculated by superposition of the unit bolus response. Time outside the window is measured within the chosen time window.</p>
+  </div>
+</section>
+
+<!-- ===================== CASE STUDIES ===================== -->
+<section class="tab" id="tab-cases">
+  <div class="card" id="case1">
+    <div class="phead"><h2>Case 1. Digoxin sampling time</h2><button class="sec" id="c1-new" type="button">New scenario</button></div>
+    <p>A patient receives digoxin as an IV bolus. A serum concentration is needed to adjust the dose. The profile follows a two-compartment model with the parameters below. Move the sampling time to compare the measured concentration with the terminal-phase (elimination) line.</p>
+    <div id="c1-given" class="given"></div>
+    <div class="chartbox"><svg id="c1-chart"></svg><div class="legend"></div></div>
+    <div class="scrub"><label for="c1-t"><b>Sample at</b></label><input type="range" id="c1-t" min="0.25" max="24" step="0.25" value="2"><span class="mono" id="c1-tval"></span></div>
+    <p id="c1-read" class="note"></p>
+    <h3>Questions</h3>
+    <div id="c1-q"></div>
+    <div class="mcqbox" id="c1-m"></div>
+  </div>
+
+  <div class="card" id="case2">
+    <div class="phead"><h2>Case 2. Morphine in hepatic cirrhosis</h2><button class="sec" id="c2-new" type="button">New scenario</button></div>
+    <p>A patient with significant hepatic cirrhosis receives morphine as a rapid IV injection, treated as a bolus. Concentration-time data were analyzed by the method of residuals.</p>
+    <div id="c2-given" class="given"></div>
+    <div id="c2-q"></div>
+    <div class="mcqbox" id="c2-m"></div>
+  </div>
+
+  <div class="card" id="case3">
+    <div class="phead"><h2>Case 3. Lidocaine loading dose</h2><button class="sec" id="c3-new" type="button">New scenario</button></div>
+    <p>A patient requires an IV lidocaine loading dose and maintenance infusion to reach a target steady-state concentration. Lidocaine follows a two-compartment model, and the heart is part of the central compartment.</p>
+    <div id="c3-given" class="given"></div>
+    <div id="c3-q"></div>
+    <div class="btnrow"><button class="sec" id="c3-open" type="button">Open this scenario in the Loading Dose tab</button></div>
+    <div class="mcqbox" id="c3-m"></div>
+  </div>
+
+  <div class="card" id="case4">
+    <h2>Case 4. How many compartments?</h2>
+    <p>Each profile below is plotted on a semi-logarithmic axis. Identify the compartment model that the profile represents.</p>
+    <div class="pgrid" id="c4-grid"></div>
+  </div>
+</section>
+
+<!-- ===================== ASSESSMENT ===================== -->
+<section class="tab" id="tab-assess">
+  <div class="card">
+    <h2>Conceptual questions</h2>
+    <div id="as-concept"></div>
+  </div>
+  <div class="card">
+    <h2>Calculation problems</h2>
+    <p class="note">Values are randomized. Select <b>New values</b> to generate another version of a problem. Answers within 1% of the exact value are accepted.</p>
+    <div id="as-probs"></div>
+  </div>
+</section>
+
+</main>
+<footer>
+  PharmKinetix teaching module &middot; Washington State University College of Pharmacy and Pharmaceutical Sciences. Parameter values are representative for teaching and are not intended for dosing decisions.
+</footer>
+
+<script>
+'use strict';
+/* ============================ Utilities ============================ */
+const LN=0.693;
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const rnd=(a,b,dp=0)=>+(a+Math.random()*(b-a)).toFixed(dp);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const r3=x=>+x.toPrecision(3);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function fmt(x,n=4){
+  if(!isFinite(x)) return '—';
+  if(x===0) return '0';
+  const a=Math.abs(x);
+  if(a>=1e5||a<1e-3) return x.toExponential(n-1);
+  return String(parseFloat(x.toPrecision(n)));
+}
+function tfmt(h){ if(!isFinite(h)) return '—'; return h<1? fmt(h*60,3)+' min' : fmt(h,3)+' h'; }
+const CR='#981E32', GR='#5E6A71', BL='#1f5f99', TL='#1f7a6d';
+
+/* ============================ Model math ============================ */
+function derive(p){
+  const k10=p.Cl/p.Vc, k12=p.Cld/p.Vc, k21=p.Cld/p.Vp;
+  const s=k10+k12+k21, pr=k10*k21, d=Math.sqrt(Math.max(s*s-4*pr,0));
+  const a=(s+d)/2, b=(s-d)/2;
+  const A=p.dose/p.Vc*(a-k21)/(a-b), B=p.dose/p.Vc*(k21-b)/(a-b);
+  return Object.assign({},p,{k10,k12,k21,alpha:a,beta:b,A,B,C0:A+B,Vss:p.Vc+p.Vp,Vbeta:p.Cl/b,
+    AUC:p.dose/p.Cl,thA:LN/a,thB:LN/b,teq:5*LN/a,tpk:Math.log(a/b)/(a-b)});
+}
+function fromABab(dose,A,B,a,b){
+  const Vc=dose/(A+B), k21=(A*b+B*a)/(A+B), k10=a*b/k21, k12=a+b-k10-k21;
+  return {dose,Cl:k10*Vc,Vc,Vp:Vc*k12/k21,Cld:k12*Vc};
+}
+const Cc=(d,t)=>d.A*Math.exp(-d.alpha*t)+d.B*Math.exp(-d.beta*t);
+const Xp=(d,t)=>d.dose*d.k12/(d.alpha-d.beta)*(Math.exp(-d.beta*t)-Math.exp(-d.alpha*t));
+const Cp=(d,t)=>Xp(d,t)/d.Vp;
+function oralCurve(d,ka,tmax,dt=0.002){
+  let xg=d.dose,xc=0,xp=0; const out=[],n=Math.round(tmax/dt),every=Math.max(1,Math.round(n/400));
+  for(let i=0;i<=n;i++){
+    if(i%every===0) out.push([i*dt,xc/d.Vc]);
+    const dg=-ka*xg, dc=ka*xg-(d.k10+d.k12)*xc+d.k21*xp, dp=d.k12*xc-d.k21*xp;
+    xg+=dg*dt; xc+=dc*dt; xp+=dp*dt;
+  }
+  return {x:out.map(o=>o[0]),y:out.map(o=>o[1])};
+}
+
+/* ============================ Chart ============================ */
+let _cid=0;
+const S=(n,a,txt)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',n);for(const k in a)e.setAttribute(k,a[k]);if(txt!==undefined)e.textContent=txt;return e};
+function niceNum(x,round){const e=Math.floor(Math.log10(x)),f=x/Math.pow(10,e);let n;if(round){n=f<1.5?1:f<3?2:f<7?5:10}else{n=f<=1?1:f<=2?2:f<=5?5:10}return n*Math.pow(10,e)}
+function linTicks(min,max,count){const range=niceNum(Math.max(max-min,1e-12),false);const step=niceNum(range/(count-1),true);const lo=Math.floor(min/step)*step,hi=Math.ceil(max/step)*step;const t=[];for(let v=lo;v<=hi+step*0.5;v+=step)t.push(+v.toPrecision(12));return{ticks:t,lo,hi,step}}
+function axFmt(v){const a=Math.abs(v);if(a===0)return '0';if(a>=1000||a<0.01)return v.toExponential(0).replace('e+','e');return String(parseFloat(v.toPrecision(3)))}
+function chart(svg,o){
+  if(!svg.id) svg.id='svg'+(++_cid);
+  const W=760,H=400,m={l:70,r:22,t:22,b:54},iw=W-m.l-m.r,ih=H-m.t-m.b,xmax=o.xmax;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  while(svg.firstChild) svg.removeChild(svg.firstChild);
+  const vals=[];
+  o.series.forEach(s=>{for(let i=0;i<s.x.length;i++){const v=s.y[i];if(s.x[i]<=xmax+1e-9&&isFinite(v)&&(!o.log||v>0))vals.push(v)}});
+  (o.include||[]).forEach(v=>{if(isFinite(v)&&(!o.log||v>0))vals.push(v)});
+  if(!vals.length) vals.push(1);
+  let ymin,ymax,yticks=[];
+  if(o.log){
+    const hi=Math.max.apply(null,vals),lo=Math.min.apply(null,vals);
+    ymax=Math.pow(10,Math.ceil(Math.log10(hi)-1e-9)); ymin=Math.pow(10,Math.floor(Math.log10(lo)+1e-9));
+    if(ymin<ymax/1e4) ymin=ymax/1e4; if(ymax<=ymin) ymax=ymin*10;
+    for(let e=Math.round(Math.log10(ymin));e<=Math.round(Math.log10(ymax));e++) yticks.push(Math.pow(10,e));
+  } else {
+    const lt=linTicks(0,Math.max.apply(null,vals)*1.05,6); ymin=0; ymax=lt.hi; yticks=lt.ticks.filter(v=>v<=ymax+1e-12);
+  }
+  const X=x=>m.l+x/xmax*iw;
+  const Y=y=>{
+    if(o.log){const a=Math.log10(ymin),b=Math.log10(ymax);return m.t+ih*(1-(Math.log10(Math.max(y,ymin*1e-3))-a)/(b-a))}
+    return m.t+ih*(1-(y-ymin)/(ymax-ymin));
+  };
+  const cid='clip-'+svg.id;
+  const defs=S('defs',{}); const cp=S('clipPath',{id:cid}); cp.appendChild(S('rect',{x:m.l,y:m.t,width:iw,height:ih})); defs.appendChild(cp); svg.appendChild(defs);
+  svg.appendChild(S('rect',{x:0,y:0,width:W,height:H,fill:'#fff'}));
+  (o.bands||[]).forEach(b=>{
+    const y0=Y(Math.min(b.y1,ymax)),y1=Y(Math.max(b.y0,ymin));
+    svg.appendChild(S('rect',{x:m.l,y:y0,width:iw,height:Math.max(0,y1-y0),fill:b.color,opacity:.55,'clip-path':`url(#${cid})`}));
+    if(b.label) svg.appendChild(S('text',{x:m.l+6,y:y0+13,'font-size':11,fill:'#1d6b3a'},b.label));
+  });
+  (o.shades||[]).forEach(s=>{
+    const x0=X(Math.max(0,s.x0)),x1=X(Math.min(xmax,s.x1));
+    svg.appendChild(S('rect',{x:x0,y:m.t,width:Math.max(0,x1-x0),height:ih,fill:s.color||CR,opacity:.09}));
+    if(s.label) svg.appendChild(S('text',{x:x0+6,y:m.t+14,'font-size':11,fill:GR},s.label));
+  });
+  const xt=linTicks(0,xmax,7);
+  yticks.forEach(v=>{
+    const y=Y(v);
+    svg.appendChild(S('line',{x1:m.l,x2:m.l+iw,y1:y,y2:y,stroke:'#e3e6e8'}));
+    svg.appendChild(S('text',{x:m.l-8,y:y+4,'text-anchor':'end','font-size':12,fill:'#1d2327'},axFmt(v)));
+  });
+  xt.ticks.filter(v=>v<=xmax+1e-9).forEach(v=>{
+    const x=X(v);
+    svg.appendChild(S('line',{x1:x,x2:x,y1:m.t,y2:m.t+ih,stroke:'#eef0f1'}));
+    svg.appendChild(S('text',{x:x,y:m.t+ih+18,'text-anchor':'middle','font-size':12,fill:'#1d2327'},axFmt(v)));
+  });
+  svg.appendChild(S('rect',{x:m.l,y:m.t,width:iw,height:ih,fill:'none',stroke:'#8b959a'}));
+  svg.appendChild(S('text',{x:m.l+iw/2,y:H-10,'text-anchor':'middle','font-size':13,fill:'#1d2327'},o.xlabel||'Time (h)'));
+  svg.appendChild(S('text',{x:16,y:m.t+ih/2,'text-anchor':'middle','font-size':13,fill:'#1d2327',transform:`rotate(-90 16 ${m.t+ih/2})`},o.ylabel||'Concentration'));
+  const g=S('g',{'clip-path':`url(#${cid})`}); svg.appendChild(g);
+  o.series.forEach(s=>{
+    let d='',pen=false;
+    for(let i=0;i<s.x.length;i++){
+      const v=s.y[i];
+      if(!isFinite(v)||(o.log&&v<=0)||s.x[i]>xmax+1e-9){pen=false;continue}
+      d+=(pen?'L':'M')+X(s.x[i]).toFixed(1)+' '+Y(v).toFixed(1)+' '; pen=true;
+    }
+    g.appendChild(S('path',{d:d,fill:'none',stroke:s.color,'stroke-width':s.w||2.2,'stroke-dasharray':s.dash||'none','stroke-linejoin':'round'}));
+  });
+  (o.hlines||[]).forEach(h=>{
+    if(o.log&&h.y<=0) return; const y=Y(h.y);
+    g.appendChild(S('line',{x1:m.l,x2:m.l+iw,y1:y,y2:y,stroke:h.color||GR,'stroke-width':1.5,'stroke-dasharray':h.dash||'5 4'}));
+    if(h.label) svg.appendChild(S('text',{x:m.l+iw-6,y:y-5,'text-anchor':'end','font-size':11,fill:h.color||GR},h.label));
+  });
+  (o.vlines||[]).forEach(v=>{
+    if(v.x>xmax) return; const x=X(v.x);
+    svg.appendChild(S('line',{x1:x,x2:x,y1:m.t,y2:m.t+ih,stroke:v.color||'#444','stroke-width':1.4,'stroke-dasharray':v.dash||'4 3'}));
+    if(v.label) svg.appendChild(S('text',{x:Math.min(x+5,m.l+iw-4),y:m.t+ih-8,'font-size':11,fill:v.color||'#444','text-anchor':x>m.l+iw-90?'end':'start'},v.label));
+  });
+  (o.points||[]).forEach(p=>{
+    if(p.x>xmax||(o.log&&p.y<=0)) return;
+    svg.appendChild(S('circle',{cx:X(p.x),cy:Y(p.y),r:p.r||5,fill:p.color||CR,stroke:'#fff','stroke-width':1.5}));
+  });
+  const lg=svg.parentElement&&svg.parentElement.querySelector('.legend');
+  if(lg){
+    lg.innerHTML=o.series.filter(s=>s.label).map(s=>`<span class="lg"><svg width="34" height="10"><line x1="0" x2="34" y1="5" y2="5" stroke="${s.color}" stroke-width="${s.w||2.2}" stroke-dasharray="${s.dash||'none'}"/></svg><span>${s.label}</span></span>`).join('');
+  }
+}
+
+/* ============================ Question widgets ============================ */
+function numQ(box,items){
+  const id=box.id;
+  box.innerHTML=items.map((it,i)=>`<div class="qrow"><label for="${id}-i${i}">${it.label}</label><div class="inp"><input type="number" step="any" id="${id}-i${i}" inputmode="decimal"><span class="unit">${it.unit||''}</span><span class="res" id="${id}-r${i}"></span></div></div>`).join('')+
+   `<div class="btnrow"><button class="primary" type="button" id="${id}-chk">Check answers</button><button type="button" id="${id}-sol">Show solution</button></div><div class="sumline" id="${id}-sum" aria-live="polite"></div><div class="solbox" id="${id}-solbox" hidden></div>`;
+  $('#'+id+'-chk').onclick=()=>{
+    let ok=0,ans=0;
+    items.forEach((it,i)=>{
+      const raw=$('#'+id+'-i'+i).value, r=$('#'+id+'-r'+i);
+      if(raw.trim()===''){r.className='res warn';r.textContent='Not answered';return}
+      ans++; const v=parseFloat(raw), tol=it.tol||0.01;
+      const good=Math.abs(v-it.answer)<=tol*Math.abs(it.answer)+1e-12;
+      if(good){ok++;r.className='res good';r.textContent='Correct'}
+      else{r.className='res bad';r.textContent='Not within '+Math.round(tol*100)+'% of the exact value'}
+    });
+    $('#'+id+'-sum').textContent=ans?`${ok} of ${items.length} correct`:'Enter at least one answer.';
+  };
+  $('#'+id+'-sol').onclick=()=>{
+    const b=$('#'+id+'-solbox'); b.hidden=!b.hidden;
+    b.innerHTML=items.map(it=>`<div>${it.sol} <b>(${fmt(it.answer)} ${it.unit||''})</b></div>`).join('');
+    $('#'+id+'-sol').textContent=b.hidden?'Show solution':'Hide solution';
+  };
+}
+function mcq(box,cfg){
+  const id=box.id;
+  const order=cfg.keep?cfg.opts.map((t,i)=>({t,ok:i===cfg.correct})):shuffle(cfg.opts.map((t,i)=>({t,ok:i===cfg.correct})));
+  box.innerHTML=`<div class="qtext">${cfg.q}</div>`+order.map((o,i)=>`<label class="opt"><input type="radio" name="${id}" value="${i}"><span>${o.t}</span></label>`).join('')+`<div class="btnrow"><button class="primary" type="button">Check answer</button></div><div class="fb" aria-live="polite"></div>`;
+  $('button',box).onclick=()=>{
+    const sel=$('input:checked',box),fb=$('.fb',box);
+    if(!sel){fb.className='fb warn';fb.textContent='Select an answer.';return}
+    const ok=order[+sel.value].ok;
+    fb.className='fb '+(ok?'good':'bad');
+    fb.innerHTML=(ok?'<b>Correct.</b> ':'<b>Not correct.</b> ')+(typeof cfg.explain==='function'?cfg.explain():cfg.explain);
+  };
+}
+function givenTable(rows){return '<table><tbody>'+rows.map(r=>`<tr><td>${r[0]}</td><td class="num">${r[1]}</td></tr>`).join('')+'</tbody></table>'}
+
+/* ============================ Tabs ============================ */
+$$('nav button').forEach(b=>b.addEventListener('click',()=>{
+  $$('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  $$('section.tab').forEach(s=>s.classList.toggle('active',s.id==='tab-'+b.dataset.tab));
+  window.scrollTo({top:0});
+  refreshAll();
+}));
+function showTab(name){$(`nav button[data-tab="${name}"]`).click()}
+
+/* ============================ Presets ============================ */
+const PRESETS={
+  lidocaine:{name:'Lidocaine',dose:70,Cl:36,Vc:35,Vp:41,Cld:87,du:'mg',cu:'mg/L',
+    note:'Lidocaine, an antiarrhythmic and local anesthetic agent. The parameter set reproduces a distribution half-life of about 8 minutes and a terminal half-life of about 100 minutes. V<sub>ss</sub> and Cl fall within published population ranges (V<sub>ss</sub> 66 to 194 L, Cl 22 to 49 L/h). The 70 mg dose corresponds to 1 mg/kg in a 70 kg adult.',lo:1.5,hi:5,css:3},
+  digoxin:{name:'Digoxin',dose:500,Cl:7,Vc:55,Vp:270,Cld:21.5,du:'µg',cu:'µg/L',
+    note:'Digoxin, a cardiac glycoside with slow distribution into tissue. Representative teaching values give a distribution half-life of about 1.2 hours and a terminal half-life of about 40 hours.'},
+  morphine:{name:'Morphine, cirrhosis',du:'µg',cu:'µg/L',_ab:[10000,380,20,1.73,0.231],
+    note:'Morphine, an opioid analgesic, in a patient with significant hepatic cirrhosis. The parameters reproduce A = 380 µg/L, B = 20 µg/L, α = 1.73 h⁻¹, and β = 0.231 h⁻¹ for a 10 mg (10000 µg) dose.'},
+  generic:{name:'Generic drug',dose:100,Cl:5,Vc:20,Vp:30,Cld:10,du:'mg',cu:'mg/L',note:'A generic drug with a clear distribution phase and a longer terminal phase.'}
+};
+(function(){ const m=PRESETS.morphine; const p=fromABab(...m._ab); ['dose','Cl','Vc','Vp','Cld'].forEach(k=>m[k]=+p[k].toFixed(4)); })();
+
+const FIELDS=[['dose','Dose',null],['Cl','Total clearance (Cl)','L/h'],['Vc','Central volume (V<sub>c</sub>)','L'],['Vp','Peripheral volume (V<sub>p</sub>)','L'],['Cld','Distributional clearance (Cl<sub>d</sub>)','L/h']];
+function buildFields(box,key,state,onChange,preset){
+  box.innerHTML=FIELDS.map(f=>`<div class="frow"><label for="${box.id}-${f[0]}">${f[1]}</label><input type="number" step="any" id="${box.id}-${f[0]}"><span class="unit">${f[2]||preset.du}</span><input type="range" id="${box.id}-${f[0]}-r" aria-label="${f[1]} slider"></div>`).join('');
+  FIELDS.forEach(f=>{
+    const n=$('#'+box.id+'-'+f[0]),r=$('#'+box.id+'-'+f[0]+'-r'),base=preset[f[0]];
+    r.min=base*0.2; r.max=base*3; r.step=base*0.01; n.value=+state[f[0]].toFixed(4); r.value=state[f[0]];
+    n.addEventListener('input',()=>{const v=parseFloat(n.value);if(v>0){state[f[0]]=v;r.value=v;onChange()}});
+    r.addEventListener('input',()=>{const v=parseFloat(r.value);state[f[0]]=v;n.value=+v.toFixed(4);onChange()});
+  });
+}
+function setFields(box,state){FIELDS.forEach(f=>{$('#'+box.id+'-'+f[0]).value=+state[f[0]].toFixed(4);$('#'+box.id+'-'+f[0]+'-r').value=state[f[0]]})}
+
+/* ============================ Theory: oral chart ============================ */
+function renderTheory(){
+  const d=derive({dose:100,Cl:5,Vc:20,Vp:30,Cld:10}), tmax=40;
+  const ts=Array.from({length:401},(_,i)=>i*tmax/400);
+  const oral=oralCurve(d,0.35,tmax);
+  chart($('#th-oral'),{xmax:tmax,log:true,xlabel:'Time (h)',ylabel:'Central concentration (mg/L)',
+    series:[{label:'IV bolus: distribution phase and terminal phase are both visible',x:ts,y:ts.map(t=>Cc(d,t)),color:CR,w:2.6},
+            {label:'Oral dose (slow absorption): distribution phase is masked',x:oral.x,y:oral.y,color:BL,w:2.6,dash:'7 4'}]});
+}
+
+/* ============================ Simulation ============================ */
+const sim={preset:'lidocaine',A:null,R:null};
+function simPresetApply(){
+  const p=PRESETS[sim.preset];
+  sim.A={dose:p.dose,Cl:p.Cl,Vc:p.Vc,Vp:p.Vp,Cld:p.Cld}; sim.R=Object.assign({},sim.A);
+  buildFields($('#sim-A-fields'),'A',sim.A,renderSim,p); buildFields($('#sim-R-fields'),'R',sim.R,renderSim,p);
+  $('#sim-note').innerHTML=p.note;
+  const dd=derive(sim.A); $('#sim-t').value=Math.min(dd.teq,+$('#sim-t').max);
+}
+function simXmax(dA,dR){
+  const mode=$('#sim-win').value;
+  $('#sim-wcust-l').hidden=mode!=='custom';
+  if(mode==='custom'){const v=parseFloat($('#sim-wcust').value);return v>0?v:10}
+  if(mode==='dist') return 3*Math.max(dA.teq,dR.teq);
+  return 4*Math.max(dA.thB,dR.thB);
+}
+const SIMROWS=[
+  ['k<sub>10</sub> = Cl ÷ V<sub>c</sub>','h⁻¹',d=>d.k10],['k<sub>12</sub> = Cl<sub>d</sub> ÷ V<sub>c</sub>','h⁻¹',d=>d.k12],['k<sub>21</sub> = Cl<sub>d</sub> ÷ V<sub>p</sub>','h⁻¹',d=>d.k21],
+  ['α','h⁻¹',d=>d.alpha],['β','h⁻¹',d=>d.beta],
+  ['t<sub>½,α</sub>','h',d=>d.thA],['t<sub>½,β</sub>','h',d=>d.thB],['Time to distributional equilibrium (5 × t<sub>½,α</sub>)','h',d=>d.teq],
+  ['A','conc',d=>d.A],['B','conc',d=>d.B],['C<sub>0</sub> = A + B','conc',d=>d.C0],
+  ['V<sub>ss</sub> = V<sub>c</sub> + V<sub>p</sub>','L',d=>d.Vss],['V<sub>β</sub> = Cl ÷ β','L',d=>d.Vbeta],
+  ['AUC = A ÷ α + B ÷ β','conc·h',d=>d.A/d.alpha+d.B/d.beta],['Time of peak peripheral concentration','h',d=>d.tpk]
+];
+function renderSim(){
+  const p=PRESETS[sim.preset];
+  const valid=[sim.A,sim.R].every(s=>FIELDS.every(f=>s[f[0]]>0));
+  if(!valid) return;
+  const dA=derive(sim.A),dR=derive(sim.R),xmax=simXmax(dA,dR),N=500;
+  const ts=Array.from({length:N+1},(_,i)=>i*xmax/N);
+  const log=$('#sim-log').checked,showP=$('#sim-p').checked,showT=$('#sim-term').checked,showS=$('#sim-shade').checked,one=$('#sim-one').value;
+  const series=[];
+  series.push({label:'Reference, central',x:ts,y:ts.map(t=>Cc(dR,t)),color:GR,w:2.2});
+  if(showP) series.push({label:'Reference, peripheral',x:ts,y:ts.map(t=>Cp(dR,t)),color:GR,w:2,dash:'7 4'});
+  series.push({label:'Active, central',x:ts,y:ts.map(t=>Cc(dA,t)),color:CR,w:2.8});
+  if(showP) series.push({label:'Active, peripheral',x:ts,y:ts.map(t=>Cp(dA,t)),color:CR,w:2.2,dash:'7 4'});
+  if(showT) series.push({label:'Active terminal line (B · e<sup>−βt</sup>)',x:ts,y:ts.map(t=>dA.B*Math.exp(-dA.beta*t)),color:'#222',w:1.5,dash:'2 3'});
+  let onetxt='';
+  if(one!=='none'){
+    const V=one==='Vc'?dA.Vc:dA.Vss,K=dA.Cl/V;
+    series.push({label:'One-compartment, V = '+(one==='Vc'?'V<sub>c</sub>':'V<sub>ss</sub>'),x:ts,y:ts.map(t=>dA.dose/V*Math.exp(-K*t)),color:TL,w:2.2,dash:'10 3 2 3'});
+    onetxt=one==='Vc'
+      ?`With V = V<sub>c</sub>, the one-compartment curve has the same C<sub>0</sub> (${fmt(dA.C0)}) and the same AUC (${fmt(dA.AUC)}) as the two-compartment curve. The difference in shape reflects distribution into the peripheral compartment, which the one-compartment model omits.`
+      :`With V = V<sub>ss</sub>, the one-compartment curve has the same AUC (${fmt(dA.AUC)}) but a lower initial concentration (${fmt(dA.dose/dA.Vss)} compared with ${fmt(dA.C0)}) and a different slope.`;
+  }
+  $('#sim-onetxt').innerHTML=onetxt;
+  const tmax=parseFloat($('#sim-t').max);
+  const sl=$('#sim-t'); sl.max=xmax; sl.step=xmax/400; if(parseFloat(sl.value)>xmax) sl.value=xmax;
+  const t=parseFloat(sl.value);
+  $('#sim-tval').textContent=tfmt(t);
+  chart($('#sim-chart'),{xmax:xmax,log:log,xlabel:'Time (h)',ylabel:`Concentration (${p.cu})`,series:series,
+    shades:showS?[{x0:0,x1:dA.teq,label:'Active distribution phase (to 5 × t½,α)'}]:[],
+    vlines:[{x:t,label:'t = '+tfmt(t)}],
+    points:[{x:t,y:Cc(dA,t),color:CR},{x:t,y:Cp(dA,t),color:'#d9a3ae'},{x:dA.tpk,y:Cp(dA,dA.tpk),color:'#222',r:4}]});
+  // bars
+  const bars=[['Active',dA,CR],['Reference',dR,GR]].map(([nm,d,col])=>{
+    const xc=d.Vc*Cc(d,t),xpp=Xp(d,t),xe=Math.max(0,d.dose-xc-xpp);
+    const pc=xc/d.dose*100,pp=xpp/d.dose*100,pe=xe/d.dose*100;
+    return `<div class="barlabel"><b>${nm}</b>: central ${fmt(pc,3)}%, peripheral ${fmt(pp,3)}%, eliminated ${fmt(pe,3)}% of the dose &middot; C<sub>c</sub> = ${fmt(Cc(d,t))} ${p.cu}, C<sub>p</sub> = ${fmt(Cp(d,t))} ${p.cu}</div><div class="bar" role="img" aria-label="${nm} amounts"><div style="width:${pc}%;background:${col}">${pc>9?'central':''}</div><div style="width:${pp}%;background:#d9a3ae;color:#222">${pp>9?'peripheral':''}</div><div style="width:${pe}%;background:#9aa3a8">${pe>9?'eliminated':''}</div></div>`;
+  }).join('');
+  $('#sim-bars').innerHTML=bars;
+  $('#sim-peak').innerHTML=`In the Active profile the peripheral concentration peaks at ${tfmt(dA.tpk)}, where it equals the central concentration (${fmt(Cc(dA,dA.tpk))} and ${fmt(Cp(dA,dA.tpk))} ${p.cu}). After this point the two concentrations decline in parallel. Distributional equilibrium is reached at about ${tfmt(dA.teq)} (5 × t<sub>½,α</sub>).`;
+  // table
+  const cu=p.cu,du=p.du;
+  const unitMap=u=>u==='conc'?cu:u==='conc·h'?cu.replace(/^(\S+)\/L$/,'$1·h/L'):u;
+  $('#sim-table').innerHTML='<thead><tr><th>Parameter</th><th>Active</th><th>Reference</th><th>Unit</th></tr></thead><tbody>'+SIMROWS.map(r=>`<tr><td>${r[0]}</td><td class="num">${fmt(r[2](dA))}</td><td class="num">${fmt(r[2](dR))}</td><td style="text-align:left">${unitMap(r[1])}</td></tr>`).join('')+'</tbody>';
+}
+['sim-log','sim-p','sim-term','sim-shade','sim-one','sim-win','sim-wcust','sim-t'].forEach(id=>$('#'+id).addEventListener('input',renderSim));
+$('#sim-win').addEventListener('change',renderSim);
+$('#sim-preset').addEventListener('change',e=>{sim.preset=e.target.value;simPresetApply();renderSim()});
+$('#sim-reset').addEventListener('click',()=>{simPresetApply();renderSim()});
+$('#sim-copy').addEventListener('click',()=>{Object.assign(sim.R,sim.A);setFields($('#sim-R-fields'),sim.R);renderSim()});
+
+/* ============================ Parameter Recovery ============================ */
+const pr={mode:'slide',data:null};
+function prData(){
+  if(pr.mode==='slide') return {dose:500,A:15,B:5,a:1.5,b:0.2,t:3,du:'mg',cu:'mg/L',nm:'A drug is administered as a single IV bolus dose of 500 mg.'};
+  if(pr.mode==='morphine') return {dose:10000,A:380,B:20,a:1.73,b:0.231,t:3,du:'µg',cu:'µg/L',nm:'Morphine (10 mg, 10000 µg) is given by rapid IV injection to a patient with significant hepatic cirrhosis.'};
+  const dose=pick([200,250,300,400,500,600]);
+  return {dose,A:rnd(10,40,0),B:rnd(2,10,0),a:rnd(1,3,1),b:rnd(0.1,0.4,2),t:pick([2,3,4,6]),du:'mg',cu:'mg/L',nm:`A drug is administered as a single IV bolus dose of ${dose} mg.`};
+}
+function renderRecover(newData){
+  if(newData||!pr.data) pr.data=prData();
+  const d=pr.data;
+  $('#pr-given').innerHTML=`<div>${d.nm} The biexponential fit gave the following parameters.</div>`+givenTable([
+    ['Dose',`${d.dose} ${d.du}`],['A',`${d.A} ${d.cu}`],['B',`${d.B} ${d.cu}`],['α',`${d.a} h⁻¹`],['β',`${d.b} h⁻¹`]]);
+  const Vc=d.dose/(d.A+d.B),C0=d.A+d.B,thA=LN/d.a,teq=5*thA,thB=LN/d.b,AUC=d.A/d.a+d.B/d.b,Cl=d.dose/AUC,k10=Cl/Vc;
+  const Ct=d.A*Math.exp(-d.a*d.t)+d.B*Math.exp(-d.b*d.t);
+  numQ($('#pr-q'),[
+    {label:'Volume of the central compartment (V<sub>c</sub>)',unit:'L',answer:Vc,sol:`V<sub>c</sub> = Dose ÷ (A + B) = ${d.dose} ÷ (${d.A} + ${d.B})`},
+    {label:'Initial concentration (C<sub>0</sub>)',unit:d.cu,answer:C0,sol:`C<sub>0</sub> = A + B = ${d.A} + ${d.B}`},
+    {label:'Distributional half-life (t<sub>½,α</sub>)',unit:'h',answer:thA,sol:`t<sub>½,α</sub> = 0.693 ÷ α = 0.693 ÷ ${d.a}`},
+    {label:'Time to distributional equilibrium',unit:'h',answer:teq,sol:`5 × t<sub>½,α</sub> = 5 × ${fmt(thA)}`},
+    {label:'Terminal half-life (t<sub>½,β</sub>)',unit:'h',answer:thB,sol:`t<sub>½,β</sub> = 0.693 ÷ β = 0.693 ÷ ${d.b}`},
+    {label:'Area under the curve (AUC)',unit:d.cu+'·h'.replace('/L','')+'',answer:AUC,sol:`AUC = A ÷ α + B ÷ β = ${d.A} ÷ ${d.a} + ${d.B} ÷ ${d.b}`},
+    {label:'Total clearance (Cl)',unit:'L/h',answer:Cl,sol:`Cl = Dose ÷ AUC = ${d.dose} ÷ ${fmt(AUC)}`},
+    {label:'Elimination rate constant (k<sub>10</sub>)',unit:'h⁻¹',answer:k10,sol:`k<sub>10</sub> = Cl ÷ V<sub>c</sub> = ${fmt(Cl)} ÷ ${fmt(Vc)}`},
+    {label:`Concentration at ${d.t} h`,unit:d.cu,answer:Ct,sol:`C = A·e<sup>−α·t</sup> + B·e<sup>−β·t</sup> = ${d.A}·e<sup>−${d.a}×${d.t}</sup> + ${d.B}·e<sup>−${d.b}×${d.t}</sup>`}
+  ].map(it=>{ if(it.label.startsWith('Area')) it.unit=d.cu.replace('/L','·h/L'); return it; }));
+  const k21=(d.A*d.b+d.B*d.a)/(d.A+d.B),k12=d.a+d.b-k10-k21,Vp=Vc*k12/k21;
+  const rf=$('#pr-ref'); rf.hidden=false;
+  rf.innerHTML=`<b class="t">Reference only (not tested)</b>With the micro-constants recovered from A, B, α, and β: k<sub>21</sub> = (A·β + B·α) ÷ (A + B) = ${fmt(k21)} h⁻¹, k<sub>12</sub> = α + β − k<sub>10</sub> − k<sub>21</sub> = ${fmt(k12)} h⁻¹, V<sub>p</sub> = V<sub>c</sub> · k<sub>12</sub> ÷ k<sub>21</sub> = ${fmt(Vp)} L, and V<sub>ss</sub> = V<sub>c</sub> + V<sub>p</sub> = ${fmt(Vc+Vp)} L.`;
+}
+$('#pr-mode').addEventListener('change',e=>{pr.mode=e.target.value;renderRecover(true)});
+$('#pr-new').addEventListener('click',()=>{ if(pr.mode!=='random'){pr.mode='random';$('#pr-mode').value='random'} renderRecover(true)});
+
+/* ============================ Loading dose ============================ */
+const ld={preset:'lidocaine',p:null,pick:'vc'};
+function ldPresetApply(){
+  const pr0=PRESETS[ld.preset==='lidocaine'?'lidocaine':'generic'];
+  ld.p={dose:1,Cl:pr0.Cl,Vc:pr0.Vc,Vp:pr0.Vp,Cld:pr0.Cld};
+  const css=ld.preset==='lidocaine'?3:2; $('#ld-css').value=css;
+  $('#ld-cu').textContent=pr0.cu;
+  if(ld.preset==='lidocaine'){$('#ld-lo').value=1.5;$('#ld-hi').value=5;$('#ld-note').innerHTML='The reported therapeutic range for lidocaine is about 1.5 to 5 mg/L.'}
+  else{$('#ld-lo').value=1;$('#ld-hi').value=3;$('#ld-note').innerHTML='Window limits are editable and apply to this generic drug.'}
+  const box=$('#ld-fields');
+  box.innerHTML=FIELDS.filter(f=>f[0]!=='dose').map(f=>`<div class="frow"><label for="ld-f-${f[0]}">${f[1]}</label><input type="number" step="any" id="ld-f-${f[0]}"><span class="unit">${f[2]}</span><input type="range" id="ld-f-${f[0]}-r" aria-label="${f[1]} slider"></div>`).join('');
+  FIELDS.filter(f=>f[0]!=='dose').forEach(f=>{
+    const n=$('#ld-f-'+f[0]),r=$('#ld-f-'+f[0]+'-r'),base=pr0[f[0]];
+    r.min=base*0.3;r.max=base*2.5;r.step=base*0.01;n.value=+ld.p[f[0]].toFixed(4);r.value=ld.p[f[0]];
+    n.addEventListener('input',()=>{const v=parseFloat(n.value);if(v>0){ld.p[f[0]]=v;r.value=v;renderLoad()}});
+    r.addEventListener('input',()=>{const v=parseFloat(r.value);ld.p[f[0]]=v;n.value=+v.toFixed(4);renderLoad()});
+  });
+}
+function ldModel(){
+  const css=parseFloat($('#ld-css').value),delay=parseFloat($('#ld-delay').value)/60,win=parseFloat($('#ld-win').value);
+  const lo=parseFloat($('#ld-lo').value),hi=parseFloat($('#ld-hi').value);
+  if(!(css>0&&delay>0&&win>0)) return null;
+  const u=derive(Object.assign({},ld.p,{dose:1})); // per unit dose
+  const R=css*u.Cl;
+  const unit=(t)=>u.A*Math.exp(-u.alpha*t)+u.B*Math.exp(-u.beta*t);
+  const inf=(t)=>R*(u.A*(1-Math.exp(-u.alpha*t))/u.alpha+u.B*(1-Math.exp(-u.beta*t))/u.beta);
+  const mk=(boluses)=>t=>{let c=inf(t);boluses.forEach(b=>{if(t>=b.t0)c+=b.dose*unit(t-b.t0)});return c};
+  const LDc=css*u.Vc,LDs=css*u.Vss;
+  const plans={
+    vc:{name:'V<sub>c</sub> based bolus',boluses:[{t0:0,dose:LDc}],color:CR,dash:'none'},
+    vss:{name:'V<sub>ss</sub> based bolus',boluses:[{t0:0,dose:LDs}],color:BL,dash:'8 4'},
+    split:{name:'V<sub>c</sub> based bolus plus second bolus (50%)',boluses:[{t0:0,dose:LDc},{t0:delay,dose:0.5*LDc}],color:TL,dash:'2 3'}
+  };
+  const n=3000,dt=win/n,ts=Array.from({length:n+1},(_,i)=>i*dt);
+  Object.keys(plans).forEach(k=>{
+    const f=mk(plans[k].boluses); plans[k].f=f; plans[k].y=ts.map(f);
+    let mn=Infinity,tm=0,mx=-Infinity,below=0,above=0;
+    for(let i=1;i<=n;i++){const v=plans[k].y[i];if(v<mn){mn=v;tm=ts[i]}if(v>mx)mx=v;if(v<lo)below+=dt;if(v>hi)above+=dt}
+    plans[k].total=plans[k].boluses.reduce((s,b)=>s+b.dose,0);
+    plans[k].c0=plans[k].y[0]+0; plans[k].mn=mn;plans[k].tm=tm;plans[k].mx=Math.max(mx,plans[k].y[0]);plans[k].below=below;plans[k].above=above;
+  });
+  return {css,delay,win,lo,hi,u,R,plans,ts};
+}
+function renderLoad(){
+  const M=ldModel(); if(!M) return;
+  const p=PRESETS[ld.preset==='lidocaine'?'lidocaine':'generic'];
+  const pickK=ld.pick;
+  const series=Object.keys(M.plans).map(k=>({label:M.plans[k].name,x:M.ts,y:M.plans[k].y,color:M.plans[k].color,dash:M.plans[k].dash,w:k===pickK?3.4:1.8}));
+  const inc=[M.css,M.hi,M.lo].filter(v=>isFinite(v));
+  chart($('#ld-chart'),{xmax:M.win,xlabel:'Time (h)',ylabel:`Central concentration (${p.cu})`,series,include:inc,
+    hlines:[{y:M.css,label:'Target Css',color:GR}],
+    bands:(isFinite(M.lo)&&isFinite(M.hi)&&M.hi>M.lo)?[{y0:M.lo,y1:M.hi,color:'#dcefe2',label:'Therapeutic window'}]:[]});
+  const k=M.plans[pickK];
+  $('#ld-sumtxt').innerHTML=`Maintenance infusion: C<sub>ss</sub> × Cl = ${fmt(M.css)} × ${fmt(ld.p.Cl)} = <b>${fmt(M.R)} ${p.du}/h</b> (${fmt(M.R/60)} ${p.du}/min). V<sub>ss</sub> = ${fmt(M.u.Vss)} L.`;
+  const row=key=>{const q=M.plans[key];const below=Math.max(0,(M.css-q.mn)/M.css*100),over=Math.max(0,(q.mx-M.css)/M.css*100);
+    return `<tr class="${key===pickK?'sel':''}"><td>${q.name}</td><td class="num">${fmt(q.total)}</td><td class="num">${fmt(q.c0)}</td><td class="num">${fmt(q.mn)} at ${fmt(q.tm*60,3)} min</td><td class="num">${fmt(below,3)}%</td><td class="num">${fmt(over,3)}%</td><td class="num">${fmt(q.below*60,3)}</td><td class="num">${fmt(q.above*60,3)}</td></tr>`};
+  $('#ld-table').innerHTML=`<thead><tr><th>Strategy</th><th>Total bolus (${p.du})</th><th>Initial conc. (${p.cu})</th><th>Lowest conc. after t = 0</th><th>Below C<sub>ss</sub></th><th>Above C<sub>ss</sub> (peak)</th><th>Minutes below window</th><th>Minutes above window</th></tr></thead><tbody>${['vc','vss','split'].map(row).join('')}</tbody>`;
+}
+['ld-css','ld-delay','ld-win','ld-lo','ld-hi'].forEach(id=>$('#'+id).addEventListener('input',renderLoad));
+$$('input[name="ld-pick"]').forEach(r=>r.addEventListener('change',()=>{ld.pick=r.value;renderLoad()}));
+$('#ld-preset').addEventListener('change',e=>{ld.preset=e.target.value;ldPresetApply();renderLoad()});
+
+/* ============================ Case studies ============================ */
+const c={};
+function c1Scenario(){
+  const f=()=>0.88+Math.random()*0.24, base=PRESETS.digoxin;
+  const dose=pick([250,375,500]);
+  const p={dose,Cl:r3(base.Cl*f()),Vc:r3(base.Vc*f()),Vp:r3(base.Vp*f()),Cld:r3(base.Cld*f())};
+  const d=derive(p);
+  c.c1={dose,A:r3(d.A),B:r3(d.B),a:r3(d.alpha),b:r3(d.beta)};
+  const q=c.c1; q.d=derive(Object.assign(fromABab(q.dose,q.A,q.B,q.a,q.b)));
+  q.d.alpha=q.a;q.d.beta=q.b;q.d.A=q.A;q.d.B=q.B;q.d.thA=LN/q.a;q.d.thB=LN/q.b;q.d.teq=5*LN/q.a;
+}
+function renderC1(newS){
+  if(newS||!c.c1) c1Scenario();
+  const q=c.c1,d=q.d;
+  $('#c1-given').innerHTML=`<div>Digoxin ${q.dose} µg by IV bolus. Biexponential parameters:</div>`+givenTable([['A',`${q.A} µg/L`],['B',`${q.B} µg/L`],['α',`${q.a} h⁻¹`],['β',`${q.b} h⁻¹`]]);
+  const xmax=24,ts=Array.from({length:241},(_,i)=>i*xmax/240);
+  const t=parseFloat($('#c1-t').value);
+  $('#c1-tval').textContent=tfmt(t);
+  chart($('#c1-chart'),{xmax,log:true,xlabel:'Time (h)',ylabel:'Serum concentration (µg/L)',
+    series:[{label:'Central concentration',x:ts,y:ts.map(s=>Cc(d,s)),color:CR,w:2.8},{label:'Terminal-phase line (B · e<sup>−βt</sup>)',x:ts,y:ts.map(s=>q.B*Math.exp(-q.b*s)),color:'#222',w:1.6,dash:'2 3'}],
+    shades:[{x0:0,x1:d.teq,label:'Distribution phase'}],vlines:[{x:t,label:'sample'}],
+    points:[{x:t,y:Cc(d,t),color:CR},{x:t,y:q.B*Math.exp(-q.b*t),color:'#222',r:4}]});
+  const meas=Cc(d,t),term=q.B*Math.exp(-q.b*t);
+  $('#c1-read').innerHTML=`At ${tfmt(t)}: measured ${fmt(meas)} µg/L compared with ${fmt(term)} µg/L on the terminal-phase line, an excess of ${fmt((meas-term)/term*100,3)}%. Distributional equilibrium is reached at ${tfmt(d.teq)}.`;
+  const ts2=2, C2=q.A*Math.exp(-q.a*ts2)+q.B*Math.exp(-q.b*ts2), T2=q.B*Math.exp(-q.b*ts2);
+  c.c1.box='c1-q';
+  numQ($('#c1-q'),[
+    {label:'Time to distributional equilibrium',unit:'h',answer:5*LN/q.a,sol:`5 × 0.693 ÷ α = 5 × 0.693 ÷ ${q.a}`},
+    {label:'Measured concentration at 2 h',unit:'µg/L',answer:C2,sol:`C = A·e<sup>−2α</sup> + B·e<sup>−2β</sup>`},
+    {label:'Concentration on the terminal-phase line at 2 h',unit:'µg/L',answer:T2,sol:`B·e<sup>−2β</sup> = ${q.B}·e<sup>−2×${q.b}</sup>`},
+    {label:'Excess of the 2 h measurement over the terminal-phase line',unit:'%',answer:(C2-T2)/T2*100,sol:`(${fmt(C2)} − ${fmt(T2)}) ÷ ${fmt(T2)} × 100`}
+  ]);
+  mcq($('#c1-m'),{q:'Which sampling time provides a concentration that represents the elimination phase and is appropriate for dose adjustment?',
+    opts:['Immediately after the bolus','At one distribution half-life','At or after five distribution half-lives','At any time, since the concentration is constant after a bolus'],correct:2,
+    explain:'After about five distribution half-lives the central and peripheral compartments are in distributional equilibrium and the decline reflects elimination. Earlier samples read higher than the elimination-phase value.'});
+}
+$('#c1-t').addEventListener('input',()=>renderC1(false));
+$('#c1-new').addEventListener('click',()=>renderC1(true));
+
+function renderC2(newS){
+  if(newS||!c.c2){
+    const f=()=>0.9+Math.random()*0.2;
+    c.c2={dose:pick([8000,10000,12000]),A:r3(380*f()),B:r3(20*f()),a:r3(1.73*f()),b:r3(0.231*f()),t:3};
+  }
+  const q=c.c2;
+  $('#c2-given').innerHTML=`<div>Dose ${q.dose/1000} mg (${q.dose} µg). Biexponential parameters:</div>`+givenTable([['A',`${q.A} µg/L`],['B',`${q.B} µg/L`],['α',`${q.a} h⁻¹`],['β',`${q.b} h⁻¹`]]);
+  const Vc=q.dose/(q.A+q.B),AUC=q.A/q.a+q.B/q.b,Cl=q.dose/AUC,ta=q.A*Math.exp(-q.a*q.t),tb=q.B*Math.exp(-q.b*q.t);
+  numQ($('#c2-q'),[
+    {label:'Volume of the central compartment',unit:'L',answer:Vc,sol:`V<sub>c</sub> = Dose ÷ (A + B)`},
+    {label:'Time to distributional equilibrium',unit:'h',answer:5*LN/q.a,sol:`5 × 0.693 ÷ α`},
+    {label:'AUC',unit:'µg·h/L',answer:AUC,sol:`A ÷ α + B ÷ β`},
+    {label:'Total clearance',unit:'L/h',answer:Cl,sol:`Cl = Dose ÷ AUC`},
+    {label:'Concentration at 3 h',unit:'µg/L',answer:ta+tb,sol:`A·e<sup>−3α</sup> + B·e<sup>−3β</sup> = ${fmt(ta)} + ${fmt(tb)}`}
+  ]);
+  const betaDom=tb>ta;
+  mcq($('#c2-m'),{q:'At 3 h after the dose, which exponential term contributes most of the measured concentration?',
+    opts:['The β term, since the α term has decayed','The α term, since distribution is still under way','Both terms contribute equally','Neither term; the concentration at 3 h is set by C<sub>0</sub>'],correct:betaDom?0:1,
+    explain:()=>`The α term is ${fmt(ta)} µg/L and the β term is ${fmt(tb)} µg/L at 3 h. Three hours exceeds five distribution half-lives (${fmt(5*LN/q.a)} h), so the profile is in the terminal phase.`});
+}
+$('#c2-new').addEventListener('click',()=>renderC2(true));
+
+function renderC3(newS){
+  if(newS||!c.c3){
+    const W=pick([60,70,80,90]);
+    c.c3={W,Css:pick([2,2.5,3,3.5,4]),Cl:+(36/70*W).toFixed(1),Vc:+(0.5*W).toFixed(1),Vp:+(0.5*W*41/35).toFixed(1),Cld:+(87/70*W).toFixed(1)};
+  }
+  const q=c.c3;
+  $('#c3-given').innerHTML=`<div>Body weight ${q.W} kg. Target C<sub>ss</sub> = ${q.Css} mg/L (therapeutic window 1.5 to 5 mg/L).</div>`+givenTable([
+    ['Total clearance (Cl)',`${q.Cl} L/h`],['Central volume (V<sub>c</sub>)',`${q.Vc} L`],['Peripheral volume (V<sub>p</sub>)',`${q.Vp} L`],['Distributional clearance (Cl<sub>d</sub>)',`${q.Cld} L/h`]]);
+  const Vss=q.Vc+q.Vp,LDc=q.Css*q.Vc,LDs=q.Css*Vss,R=q.Css*q.Cl,c0s=LDs/q.Vc;
+  numQ($('#c3-q'),[
+    {label:'Loading dose based on V<sub>c</sub>',unit:'mg',answer:LDc,sol:`X<sub>LD</sub> = C<sub>ss</sub> × V<sub>c</sub> = ${q.Css} × ${q.Vc}`},
+    {label:'Maintenance infusion rate',unit:'mg/h',answer:R,sol:`R = C<sub>ss</sub> × Cl = ${q.Css} × ${q.Cl}`},
+    {label:'Volume of distribution at steady state (V<sub>ss</sub>)',unit:'L',answer:Vss,sol:`V<sub>ss</sub> = V<sub>c</sub> + V<sub>p</sub> = ${q.Vc} + ${q.Vp}`},
+    {label:'Loading dose based on V<sub>ss</sub>',unit:'mg',answer:LDs,sol:`C<sub>ss</sub> × V<sub>ss</sub> = ${q.Css} × ${fmt(Vss)}`},
+    {label:'Initial central concentration after the V<sub>ss</sub> based dose',unit:'mg/L',answer:c0s,sol:`C<sub>0</sub> = X<sub>LD</sub> ÷ V<sub>c</sub> = ${fmt(LDs)} ÷ ${q.Vc}`}
+  ]);
+  mcq($('#c3-m'),{q:'A bolus loading dose based on V<sub>c</sub> is given together with a maintenance infusion. What does the central concentration do after the bolus?',
+    opts:['It falls below the target during distribution and then recovers toward C<sub>ss</sub>','It stays at C<sub>ss</sub>, since the infusion replaces eliminated drug','It rises above C<sub>ss</sub> and stays there','It falls to zero and rises with the infusion alone'],correct:0,
+    explain:'The V<sub>c</sub> based dose produces C<sub>ss</sub> at t = 0. Drug then distributes into the peripheral compartment faster than the infusion can supply it, so the concentration dips below the target before it recovers. A second, smaller bolus can reduce the dip.'});
+  c.c3.derived={LDc,Vss,R};
+}
+$('#c3-new').addEventListener('click',()=>renderC3(true));
+$('#c3-open').addEventListener('click',()=>{
+  const q=c.c3;
+  ld.preset='generic'; $('#ld-preset').value='lidocaine'; ld.preset='lidocaine'; ldPresetApply();
+  Object.assign(ld.p,{Cl:q.Cl,Vc:q.Vc,Vp:q.Vp,Cld:q.Cld});
+  ['Cl','Vc','Vp','Cld'].forEach(k=>{$('#ld-f-'+k).value=q[k];$('#ld-f-'+k+'-r').value=q[k]});
+  $('#ld-css').value=q.Css; showTab('load');
+});
+
+function renderC4(){
+  const gen=derive({dose:100,Cl:5,Vc:20,Vp:30,Cld:10});
+  const prof=[
+    {xmax:14,f:t=>10*Math.exp(-0.3*t),answer:0,why:'The profile is a single straight line on the semi-logarithmic plot. A single exponential term describes a one-compartment profile.'},
+    {xmax:30,f:t=>8*Math.exp(-2*t)+2*Math.exp(-0.15*t),answer:1,why:'Two linear segments, a steep distribution phase followed by a shallower elimination phase, indicate two exponential terms and a two-compartment model.'},
+    {xmax:40,f:t=>6*Math.exp(-4*t)+3*Math.exp(-0.6*t)+1*Math.exp(-0.08*t),answer:2,why:'Three distinct linear segments indicate three exponential terms and a three-compartment model.'},
+    {xmax:40,oral:true,answer:3,why:'This profile follows an oral dose of a drug that distributes into two compartments. Absorption that is slower than distribution masks the distribution phase, so the compartment number cannot be read from the profile alone.'}
+  ];
+  const g=$('#c4-grid');
+  g.innerHTML=prof.map((p,i)=>`<div class="pcard"><h3>Profile ${i+1}</h3><div class="chartbox"><svg id="c4-s${i}"></svg><div class="legend"></div></div><div class="mcqbox" id="c4-m${i}"></div></div>`).join('');
+  prof.forEach((p,i)=>{
+    let x,y;
+    if(p.oral){const o=oralCurve(gen,0.35,p.xmax);x=o.x;y=o.y}
+    else{x=Array.from({length:301},(_,k)=>k*p.xmax/300);y=x.map(p.f)}
+    chart($('#c4-s'+i),{xmax:p.xmax,log:true,xlabel:'Time (h)',ylabel:'Concentration',series:[{x,y,color:CR,w:2.6}]});
+    mcq($('#c4-m'+i),{q:'Which model does this profile represent?',opts:['One compartment','Two compartments','Three compartments','Cannot be determined from the profile alone'],correct:p.answer,keep:true,explain:p.why});
+  });
+}
+
+/* ============================ Assessment ============================ */
+const CONCEPT=[
+  {q:'An IV bolus dose is doubled for a drug with linear two-compartment kinetics. Which statement describes the change in the biexponential parameters?',
+   opts:['A and B double; α and β are unchanged','α and β double; A and B are unchanged','A, B, α, and β all double','A doubles; B, α, and β are unchanged'],correct:0,
+   explain:'Concentrations are proportional to dose in a linear system, so the intercepts A and B scale with dose. The rate constants α and β are determined by Cl, V<sub>c</sub>, V<sub>p</sub>, and Cl<sub>d</sub> and do not depend on dose.'},
+  {q:'A student estimates the AUC of a two-compartment drug as C<sub>0</sub> ÷ β. Compared with the correct value, A ÷ α + B ÷ β, this estimate',
+   opts:['overestimates the AUC','underestimates the AUC','equals the AUC, since C<sub>0</sub> = A + B','equals the AUC only when the dose is large'],correct:0,
+   explain:'The estimate (A + B) ÷ β applies the slow terminal rate constant to the entire profile. Since α is greater than β, A ÷ β exceeds A ÷ α, so the estimate is too large.'},
+  {q:'After an IV bolus, when does the concentration in the peripheral compartment reach its maximum?',
+   opts:['At t = 0','When the peripheral concentration equals the central concentration','When the amount of drug in the peripheral compartment equals the amount in the central compartment','After five terminal half-lives'],correct:1,
+   explain:'The net transfer between compartments stops when the peripheral concentration equals the central concentration, because V<sub>c</sub>·k<sub>12</sub> = V<sub>p</sub>·k<sub>21</sub> = Cl<sub>d</sub>. The amounts equal each other only if V<sub>c</sub> equals V<sub>p</sub>.'},
+  {q:'A two-compartment drug receives an IV bolus loading dose calculated as C<sub>ss</sub> × V<sub>ss</sub> together with a maintenance infusion of C<sub>ss</sub> × Cl. What happens to the central concentration?',
+   opts:['It starts above C<sub>ss</sub> and declines toward C<sub>ss</sub>','It starts below C<sub>ss</sub> and rises toward C<sub>ss</sub>','It remains at C<sub>ss</sub>','It remains above C<sub>ss</sub> permanently'],correct:0,
+   explain:'The dose X<sub>LD</sub> = C<sub>ss</sub> × V<sub>ss</sub> distributes initially into V<sub>c</sub> only, so C<sub>0</sub> = X<sub>LD</sub> ÷ V<sub>c</sub> exceeds C<sub>ss</sub>. As drug distributes into the peripheral compartment the concentration falls toward C<sub>ss</sub>.'},
+  {q:'A serum sample is drawn during the distribution phase. How does the measured central concentration compare with the value obtained by extrapolating the terminal-phase line to that time?',
+   opts:['It is higher','It is lower','It is equal','No comparison is possible'],correct:0,
+   explain:'The measured value is A·e<sup>−αt</sup> + B·e<sup>−βt</sup>, and the terminal-phase line is B·e<sup>−βt</sup>. The additional A·e<sup>−αt</sup> term is positive during distribution, so the measured concentration is higher.'}
+];
+const PROBS=[
+ ()=>{const dose=pick([200,300,400,500,600]),A=rnd(8,30,0),B=rnd(2,10,0);
+  return {given:`An IV bolus dose of ${dose} mg gives a biexponential profile with A = ${A} mg/L and B = ${B} mg/L. Calculate the volume of the central compartment.`,
+   items:[{label:'V<sub>c</sub>',unit:'L',answer:dose/(A+B),sol:`V<sub>c</sub> = Dose ÷ (A + B) = ${dose} ÷ ${A+B}`}]}},
+ ()=>{const a=rnd(0.8,3,1);
+  return {given:`The distribution rate constant of a two-compartment drug is α = ${a} h⁻¹. Calculate the distributional half-life and the time to distributional equilibrium.`,
+   items:[{label:'t<sub>½,α</sub>',unit:'h',answer:LN/a,sol:`0.693 ÷ ${a}`},{label:'Time to distributional equilibrium',unit:'h',answer:5*LN/a,sol:`5 × ${fmt(LN/a)}`}]}},
+ ()=>{const A=rnd(10,40,0),B=rnd(2,10,0),a=rnd(1,3,1),b=rnd(0.1,0.4,2),t=pick([1,2,4,6]);
+  return {given:`A drug follows C = A·e<sup>−αt</sup> + B·e<sup>−βt</sup> with A = ${A} mg/L, α = ${a} h⁻¹, B = ${B} mg/L, and β = ${b} h⁻¹. Calculate the concentration at ${t} h.`,
+   items:[{label:`C at ${t} h`,unit:'mg/L',answer:A*Math.exp(-a*t)+B*Math.exp(-b*t),sol:`${A}·e<sup>−${a}×${t}</sup> + ${B}·e<sup>−${b}×${t}</sup>`}]}},
+ ()=>{const A=rnd(10,40,0),B=rnd(2,10,0),a=rnd(1,3,1),b=rnd(0.1,0.4,2);
+  return {given:`A drug has A = ${A} mg/L, α = ${a} h⁻¹, B = ${B} mg/L, and β = ${b} h⁻¹. Calculate the AUC from zero to infinity.`,
+   items:[{label:'AUC',unit:'mg·h/L',answer:A/a+B/b,sol:`A ÷ α + B ÷ β = ${A} ÷ ${a} + ${B} ÷ ${b}`}]}},
+ ()=>{const dose=pick([200,300,400,500,600]),A=rnd(10,40,0),B=rnd(2,10,0),a=rnd(1,3,1),b=rnd(0.1,0.4,2),AUC=A/a+B/b;
+  return {given:`A ${dose} mg IV dose gives A = ${A} mg/L, α = ${a} h⁻¹, B = ${B} mg/L, and β = ${b} h⁻¹. Calculate the total clearance.`,
+   items:[{label:'AUC',unit:'mg·h/L',answer:AUC,sol:`A ÷ α + B ÷ β`},{label:'Cl',unit:'L/h',answer:dose/AUC,sol:`Dose ÷ AUC = ${dose} ÷ ${fmt(AUC)}`}]}},
+ ()=>{const dose=pick([200,300,400,500,600]),A=rnd(10,40,0),B=rnd(2,10,0),a=rnd(1,3,1),b=rnd(0.1,0.4,2),AUC=A/a+B/b,Cl=dose/AUC,Vc=dose/(A+B);
+  return {given:`A ${dose} mg IV dose gives A = ${A} mg/L, α = ${a} h⁻¹, B = ${B} mg/L, and β = ${b} h⁻¹. Calculate the elimination rate constant k<sub>10</sub>.`,
+   items:[{label:'V<sub>c</sub>',unit:'L',answer:Vc,sol:`Dose ÷ (A + B)`},{label:'Cl',unit:'L/h',answer:Cl,sol:`Dose ÷ AUC, with AUC = ${fmt(AUC)}`},{label:'k<sub>10</sub>',unit:'h⁻¹',answer:Cl/Vc,sol:`Cl ÷ V<sub>c</sub> = ${fmt(Cl)} ÷ ${fmt(Vc)}`}]}},
+ ()=>{const Css=pick([2,3,4,5,8,10]),Vc=pick([10,12,15,20,25,30]);
+  return {given:`A drug follows a two-compartment model with V<sub>c</sub> = ${Vc} L. The target concentration is ${Css} mg/L at t = 0. Calculate the IV bolus dose that is based on V<sub>c</sub>.`,
+   items:[{label:'Loading dose',unit:'mg',answer:Css*Vc,sol:`C<sub>ss</sub> × V<sub>c</sub> = ${Css} × ${Vc}`}]}},
+ ()=>{const Css=pick([2,3,4,5,8]),Vc=pick([10,12,15,20,25]),Vp=pick([15,20,30,40,45]);
+  return {given:`A two-compartment drug has V<sub>c</sub> = ${Vc} L and V<sub>p</sub> = ${Vp} L with a target concentration of ${Css} mg/L. A bolus dose is calculated from V<sub>ss</sub>. Calculate V<sub>ss</sub>, the dose, and the initial central concentration after this dose.`,
+   items:[{label:'V<sub>ss</sub>',unit:'L',answer:Vc+Vp,sol:`V<sub>c</sub> + V<sub>p</sub> = ${Vc} + ${Vp}`},{label:'Loading dose',unit:'mg',answer:Css*(Vc+Vp),sol:`C<sub>ss</sub> × V<sub>ss</sub>`},{label:'Initial central concentration',unit:'mg/L',answer:Css*(Vc+Vp)/Vc,sol:`Dose ÷ V<sub>c</sub> = ${Css*(Vc+Vp)} ÷ ${Vc}`}]}}
+];
+function renderAssess(){
+  $('#as-concept').innerHTML=CONCEPT.map((_,i)=>`<div class="mcqbox" id="as-c${i}"></div>`).join('');
+  CONCEPT.forEach((q,i)=>mcq($('#as-c'+i),q));
+  $('#as-probs').innerHTML=PROBS.map((_,i)=>`<div class="mcqbox"><div class="phead"><h3>Problem ${i+1}</h3><button class="sec" type="button" data-p="${i}">New values</button></div><div class="given" id="as-pg${i}"></div><div id="as-p${i}"></div></div>`).join('');
+  PROBS.forEach((_,i)=>fillProb(i));
+  $$('#as-probs button[data-p]').forEach(b=>b.addEventListener('click',()=>fillProb(+b.dataset.p)));
+}
+function fillProb(i){const p=PROBS[i]();$('#as-pg'+i).innerHTML=p.given;numQ($('#as-p'+i),p.items)}
+
+/* ============================ Init ============================ */
+function refreshAll(){
+  const id=($('section.tab.active')||{}).id;
+  if(id==='tab-theory') renderTheory();
+  if(id==='tab-sim') renderSim();
+  if(id==='tab-load') renderLoad();
+}
+simPresetApply(); renderRecover(true); ldPresetApply(); renderC1(true); renderC2(true); renderC3(true); renderC4(); renderAssess(); renderTheory();
+window.PK={derive,fromABab,Cc,Cp,Xp,ldModel,PRESETS};
+function updateStickyOffset(){const b=document.querySelector('.sticky-top');if(b)document.documentElement.style.setProperty('--sticky-offset',(b.getBoundingClientRect().height+12)+'px')}
+updateStickyOffset();window.addEventListener('resize',updateStickyOffset);
+</script>
+</body>
+</html>
