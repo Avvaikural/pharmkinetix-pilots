@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Extravascular Tissue Distribution | PharmKinetix</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Atkinson+Hyperlegible+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --crimson:#981E32; --crimson-dark:#7a1828; --crimson-tint:#f6e3e7;
+  --gray:#5E6A71; --gray-tint:#eceff0; --ink:#1d2327; --line:#d3d8db; --bg:#f7f8f8;
+  --blue:#1f5f99; --teal:#1f7a6d; --good:#1d6b3a; --bad:#a3262a; --warn:#8a5a00;
+  --mono:'Atkinson Hyperlegible Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5;font-size:16px}
+.sticky-top{position:sticky;top:0;z-index:20}
+header{background:var(--crimson);color:#fff;padding:10px 28px}
+header .header-row{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+header .header-logo{height:34px;width:auto;flex-shrink:0}
+header .eyebrow{font-size:.78rem;color:#f1cdd4;margin:0 0 2px;text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+header h1{margin:0;font-size:1.35rem;line-height:1.3}
+nav.tabs{display:flex;background:#3f484d;overflow-x:auto}
+nav.tabs button{flex:0 0 auto;padding:12px 20px;border:none;background:transparent;color:#d8dde0;font:inherit;font-size:.92rem;cursor:pointer;border-bottom:3px solid transparent}
+nav.tabs button:hover{background:rgba(255,255,255,.06)}
+nav.tabs button[aria-selected="true"]{background:var(--bg);color:var(--crimson-dark);font-weight:700;border-bottom:3px solid var(--crimson)}
+.twocol{display:grid;grid-template-columns:380px 1fr;gap:20px;align-items:stretch}
+#sim-chart{max-height:350px;width:auto;max-width:100%;display:block;margin:0 auto}
+.sticky-chart .bars{margin-top:6px}
+.sticky-chart{position:sticky;top:var(--sticky-offset,90px)}
+@media (max-width:900px){.twocol{grid-template-columns:1fr}.sticky-chart{position:static}}
+.twocol .frow{grid-template-columns:1fr 100px 44px}
+.twocol .controls{gap:8px 18px}
+main{max-width:1180px;margin:0 auto;padding:20px 16px 60px}
+section.tab{display:none}
+section.tab.active{display:block}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:18px}
+.card h2{margin:0 0 8px;font-size:21px;color:var(--crimson)}
+.card h3{margin:14px 0 6px;font-size:17px;color:var(--ink)}
+.card h3:first-child{margin-top:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+.eq{font-family:var(--mono);background:var(--gray-tint);border-left:4px solid var(--gray);padding:8px 12px;margin:8px 0;border-radius:4px;font-size:15px;overflow-x:auto}
+.eq small{font-family:'Atkinson Hyperlegible',sans-serif;color:var(--gray);margin-left:8px}
+.callout{border-left:4px solid var(--crimson);background:var(--crimson-tint);padding:10px 14px;border-radius:4px;margin:12px 0}
+.callout.ref{border-left-color:var(--gray);background:var(--gray-tint)}
+.callout b.t{display:block;margin-bottom:2px}
+details{margin:10px 0}
+summary{cursor:pointer;font-weight:700;color:var(--crimson)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:right}
+th:first-child,td:first-child{text-align:left}
+thead th{background:var(--gray-tint);color:var(--ink);font-weight:700}
+td.num{font-family:var(--mono)}
+tr.sel td{background:var(--crimson-tint)}
+.frow{display:grid;grid-template-columns:1fr 110px 44px;gap:4px 8px;align-items:center;margin-bottom:8px}
+.frow label{grid-column:1/2;font-size:14px}
+.frow input[type=number]{grid-column:2/3;width:100%;font:inherit;font-family:var(--mono);padding:4px 6px;border:1px solid var(--line);border-radius:4px}
+.frow .unit{grid-column:3/4;font-size:13px;color:var(--gray)}
+.frow input[type=range]{grid-column:1/4;width:100%;accent-color:var(--crimson)}
+.controls{display:flex;gap:14px 22px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+[hidden]{display:none!important}
+.controls label{font-size:14px;display:inline-block}
+.controls label input,.controls label select{margin:0 4px;vertical-align:middle}
+.chartbox .legend svg{width:34px;height:10px;display:inline-block;flex:none}
+.legend .lg span{display:inline}
+select,input[type=number].plain{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:4px;background:#fff}
+button{font:inherit;cursor:pointer}
+button.primary,button.sec{border-radius:6px;padding:7px 14px;font-size:15px}
+button.primary{background:var(--crimson);color:#fff;border:1px solid var(--crimson)}
+button.primary:hover{background:var(--crimson-dark)}
+button.sec,.btnrow button:not(.primary){background:#fff;color:var(--crimson);border:1px solid var(--crimson);border-radius:6px;padding:7px 14px;font-size:15px}
+button.sec:hover,.btnrow button:not(.primary):hover{background:var(--crimson-tint)}
+.chartbox svg{width:100%;height:auto;display:block;background:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;margin:4px 0 6px;color:var(--ink)}
+.legend .lg{display:flex;align-items:center;gap:6px}
+.note{font-size:14px;color:var(--gray)}
+.qrow{display:grid;grid-template-columns:1fr 280px;gap:8px 16px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line)}
+@media(max-width:700px){.qrow{grid-template-columns:1fr}}
+.inp{display:flex;align-items:center;gap:8px}
+.inp input{width:130px;font:inherit;font-family:var(--mono);padding:5px 7px;border:1px solid var(--line);border-radius:4px}
+.inp .unit{color:var(--gray);font-size:14px;min-width:46px}
+.res{font-size:14px;font-weight:700}
+.res.good,.fb.good{color:var(--good)}
+.res.bad,.fb.bad{color:var(--bad)}
+.res.warn,.fb.warn{color:var(--warn)}
+.btnrow{display:flex;gap:10px;margin:10px 0 4px;flex-wrap:wrap}
+.sumline{font-weight:700;margin:6px 0}
+.solbox{background:var(--gray-tint);border-radius:6px;padding:8px 14px;margin-top:8px;font-size:14.5px}
+.solbox div{padding:2px 0}
+.given{background:var(--crimson-tint);border-radius:6px;padding:8px 14px;margin:8px 0 10px}
+.given table{font-size:14.5px}
+.given td,.given th{padding:3px 8px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:4px 0;cursor:pointer}
+.opt input{margin-top:5px;accent-color:var(--crimson)}
+.qtext{font-weight:700;margin-bottom:6px}
+.fb{margin-top:6px;font-size:15px}
+.mcqbox{padding:10px 0 12px;border-bottom:1px solid var(--line)}
+.mcqbox:last-child{border-bottom:0}
+.bars{margin:6px 0 2px}
+.bar{display:flex;height:26px;border-radius:5px;overflow:hidden;border:1px solid var(--line);margin:2px 0}
+.bar div{display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;white-space:nowrap;overflow:hidden}
+.barlabel{font-size:13px;color:var(--gray);margin-top:6px}
+.scrub{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;margin:8px 0}
+.scrub input{accent-color:var(--crimson);width:100%}
+.mono{font-family:var(--mono)}
+footer{max-width:1100px;margin:0 auto;padding:0 16px 40px;color:var(--gray);font-size:13px}
+sub,sup{line-height:0}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:820px){.pgrid{grid-template-columns:1fr}}
+.pcard{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.phead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.phead h3{margin:0}
+:focus-visible{outline:3px solid #1f5f99;outline-offset:2px}
+/* ---- module-specific ---- */
+.seg{display:inline-flex;border:1px solid var(--crimson);border-radius:6px;overflow:hidden;margin:2px 0 8px}
+.seg button{background:#fff;color:var(--crimson);border:0;padding:6px 14px;font-size:14px}
+.seg button.on{background:var(--crimson);color:#fff;font-weight:700}
+.pcols,.prow{display:grid;grid-template-columns:70px 1fr 30px 1fr 104px;gap:8px;align-items:center}
+.pcols{font-size:12px;color:var(--gray);text-align:center;margin-bottom:2px}
+.prow{margin:4px 0}
+.plabel{font-size:13px;font-weight:700;line-height:1.2}
+.plabel small{display:block;font-weight:400;color:var(--gray)}
+.prow canvas{width:100%;height:92px;border:1px solid var(--line);border-radius:6px;background:#fff;display:block}
+.gauge{font-size:11px;color:var(--gray)}
+.gauge .g{display:grid;grid-template-columns:38px 1fr;gap:4px;align-items:center;margin:2px 0}
+.gauge .gb{height:9px;background:var(--gray-tint);border-radius:4px;overflow:hidden}
+.gauge .gb i{display:block;height:100%;background:var(--teal)}
+.gauge .gb i.t{background:var(--crimson)}
+.keyline{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--gray);margin:4px 0 2px}
+.keyline span{display:inline-flex;align-items:center;gap:5px}
+.dotk{display:inline-block;width:9px;height:9px;border-radius:50%}
+.dotk.b{background:#7a1828;width:6px;height:6px}
+.dotk.f{border:1.5px solid var(--crimson);background:#fff}
+.dotk.i{border:1.5px solid var(--blue);background:#dbe8f5}
+#sim-chart{max-height:250px}
+.ptable select{font:inherit;font-size:14px;padding:3px 4px;max-width:120px}
+.ptable td,.ptable th{text-align:center;vertical-align:middle}
+.ptable td:first-child,.ptable th:first-child{text-align:left}
+.ptable td.ok{background:#e4f2e8}
+.ptable td.no{background:#f8e3e3}
+.ptable .fact{font-weight:700}
+.ptable .chg{font-size:13px;color:var(--gray)}
+.ptable span.num{font-size:12.5px;display:block;color:var(--ink)}
+.stepbox{background:var(--gray-tint);border-radius:8px;padding:10px 14px;margin:8px 0}
+.stepbox div{padding:2px 0;font-size:15px}
+.stepbox b.big{color:var(--crimson);font-size:17px}
+.inrow{display:flex;gap:8px 18px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.inrow label{font-size:14px}
+.inrow input[type=number]{width:90px;font:inherit;font-family:var(--mono);padding:4px 6px;border:1px solid var(--line);border-radius:4px}
+@media (max-width:900px){.pcols,.prow{grid-template-columns:56px 1fr 22px 1fr}.pcols span:last-child,.gauge{display:none}}
+</style>
+</head>
+<body>
+<div class="sticky-top">
+<header>
+  <div class="header-row">
+    <div>
+      <p class="eyebrow">PharmKinetix &middot; PharDSci 528 Pharmacokinetics</p>
+      <h1>Extravascular Tissue Distribution</h1>
+    </div>
+    <img class="header-logo" alt="Washington State University" src="data:image/png;base64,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">
+  </div>
+</header>
+<nav class="tabs" role="tablist" aria-label="Module sections">
+  <button role="tab" data-tab="theory" aria-selected="true">Theory</button>
+  <button role="tab" data-tab="sim" aria-selected="false">Simulation</button>
+  <button role="tab" data-tab="predict" aria-selected="false">Predict and Test</button>
+  <button role="tab" data-tab="kp" aria-selected="false">K<sub>p,ss</sub> Calculator</button>
+  <button role="tab" data-tab="cases" aria-selected="false">Case Studies</button>
+  <button role="tab" data-tab="assess" aria-selected="false">Assessment</button>
+</nav>
+</div>
+<main>
+
+<!-- ============================ THEORY ============================ -->
+<section class="tab active" id="tab-theory">
+  <div class="card">
+    <h2>Distribution into extravascular tissue</h2>
+    <p>After a drug enters the blood, it leaves the vascular space and enters the tissues. Two questions describe this process. <b>How fast</b> does the tissue concentration approach its final value, and <b>how much</b> drug does the tissue hold once the concentrations are no longer changing? The rate depends on blood flow and on the permeability of the barrier between blood and tissue. The extent depends on binding in blood, binding in tissue, ionization, and transport proteins.</p>
+    <div class="chartbox" style="max-width:760px">
+      <svg viewBox="0 0 760 210" width="100%" role="img" aria-label="Blood, membrane, and tissue with uptake clearance">
+        <defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2327"/></marker></defs>
+        <rect x="30" y="50" width="190" height="110" rx="8" fill="#f6e3e7" stroke="#981E32" stroke-width="2"/>
+        <text x="125" y="82" text-anchor="middle" font-size="15" font-weight="700" fill="#981E32">Blood</text>
+        <text x="125" y="104" text-anchor="middle" font-size="13" fill="#1d2327">C<tspan font-size="10" dy="3">b</tspan><tspan dy="-3">, unbound fraction f</tspan><tspan font-size="10" dy="3">u,b</tspan></text>
+        <text x="125" y="130" text-anchor="middle" font-size="12" fill="#5E6A71">flow Q delivers drug</text>
+        <rect x="330" y="40" width="46" height="130" rx="6" fill="#dfe5e8" stroke="#5E6A71" stroke-width="2"/>
+        <text x="353" y="30" text-anchor="middle" font-size="12" fill="#5E6A71">Membrane</text>
+        <text x="353" y="188" text-anchor="middle" font-size="12" fill="#5E6A71">PS</text>
+        <rect x="490" y="50" width="240" height="110" rx="8" fill="#eceff0" stroke="#5E6A71" stroke-width="2"/>
+        <text x="610" y="82" text-anchor="middle" font-size="15" font-weight="700" fill="#5E6A71">Tissue</text>
+        <text x="610" y="104" text-anchor="middle" font-size="13" fill="#1d2327">C<tspan font-size="10" dy="3">t</tspan><tspan dy="-3">, volume V</tspan><tspan font-size="10" dy="3">t</tspan><tspan dy="-3">, f</tspan><tspan font-size="10" dy="3">u,t</tspan></text>
+        <text x="610" y="130" text-anchor="middle" font-size="12" fill="#5E6A71">binding sets K<tspan font-size="9" dy="3">p,ss</tspan></text>
+        <line x1="222" y1="105" x2="328" y2="105" stroke="#1d2327" stroke-width="2" marker-end="url(#ah2)"/>
+        <line x1="378" y1="105" x2="488" y2="105" stroke="#1d2327" stroke-width="2" marker-end="url(#ah2)"/>
+        <text x="380" y="205" text-anchor="middle" font-size="13" fill="#1d2327">Uptake clearance CL<tspan font-size="10" dy="3">up</tspan><tspan dy="-3"> = Q &#183; PS &#247; (Q + PS)</tspan></text>
+      </svg>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Rate of uptake</h2>
+    <p>Blood flow and membrane permeability act in series. Drug must be delivered to the tissue and must then cross the barrier. The slower of the two steps limits the overall uptake clearance.</p>
+    <div class="eq">CL<sub>up</sub> = Q &middot; PS &divide; (Q + PS)</div>
+    <ul>
+      <li><b>Perfusion-limited uptake</b> (PS much greater than Q): CL<sub>up</sub> approaches Q. Increasing permeability has little effect, and increasing blood flow speeds uptake.</li>
+      <li><b>Permeability-limited uptake</b> (PS much smaller than Q): CL<sub>up</sub> approaches PS. Increasing blood flow has little effect, and increasing permeability speeds uptake.</li>
+    </ul>
+    <p>When the blood concentration is constant, the tissue concentration rises exponentially toward its final value.</p>
+    <div class="eq">C<sub>t</sub>(t) = K<sub>p,ss</sub> &middot; C<sub>b</sub> &middot; (1 &minus; e<sup>&minus;t/&tau;</sup>)</div>
+    <div class="eq">&tau; = V<sub>t</sub> &middot; K<sub>p,ss</sub> &divide; CL<sub>up</sub> <small>time constant; t<sub>&frac12;</sub> = 0.693 &middot; &tau;</small></div>
+    <div class="eq">Time to equilibrium &asymp; 5 &times; t<sub>&frac12;</sub></div>
+    <div class="callout"><b class="t">Tissue affinity lengthens equilibration</b>A tissue with a high K<sub>p,ss</sub> must take up a large amount of drug before its concentration reaches the final value, so the time constant increases in proportion to K<sub>p,ss</sub> when V<sub>t</sub> and CL<sub>up</sub> are fixed. A tissue with strong binding therefore equilibrates slowly even when the blood supply is generous.</div>
+  </div>
+
+  <div class="card">
+    <h2>Extent of distribution</h2>
+    <p>At equilibrium, the unbound drug is the species that can cross membranes, and the unbound concentrations on the two sides of the barrier become equal when no ionization difference or active transport exists. Binding then determines the total concentration in each compartment.</p>
+    <div class="eq">K<sub>p,ss</sub> = C<sub>t,ss</sub> &divide; C<sub>b,ss</sub> = (f<sub>u,b</sub> &divide; f<sub>u,t</sub>) &times; (ionization factor) &times; (transporter ratio)</div>
+    <div class="eq">Ionization factor, weak base = (1 + 10<sup>pKa &minus; pH<sub>t</sub></sup>) &divide; (1 + 10<sup>pKa &minus; pH<sub>b</sub></sup>)</div>
+    <div class="eq">Ionization factor, weak acid = (1 + 10<sup>pH<sub>t</sub> &minus; pKa</sup>) &divide; (1 + 10<sup>pH<sub>b</sub> &minus; pKa</sup>)</div>
+    <div class="eq">Amount in tissue at equilibrium = V<sub>t</sub> &middot; K<sub>p,ss</sub> &middot; C<sub>b</sub></div>
+    <ul>
+      <li><b>Binding in blood</b> (low f<sub>u,b</sub>) keeps drug in the vascular space and lowers K<sub>p,ss</sub>.</li>
+      <li><b>Binding in tissue</b> (low f<sub>u,t</sub>) retains drug in the tissue and raises K<sub>p,ss</sub>.</li>
+      <li><b>Ionization.</b> The neutral form crosses membranes. A weak base becomes more ionized in an acidic compartment, and the ionized form is retained there (ion trapping). A weak acid shows the opposite pattern.</li>
+      <li><b>Transporters.</b> Uptake transporters raise the ratio above 1, and efflux transporters such as P-glycoprotein lower it below 1. An efflux ratio of 0.3 means that the unbound concentration in the tissue at equilibrium is 30% of the unbound concentration in blood.</li>
+    </ul>
+    <div class="callout ref"><b class="t">Blood flow also affects the amount delivered</b>Amount equals volume times concentration. Blood flow does not change K<sub>p,ss</sub>, but it changes how much drug has reached the tissue at any time before equilibrium, so a tissue with higher flow holds a larger amount at a given early time and reaches its equilibrium amount sooner.</div>
+  </div>
+
+  <div class="card">
+    <h2>Lipophilicity</h2>
+    <p>Lipophilicity (log P) acts through two opposing effects. A higher log P increases partitioning into lipid membranes and tissue lipid, which lowers f<sub>u,t</sub> and raises K<sub>p,ss</sub>, and it increases permeability across the barrier. At very high log P, the molecule becomes trapped in the membrane and its permeability falls, so little drug reaches the tissue within a useful time. The apparent volume of distribution therefore rises with log P, reaches a maximum, and then falls at extreme values. The Case Studies tab shows this relationship for a model tissue.</p>
+  </div>
+
+  <div class="card">
+    <h2>Blood concentration that declines</h2>
+    <p>After a bolus, the blood concentration falls with time. The tissue concentration rises while the blood is above the level that the tissue concentration would sustain and falls once the blood has dropped below it.</p>
+    <div class="eq">C<sub>t</sub>(t) = k &middot; C<sub>b,0</sub> &middot; (e<sup>&minus;&lambda;t</sup> &minus; e<sup>&minus;t/&tau;</sup>) &divide; (1/&tau; &minus; &lambda;)  <small>k = CL<sub>up</sub> &divide; V<sub>t</sub></small></div>
+    <p>The tissue concentration reaches its maximum when C<sub>t</sub> &divide; K<sub>p,ss</sub> equals C<sub>b</sub>. Beyond that point, the tissue concentration declines in parallel with the blood, and a tissue with a high K<sub>p,ss</sub> declines more slowly than the blood concentration.</p>
+  </div>
+</section>
+
+<!-- ============================ SIMULATION ============================ -->
+<section class="tab" id="tab-sim">
+  <div class="twocol">
+    <div class="col">
+      <div class="card">
+        <h2>Blood and tissue simulator</h2>
+        <p class="note" style="margin-top:0">Edit the Active or Reference row. Both rows receive the same blood concentration.</p>
+        <div class="seg" id="sim-seg"><button type="button" data-k="A" class="on">Edit Active</button><button type="button" data-k="R">Edit Reference</button></div>
+        <div class="controls">
+          <label>Drug <select id="sim-drug"></select></label>
+          <label>Tissue <select id="sim-tissue"></select></label>
+        </div>
+        <div class="controls">
+          <button class="sec" id="sim-copy" type="button">Set Active as Reference</button>
+          <button class="sec" id="sim-reset" type="button">Reset both</button>
+        </div>
+        <p class="note" id="sim-note"></p>
+        <h3>Drug properties</h3>
+        <div class="controls"><label>Ionization class <select id="sim-type"><option value="neutral">Neutral</option><option value="base">Weak base</option><option value="acid">Weak acid</option></select></label></div>
+        <div id="sim-fields-d"></div>
+        <h3>Tissue properties</h3>
+        <div id="sim-fields-t"></div>
+      </div>
+      <div class="card">
+        <h3>Blood concentration and display</h3>
+        <div class="controls">
+          <label>Blood profile <select id="sim-mode"><option value="const">Constant</option><option value="decl">Declining (bolus)</option></select></label>
+          <label id="sim-hl-l" hidden>Blood t<sub>&frac12;</sub> <input type="number" class="plain" id="sim-hl" value="6" min="0.1" step="any" style="width:70px"> h</label>
+        </div>
+        <div class="controls">
+          <label>Color scale <select id="sim-scale"><option value="log">Logarithmic (3 decades)</option><option value="lin">Linear</option></select></label>
+          <label>Normalization <select id="sim-norm"><option value="shared">Shared across rows</option><option value="own">Each row to its own maximum</option></select></label>
+        </div>
+        <div class="controls">
+          <label><input type="checkbox" id="sim-mem" checked> Show membrane strip</label>
+          <label>Time window <select id="sim-win"><option value="auto">Automatic</option><option value="1">1 h</option><option value="6">6 h</option><option value="24">24 h</option><option value="72">72 h</option></select></label>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Derived parameters</h3>
+        <table id="sim-table"></table>
+        <p class="note" id="sim-peak"></p>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card sticky-chart">
+        <div class="pcols"><span></span><span>Blood</span><span></span><span>Tissue</span><span>Unbound</span></div>
+        <div id="sim-rows"></div>
+        <div class="keyline"><span><i class="dotk b"></i>bound drug</span><span><i class="dotk f"></i>unbound neutral</span><span><i class="dotk i"></i>unbound ionized</span><span>Background deepens with total concentration; bound and unbound dots are scaled separately</span></div>
+        <div class="scrub"><button class="sec" type="button" id="sim-play" style="padding:4px 10px">Play</button><input type="range" id="sim-t" min="0" max="10" step="0.001" value="1" aria-label="Time"><span class="mono" id="sim-tval"></span></div>
+        <div class="controls" style="margin:2px 0 4px"><label>Plot <select id="sim-plot"><option value="conc">Total concentration</option><option value="unb">Unbound concentration</option><option value="amt">Amount in tissue</option></select></label><label><input type="checkbox" id="sim-log"> Semi-logarithmic axis</label></div>
+        <div class="chartbox"><svg id="sim-chart"></svg><div class="legend"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ PREDICT AND TEST ============================ -->
+<section class="tab" id="tab-predict">
+  <div class="card">
+    <h2>Predict, then test</h2>
+    <p>A model tissue is exposed to a constant blood concentration of 1 mg/L. The table lists a single change to the model tissue. For each change, predict the direction of its effect on three outcomes, and then select <b>Test predictions</b> to compare your choices with the model.</p>
+    <div id="pr-base"></div>
+    <div style="overflow-x:auto"><table class="ptable" id="pr-table"></table></div>
+    <div class="btnrow"><button class="primary" type="button" id="pr-chk">Test predictions</button><button type="button" id="pr-clear">Clear</button></div>
+    <div class="sumline" id="pr-sum" aria-live="polite"></div>
+    <p class="note">Outcomes: time to equilibrium (5 half-lives of the tissue approach), K<sub>p,ss</sub> (extent of equilibrium tissue concentration), and the amount of drug in the tissue at 30 min. A change smaller than 3% is counted as no change.</p>
+  </div>
+</section>
+
+<!-- ============================ KP CALCULATOR ============================ -->
+<section class="tab" id="tab-kp">
+  <div class="card">
+    <h2>K<sub>p,ss</sub> calculator</h2>
+    <p>Enter the properties of a drug and a tissue. The calculation follows the order of the equation: binding, ionization, and transport.</p>
+    <div class="inrow">
+      <label>f<sub>u,b</sub> <input type="number" id="kc-fub" value="0.1" step="any" min="0.0001" max="1"></label>
+      <label>f<sub>u,t</sub> <input type="number" id="kc-fut" value="0.05" step="any" min="0.0001" max="1"></label>
+      <label>Class <select id="kc-type"><option value="neutral">Neutral</option><option value="base">Weak base</option><option value="acid">Weak acid</option></select></label>
+      <label>pKa <input type="number" id="kc-pka" value="8.5" step="0.1"></label>
+      <label>pH<sub>t</sub> <input type="number" id="kc-pht" value="7.0" step="0.1"></label>
+      <label>Transporter ratio <input type="number" id="kc-tr" value="1" step="any" min="0.01"></label>
+      <label>C<sub>b</sub> (mg/L) <input type="number" id="kc-cb" value="5" step="any" min="0"></label>
+      <label>V<sub>t</sub> (L) <input type="number" id="kc-vt" value="10" step="any" min="0.01"></label>
+    </div>
+    <div class="stepbox" id="kc-out" aria-live="polite"></div>
+    <p class="note">Blood pH is fixed at 7.4. The ionization factor is 1 for a neutral drug.</p>
+  </div>
+  <div class="card">
+    <h2>Practice problems</h2>
+    <p class="note">Values are randomized. Select <b>New values</b> to generate another version. Answers within 1% of the exact value are accepted.</p>
+    <div id="kp-probs"></div>
+  </div>
+</section>
+
+<!-- ============================ CASE STUDIES ============================ -->
+<section class="tab" id="tab-cases">
+  <div class="card" id="case1">
+    <h2>Case 1. Diazepam in adipose tissue and muscle</h2>
+    <p>Diazepam is a lipophilic, neutral drug that is extensively bound to plasma protein. After an intravenous dose, muscle and adipose tissue are exposed to the same blood concentration, yet their concentrations follow very different time courses.</p>
+    <div class="given"><table class="ptable" style="font-size:14.5px"><thead><tr><th></th><th>Muscle</th><th>Adipose</th></tr></thead><tbody>
+      <tr><td>Tissue volume V<sub>t</sub> (L)</td><td class="num">29</td><td class="num">15</td></tr>
+      <tr><td>Blood flow Q (L/h)</td><td class="num">45</td><td class="num">15</td></tr>
+      <tr><td>Permeability-surface area PS (L/h)</td><td class="num">140</td><td class="num">40</td></tr>
+      <tr><td>Unbound fraction in blood f<sub>u,b</sub></td><td class="num">0.02</td><td class="num">0.02</td></tr>
+      <tr><td>Unbound fraction in tissue f<sub>u,t</sub></td><td class="num">0.02</td><td class="num">0.002</td></tr></tbody></table></div>
+    <div id="c1-num"></div>
+    <div id="c1-mcq1" class="mcqbox"></div>
+    <div id="c1-mcq2" class="mcqbox"></div>
+    <div class="btnrow"><button type="button" id="c1-open">Open this scenario in the Simulation tab</button></div>
+  </div>
+
+  <div class="card" id="case2">
+    <h2>Case 2. Lidocaine entering the brain</h2>
+    <p>Lidocaine is a weak base (pKa 7.9) that reaches the brain rapidly. The brain has a high blood flow, a blood pH of 7.4, and an intracellular pH of 7.2.</p>
+    <div class="given"><table style="font-size:14.5px"><tbody>
+      <tr><td>Brain volume V<sub>t</sub></td><td class="num">1.4 L</td></tr>
+      <tr><td>Blood flow Q</td><td class="num">42 L/h</td></tr>
+      <tr><td>Permeability-surface area PS</td><td class="num">75 L/h</td></tr>
+      <tr><td>f<sub>u,b</sub></td><td class="num">0.30</td></tr>
+      <tr><td>f<sub>u,t</sub></td><td class="num">0.16</td></tr>
+      <tr><td>pKa; pH<sub>t</sub></td><td class="num">7.9; 7.2</td></tr></tbody></table></div>
+    <div id="c2-num"></div>
+    <div id="c2-mcq" class="mcqbox"></div>
+    <div class="btnrow"><button type="button" id="c2-open">Open this scenario in the Simulation tab</button></div>
+  </div>
+
+  <div class="card" id="case3">
+    <h2>Case 3. Lipophilicity and the apparent volume of distribution</h2>
+    <p>The chart shows a neutral drug (f<sub>u,b</sub> = 0.10) entering a model tissue at constant blood concentration. The equilibrium volume is V<sub>t</sub> &middot; K<sub>p,ss</sub>. The apparent volume at 24 h is the amount of drug in the tissue at 24 h divided by the blood concentration.</p>
+    <div class="chartbox"><svg id="c3-chart"></svg><div class="legend"></div></div>
+    <p class="note" id="c3-note"></p>
+    <div id="c3-mcq1" class="mcqbox"></div>
+    <div id="c3-mcq2" class="mcqbox"></div>
+  </div>
+
+  <div class="card" id="case4">
+    <h2>Case 4. Identify the controlling factor</h2>
+    <div id="c4-a" class="mcqbox"></div>
+    <div id="c4-b" class="mcqbox"></div>
+    <div id="c4-c" class="mcqbox"></div>
+  </div>
+</section>
+
+<!-- ============================ ASSESSMENT ============================ -->
+<section class="tab" id="tab-assess">
+  <div class="card"><h2>Conceptual questions</h2><div id="as-mcq"></div></div>
+  <div class="card"><h2>Calculation problems</h2><p class="note">Values are randomized. Select <b>New values</b> to generate another version. Answers within 1% of the exact value are accepted.</p><div id="as-num"></div></div>
+</section>
+
+</main>
+<footer>
+  PharmKinetix teaching module &middot; Washington State University College of Pharmacy and Pharmaceutical Sciences. Parameter values are representative for teaching and are not intended for dosing decisions.
+</footer>
+
+<script>
+'use strict';
+/* ============================ Utilities ============================ */
+const LN=0.693;
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const rnd=(a,b,dp=0)=>+(a+Math.random()*(b-a)).toFixed(dp);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const r3=x=>+x.toPrecision(3);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function fmt(x,n=4){
+  if(!isFinite(x)) return '—';
+  if(x===0) return '0';
+  const a=Math.abs(x);
+  if(a>=1e5||a<1e-3) return x.toExponential(n-1);
+  return String(parseFloat(x.toPrecision(n)));
+}
+function tfmt(h){ if(!isFinite(h)) return '—'; return h<1? fmt(h*60,3)+' min' : fmt(h,3)+' h'; }
+const CR='#981E32', GR='#5E6A71', BL='#1f5f99', TL='#1f7a6d';
+
+
+/* ============================ Model ============================ */
+const PH_B=7.4;
+const LP_F=lp=>0.25*(Math.min(lp,4.5)-2)-1.2*Math.max(0,lp-4.5);
+function ionF(type,pKa,pHt){
+  if(type==='base') return (1+Math.pow(10,pKa-pHt))/(1+Math.pow(10,pKa-PH_B));
+  if(type==='acid') return (1+Math.pow(10,pHt-pKa))/(1+Math.pow(10,PH_B-pKa));
+  return 1;
+}
+function fracIon(type,pKa,pH){
+  if(type==='base') return 1/(1+Math.pow(10,pH-pKa));
+  if(type==='acid') return 1/(1+Math.pow(10,pKa-pH));
+  return 0;
+}
+function core(q){
+  const CLup=q.Q*q.PS/(q.Q+q.PS), Kp=q.fub/q.fut*q.IF*q.tr, k=CLup/q.Vt, tau=Kp/k;
+  return {CLup,Kp,k,tau,thalf:LN*tau,t5:5*LN*tau};
+}
+function tm(p){
+  const PS=p.PS0*Math.pow(10,LP_F(p.logP));
+  const Bt=p.Lt*Math.pow(10,0.7*p.logP)+p.Bn, fut=1/(1+Bt);
+  const IF=ionF(p.type,p.pKa,p.pHt);
+  const c=core({Vt:p.Vt,Q:p.Q,PS,fub:p.fub,fut,IF,tr:p.tr});
+  return Object.assign({},p,c,{PS,Bt,fut,IF,CuRatio:IF*p.tr,Vapp:c.Kp*p.Vt,fiB:fracIon(p.type,p.pKa,PH_B),fiT:fracIon(p.type,p.pKa,p.pHt)});
+}
+const CbOf=(mode,Cb0,lam,t)=>mode==='decl'?Cb0*Math.exp(-lam*t):Cb0;
+function CtOf(m,mode,Cb0,lam,t){
+  if(mode!=='decl') return m.Kp*Cb0*(1-Math.exp(-t/m.tau));
+  const a=1/m.tau;
+  if(Math.abs(a-lam)<1e-9*Math.max(a,lam)) return m.k*Cb0*t*Math.exp(-lam*t);
+  return m.k*Cb0*(Math.exp(-lam*t)-Math.exp(-a*t))/(a-lam);
+}
+const tpkOf=(m,lam)=>{const a=1/m.tau;return Math.abs(a-lam)<1e-9?1/a:Math.log(a/lam)/(a-lam)};
+
+const DRUGS={
+  diazepam:{name:'Diazepam',logP:2.8,fub:0.02,type:'neutral',pKa:3.4,note:'Diazepam is a lipophilic neutral drug with 98% plasma protein binding. Compare adipose tissue and muscle.'},
+  lidocaine:{name:'Lidocaine',logP:2.4,fub:0.3,type:'base',pKa:7.9,note:'Lidocaine is a weak base. Select the brain to see rapid equilibration with a K<sub>p,ss</sub> raised modestly by ion trapping.'},
+  hydro:{name:'Hydrophilic drug (illustrative)',logP:-1,fub:0.9,type:'neutral',pKa:7,note:'A polar drug with little binding. Permeability is low and tissue affinity is low.'},
+  vlip:{name:'Very lipophilic drug (illustrative)',logP:6,fub:0.01,type:'neutral',pKa:7,note:'The tissue affinity is very high, but permeability is limited by retention in the membrane. Extend the time window to see the slow approach.'},
+  base:{name:'Weak base (illustrative)',logP:1.5,fub:0.6,type:'base',pKa:9,note:'A weak base with pKa 9 is mostly ionized in blood and more ionized in an acidic tissue, which raises the K<sub>p,ss</sub>.'},
+  acid:{name:'Weak acid (illustrative)',logP:1.5,fub:0.1,type:'acid',pKa:4.5,note:'A weak acid is excluded from a tissue that is more acidic than blood.'}
+};
+const TISSUES={
+  muscle:{name:'Muscle',Vt:29,Q:45,PS0:90,Lt:0.5,Bn:0.5,pHt:7.0,tr:1},
+  adipose:{name:'Adipose tissue',Vt:15,Q:15,PS0:25,Lt:5,Bn:0.3,pHt:7.0,tr:1},
+  brain:{name:'Brain',Vt:1.4,Q:42,PS0:60,Lt:0.1,Bn:0.5,pHt:7.2,tr:1},
+  generic:{name:'Generic organ',Vt:10,Q:30,PS0:30,Lt:0.05,Bn:0.5,pHt:7.0,tr:1}
+};
+const FD=[['logP','Lipophilicity (log P)','',-2,8,false],['fub','Unbound fraction in blood (f<sub>u,b</sub>)','',0.001,1,true],['pKa','pK<sub>a</sub>','',2,12,false]];
+const FT=[['Vt','Tissue volume (V<sub>t</sub>)','L',0.5,60,true],['Q','Blood flow (Q)','L/h',1,100,true],['PS0','Permeability-surface area at log P 2','L/h',1,300,true],['Lt','Tissue lipid content (relative)','',0.005,10,true],['Bn','Non-lipid tissue binding','',0.05,10,true],['pHt','Tissue pH (pH<sub>t</sub>)','',6,7.6,false],['tr','Transporter ratio (efflux below 1)','',0.1,5,true]];
+function mkParams(drug,tissue){return Object.assign({},DRUGS[drug],TISSUES[tissue]);}
+
+/* ============================ Chart + question helpers ============================ */
+/* ============================ Chart ============================ */
+let _cid=0;
+const S=(n,a,txt)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',n);for(const k in a)e.setAttribute(k,a[k]);if(txt!==undefined)e.textContent=txt;return e};
+function niceNum(x,round){const e=Math.floor(Math.log10(x)),f=x/Math.pow(10,e);let n;if(round){n=f<1.5?1:f<3?2:f<7?5:10}else{n=f<=1?1:f<=2?2:f<=5?5:10}return n*Math.pow(10,e)}
+function linTicks(min,max,count){const range=niceNum(Math.max(max-min,1e-12),false);const step=niceNum(range/(count-1),true);const lo=Math.floor(min/step)*step,hi=Math.ceil(max/step)*step;const t=[];for(let v=lo;v<=hi+step*0.5;v+=step)t.push(+v.toPrecision(12));return{ticks:t,lo,hi,step}}
+function axFmt(v){const a=Math.abs(v);if(a===0)return '0';if(a>=1000||a<0.01)return v.toExponential(0).replace('e+','e');return String(parseFloat(v.toPrecision(3)))}
+function chart(svg,o){
+  if(!svg.id) svg.id='svg'+(++_cid);
+  const W=760,H=400,m={l:70,r:22,t:22,b:54},iw=W-m.l-m.r,ih=H-m.t-m.b,xmax=o.xmax;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  while(svg.firstChild) svg.removeChild(svg.firstChild);
+  const vals=[];
+  o.series.forEach(s=>{for(let i=0;i<s.x.length;i++){const v=s.y[i];if(s.x[i]<=xmax+1e-9&&isFinite(v)&&(!o.log||v>0))vals.push(v)}});
+  (o.include||[]).forEach(v=>{if(isFinite(v)&&(!o.log||v>0))vals.push(v)});
+  if(!vals.length) vals.push(1);
+  let ymin,ymax,yticks=[];
+  if(o.log){
+    const hi=Math.max.apply(null,vals),lo=Math.min.apply(null,vals);
+    ymax=Math.pow(10,Math.ceil(Math.log10(hi)-1e-9)); ymin=Math.pow(10,Math.floor(Math.log10(lo)+1e-9));
+    if(ymin<ymax/1e4) ymin=ymax/1e4; if(ymax<=ymin) ymax=ymin*10;
+    for(let e=Math.round(Math.log10(ymin));e<=Math.round(Math.log10(ymax));e++) yticks.push(Math.pow(10,e));
+  } else {
+    const lt=linTicks(0,Math.max.apply(null,vals)*1.05,6); ymin=0; ymax=lt.hi; yticks=lt.ticks.filter(v=>v<=ymax+1e-12);
+  }
+  const X=x=>m.l+x/xmax*iw;
+  const Y=y=>{
+    if(o.log){const a=Math.log10(ymin),b=Math.log10(ymax);return m.t+ih*(1-(Math.log10(Math.max(y,ymin*1e-3))-a)/(b-a))}
+    return m.t+ih*(1-(y-ymin)/(ymax-ymin));
+  };
+  const cid='clip-'+svg.id;
+  const defs=S('defs',{}); const cp=S('clipPath',{id:cid}); cp.appendChild(S('rect',{x:m.l,y:m.t,width:iw,height:ih})); defs.appendChild(cp); svg.appendChild(defs);
+  svg.appendChild(S('rect',{x:0,y:0,width:W,height:H,fill:'#fff'}));
+  (o.bands||[]).forEach(b=>{
+    const y0=Y(Math.min(b.y1,ymax)),y1=Y(Math.max(b.y0,ymin));
+    svg.appendChild(S('rect',{x:m.l,y:y0,width:iw,height:Math.max(0,y1-y0),fill:b.color,opacity:.55,'clip-path':`url(#${cid})`}));
+    if(b.label) svg.appendChild(S('text',{x:m.l+6,y:y0+13,'font-size':11,fill:'#1d6b3a'},b.label));
+  });
+  (o.shades||[]).forEach(s=>{
+    const x0=X(Math.max(0,s.x0)),x1=X(Math.min(xmax,s.x1));
+    svg.appendChild(S('rect',{x:x0,y:m.t,width:Math.max(0,x1-x0),height:ih,fill:s.color||CR,opacity:.09}));
+    if(s.label) svg.appendChild(S('text',{x:x0+6,y:m.t+14,'font-size':11,fill:GR},s.label));
+  });
+  const xt=linTicks(0,xmax,7);
+  yticks.forEach(v=>{
+    const y=Y(v);
+    svg.appendChild(S('line',{x1:m.l,x2:m.l+iw,y1:y,y2:y,stroke:'#e3e6e8'}));
+    svg.appendChild(S('text',{x:m.l-8,y:y+4,'text-anchor':'end','font-size':12,fill:'#1d2327'},axFmt(v)));
+  });
+  xt.ticks.filter(v=>v<=xmax+1e-9).forEach(v=>{
+    const x=X(v);
+    svg.appendChild(S('line',{x1:x,x2:x,y1:m.t,y2:m.t+ih,stroke:'#eef0f1'}));
+    svg.appendChild(S('text',{x:x,y:m.t+ih+18,'text-anchor':'middle','font-size':12,fill:'#1d2327'},axFmt(v)));
+  });
+  svg.appendChild(S('rect',{x:m.l,y:m.t,width:iw,height:ih,fill:'none',stroke:'#8b959a'}));
+  svg.appendChild(S('text',{x:m.l+iw/2,y:H-10,'text-anchor':'middle','font-size':13,fill:'#1d2327'},o.xlabel||'Time (h)'));
+  svg.appendChild(S('text',{x:16,y:m.t+ih/2,'text-anchor':'middle','font-size':13,fill:'#1d2327',transform:`rotate(-90 16 ${m.t+ih/2})`},o.ylabel||'Concentration'));
+  const g=S('g',{'clip-path':`url(#${cid})`}); svg.appendChild(g);
+  o.series.forEach(s=>{
+    let d='',pen=false;
+    for(let i=0;i<s.x.length;i++){
+      const v=s.y[i];
+      if(!isFinite(v)||(o.log&&v<=0)||s.x[i]>xmax+1e-9){pen=false;continue}
+      d+=(pen?'L':'M')+X(s.x[i]).toFixed(1)+' '+Y(v).toFixed(1)+' '; pen=true;
+    }
+    g.appendChild(S('path',{d:d,fill:'none',stroke:s.color,'stroke-width':s.w||2.2,'stroke-dasharray':s.dash||'none','stroke-linejoin':'round'}));
+  });
+  (o.hlines||[]).forEach(h=>{
+    if(o.log&&h.y<=0) return; const y=Y(h.y);
+    g.appendChild(S('line',{x1:m.l,x2:m.l+iw,y1:y,y2:y,stroke:h.color||GR,'stroke-width':1.5,'stroke-dasharray':h.dash||'5 4'}));
+    if(h.label) svg.appendChild(S('text',{x:m.l+iw-6,y:y-5,'text-anchor':'end','font-size':11,fill:h.color||GR},h.label));
+  });
+  (o.vlines||[]).forEach(v=>{
+    if(v.x>xmax) return; const x=X(v.x);
+    svg.appendChild(S('line',{x1:x,x2:x,y1:m.t,y2:m.t+ih,stroke:v.color||'#444','stroke-width':1.4,'stroke-dasharray':v.dash||'4 3'}));
+    if(v.label) svg.appendChild(S('text',{x:Math.min(x+5,m.l+iw-4),y:m.t+ih-8,'font-size':11,fill:v.color||'#444','text-anchor':x>m.l+iw-90?'end':'start'},v.label));
+  });
+  (o.points||[]).forEach(p=>{
+    if(p.x>xmax||(o.log&&p.y<=0)) return;
+    svg.appendChild(S('circle',{cx:X(p.x),cy:Y(p.y),r:p.r||5,fill:p.color||CR,stroke:'#fff','stroke-width':1.5}));
+  });
+  const lg=svg.parentElement&&svg.parentElement.querySelector('.legend');
+  if(lg){
+    lg.innerHTML=o.series.filter(s=>s.label).map(s=>`<span class="lg"><svg width="34" height="10"><line x1="0" x2="34" y1="5" y2="5" stroke="${s.color}" stroke-width="${s.w||2.2}" stroke-dasharray="${s.dash||'none'}"/></svg><span>${s.label}</span></span>`).join('');
+  }
+}
+
+/* ============================ Question widgets ============================ */
+function numQ(box,items){
+  const id=box.id;
+  box.innerHTML=items.map((it,i)=>`<div class="qrow"><label for="${id}-i${i}">${it.label}</label><div class="inp"><input type="number" step="any" id="${id}-i${i}" inputmode="decimal"><span class="unit">${it.unit||''}</span><span class="res" id="${id}-r${i}"></span></div></div>`).join('')+
+   `<div class="btnrow"><button class="primary" type="button" id="${id}-chk">Check answers</button><button type="button" id="${id}-sol">Show solution</button></div><div class="sumline" id="${id}-sum" aria-live="polite"></div><div class="solbox" id="${id}-solbox" hidden></div>`;
+  $('#'+id+'-chk').onclick=()=>{
+    let ok=0,ans=0;
+    items.forEach((it,i)=>{
+      const raw=$('#'+id+'-i'+i).value, r=$('#'+id+'-r'+i);
+      if(raw.trim()===''){r.className='res warn';r.textContent='Not answered';return}
+      ans++; const v=parseFloat(raw), tol=it.tol||0.01;
+      const good=Math.abs(v-it.answer)<=tol*Math.abs(it.answer)+1e-12;
+      if(good){ok++;r.className='res good';r.textContent='Correct'}
+      else{r.className='res bad';r.textContent='Not within '+Math.round(tol*100)+'% of the exact value'}
+    });
+    $('#'+id+'-sum').textContent=ans?`${ok} of ${items.length} correct`:'Enter at least one answer.';
+  };
+  $('#'+id+'-sol').onclick=()=>{
+    const b=$('#'+id+'-solbox'); b.hidden=!b.hidden;
+    b.innerHTML=items.map(it=>`<div>${it.sol} <b>(${fmt(it.answer)} ${it.unit||''})</b></div>`).join('');
+    $('#'+id+'-sol').textContent=b.hidden?'Show solution':'Hide solution';
+  };
+}
+function mcq(box,cfg){
+  const id=box.id;
+  const order=cfg.keep?cfg.opts.map((t,i)=>({t,ok:i===cfg.correct})):shuffle(cfg.opts.map((t,i)=>({t,ok:i===cfg.correct})));
+  box.innerHTML=`<div class="qtext">${cfg.q}</div>`+order.map((o,i)=>`<label class="opt"><input type="radio" name="${id}" value="${i}"><span>${o.t}</span></label>`).join('')+`<div class="btnrow"><button class="primary" type="button">Check answer</button></div><div class="fb" aria-live="polite"></div>`;
+  $('button',box).onclick=()=>{
+    const sel=$('input:checked',box),fb=$('.fb',box);
+    if(!sel){fb.className='fb warn';fb.textContent='Select an answer.';return}
+    const ok=order[+sel.value].ok;
+    fb.className='fb '+(ok?'good':'bad');
+    fb.innerHTML=(ok?'<b>Correct.</b> ':'<b>Not correct.</b> ')+(typeof cfg.explain==='function'?cfg.explain():cfg.explain);
+  };
+}
+function givenTable(rows){return '<table><tbody>'+rows.map(r=>`<tr><td>${r[0]}</td><td class="num">${r[1]}</td></tr>`).join('')+'</tbody></table>'}
+
+
+/* ============================ Tabs ============================ */
+$$('nav button').forEach(b=>b.addEventListener('click',()=>{
+  $$('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  $$('section.tab').forEach(s=>s.classList.toggle('active',s.id==='tab-'+b.dataset.tab));
+  window.scrollTo({top:0});
+  refreshAll();
+}));
+function showTab(name){$(`nav button[data-tab="${name}"]`).click()}
+
+/* ============================ Simulation ============================ */
+const sim={drug:'diazepam',tissue:'adipose',A:null,R:null,edit:'A',mode:'const',Cb0:10,hl:6,t:2,playing:false,raf:0,xmax:24};
+function initSim(){
+  sim.A=mkParams('diazepam','adipose'); sim.R=mkParams('diazepam','muscle');
+  sim.dA='diazepam';sim.tA='adipose';sim.dR='diazepam';sim.tR='muscle';
+  $('#sim-drug').innerHTML=Object.keys(DRUGS).map(k=>`<option value="${k}">${DRUGS[k].name}</option>`).join('');
+  $('#sim-tissue').innerHTML=Object.keys(TISSUES).map(k=>`<option value="${k}">${TISSUES[k].name}</option>`).join('');
+  syncControls();
+  $$('#sim-seg button').forEach(b=>b.onclick=()=>{sim.edit=b.dataset.k;$$('#sim-seg button').forEach(x=>x.classList.toggle('on',x===b));syncControls();});
+  $('#sim-drug').onchange=e=>{const k=e.target.value;if(sim.edit==='A')sim.dA=k;else sim.dR=k;const P=sim.edit==='A'?sim.A:sim.R;Object.assign(P,DRUGS[k]);buildFieldSet();renderSim()};
+  $('#sim-tissue').onchange=e=>{const k=e.target.value;if(sim.edit==='A')sim.tA=k;else sim.tR=k;const P=sim.edit==='A'?sim.A:sim.R;Object.assign(P,TISSUES[k]);buildFieldSet();renderSim()};
+  $('#sim-type').onchange=e=>{(sim.edit==='A'?sim.A:sim.R).type=e.target.value;renderSim()};
+  $('#sim-copy').onclick=()=>{sim.R=Object.assign({},sim.A);sim.dR=sim.dA;sim.tR=sim.tA;syncControls();renderSim()};
+  $('#sim-reset').onclick=()=>{sim.A=mkParams('diazepam','adipose');sim.R=mkParams('diazepam','muscle');sim.dA='diazepam';sim.tA='adipose';sim.dR='diazepam';sim.tR='muscle';syncControls();renderSim()};
+  ['sim-mode','sim-scale','sim-norm','sim-mem','sim-win','sim-plot','sim-log'].forEach(id=>$('#'+id).addEventListener('change',()=>{$('#sim-hl-l').hidden=$('#sim-mode').value!=='decl';renderSim()}));
+  $('#sim-hl').addEventListener('input',()=>{const v=parseFloat($('#sim-hl').value);if(v>0){sim.hl=v;renderSim()}});
+  $('#sim-t').addEventListener('input',()=>{sim.t=parseFloat($('#sim-t').value);simChart(sim.t);renderSimTable(SIMSTATE.mA,SIMSTATE.mR,SIMSTATE.cfg,sim.t);drawAll()});
+  $('#sim-play').onclick=togglePlay;
+  const rows=$('#sim-rows');
+  rows.innerHTML=['R','A'].map(k=>`<div class="prow" id="row-${k}"><div class="plabel">${k==='R'?'Reference':'Active'}<small id="rl-${k}"></small></div><canvas id="cb-${k}" aria-label="Blood panel"></canvas><canvas id="cm-${k}" aria-label="Membrane strip"></canvas><canvas id="ct-${k}" aria-label="Tissue panel"></canvas><div class="gauge" id="g-${k}"></div></div>`).join('');
+}
+function curP(){return sim.edit==='A'?sim.A:sim.R}
+function syncControls(){
+  const P=curP(); $('#sim-drug').value=sim.edit==='A'?sim.dA:sim.dR; $('#sim-tissue').value=sim.edit==='A'?sim.tA:sim.tR;
+  $('#sim-type').value=P.type; buildFieldSet();
+}
+function buildFieldSet(){
+  const P=curP();
+  const bld=(box,spec)=>{
+    box.innerHTML=spec.map(f=>`<div class="frow"><label for="${box.id}-${f[0]}">${f[1]}</label><input type="number" step="any" id="${box.id}-${f[0]}"><span class="unit">${f[2]}</span><input type="range" id="${box.id}-${f[0]}-r" aria-label="${f[1].replace(/<[^>]+>/g,'')} slider"></div>`).join('');
+    spec.forEach(f=>{
+      const n=$('#'+box.id+'-'+f[0]),r=$('#'+box.id+'-'+f[0]+'-r'),lg=f[5];
+      r.min=lg?Math.log10(f[3]):f[3]; r.max=lg?Math.log10(f[4]):f[4]; r.step=lg?0.005:(f[4]-f[3])/400;
+      const show=()=>{n.value=+(+P[f[0]]).toPrecision(4);r.value=lg?Math.log10(Math.max(P[f[0]],f[3])):P[f[0]]};
+      show();
+      n.oninput=()=>{const v=parseFloat(n.value);if(isFinite(v)&&v>=0&&(!lg||v>0)){P[f[0]]=v;r.value=lg?Math.log10(Math.max(v,f[3])):v;renderSim()}};
+      r.oninput=()=>{const v=lg?Math.pow(10,parseFloat(r.value)):parseFloat(r.value);P[f[0]]=v;n.value=+v.toPrecision(4);renderSim()};
+    });
+  };
+  bld($('#sim-fields-d'),FD); bld($('#sim-fields-t'),FT);
+  $('#sim-note').innerHTML=DRUGS[sim.edit==='A'?sim.dA:sim.dR].note;
+}
+function simCfg(){
+  return {mode:$('#sim-mode').value,Cb0:sim.Cb0,lam:LN/sim.hl,log:$('#sim-scale').value==='log',own:$('#sim-norm').value==='own',mem:$('#sim-mem').checked,win:$('#sim-win').value,plot:$('#sim-plot').value,ylog:$('#sim-log').checked};
+}
+function autoWin(mA,mR,cfg){
+  if(cfg.win!=='auto') return parseFloat(cfg.win);
+  const need=Math.max(mA.t5,mR.t5)*1.05, list=[1,2,4,6,8,12,24,48,72,96,168];
+  return list.find(x=>x>=need)||168;
+}
+let SIMSTATE=null;
+function renderSim(){
+  const cfg=simCfg(), mA=tm(sim.A), mR=tm(sim.R);
+  const xmax=autoWin(mA,mR,cfg); sim.xmax=xmax;
+  const ts=Array.from({length:301},(_,i)=>i*xmax/300);
+  const tr=$('#sim-t'); tr.max=xmax; if(sim.t>xmax) sim.t=xmax*0.25; tr.value=sim.t;
+  // reference scales over the window
+  let maxCt=0,maxCtR=0,maxCtA=0,maxU=0,maxCm=0;
+  const own=cfg.own;
+  [['A',mA],['R',mR]].forEach(([k,m])=>{
+    let mx=0,mu=0;
+    ts.forEach(t=>{const c=CtOf(m,cfg.mode,cfg.Cb0,cfg.lam,t),b=CbOf(cfg.mode,cfg.Cb0,cfg.lam,t);mx=Math.max(mx,c);mu=Math.max(mu,m.fut*c,m.fub*b)});
+    m._maxCt=mx; m._maxU=mu; maxCt=Math.max(maxCt,mx); maxU=Math.max(maxU,mu);
+  });
+  SIMSTATE={cfg,mA,mR,ts,maxCt,maxU};
+  const tc=Math.min(sim.t,xmax);
+  simChart(tc);
+  renderSimTable(mA,mR,cfg,tc);
+  drawAll();
+}
+function simChart(tc){
+  const {cfg,mA,mR,ts}=SIMSTATE, xmax=sim.xmax, plot=cfg.plot, series=[];
+  const bl=()=>ts.map(t=>CbOf(cfg.mode,cfg.Cb0,cfg.lam,t));
+  let ylabel='Concentration (mg/L)', hl=[], inc=[];
+  if(plot==='conc'){
+    series.push({label:'Blood',x:ts,y:bl(),color:TL,w:2.4});
+    series.push({label:'Tissue, Reference',x:ts,y:ts.map(t=>CtOf(mR,cfg.mode,cfg.Cb0,cfg.lam,t)),color:GR,w:2.4,dash:'7 4'});
+    series.push({label:'Tissue, Active',x:ts,y:ts.map(t=>CtOf(mA,cfg.mode,cfg.Cb0,cfg.lam,t)),color:CR,w:2.6});
+    if(cfg.mode!=='decl'){hl=[{y:mA.Kp*cfg.Cb0,color:CR,dash:'2 4'},{y:mR.Kp*cfg.Cb0,color:GR,dash:'2 4'}];inc=[mA.Kp*cfg.Cb0,mR.Kp*cfg.Cb0]}
+  } else if(plot==='unb'){
+    ylabel='Unbound concentration (mg/L)';
+    series.push({label:'Blood, Reference',x:ts,y:ts.map(t=>mR.fub*CbOf(cfg.mode,cfg.Cb0,cfg.lam,t)),color:TL,w:2,dash:'7 4'});
+    series.push({label:'Blood, Active',x:ts,y:ts.map(t=>mA.fub*CbOf(cfg.mode,cfg.Cb0,cfg.lam,t)),color:TL,w:2.4});
+    series.push({label:'Tissue, Reference',x:ts,y:ts.map(t=>mR.fut*CtOf(mR,cfg.mode,cfg.Cb0,cfg.lam,t)),color:GR,w:2.4,dash:'7 4'});
+    series.push({label:'Tissue, Active',x:ts,y:ts.map(t=>mA.fut*CtOf(mA,cfg.mode,cfg.Cb0,cfg.lam,t)),color:CR,w:2.6});
+  } else {
+    ylabel='Amount in tissue (mg)';
+    series.push({label:'Tissue, Reference',x:ts,y:ts.map(t=>mR.Vt*CtOf(mR,cfg.mode,cfg.Cb0,cfg.lam,t)),color:GR,w:2.4,dash:'7 4'});
+    series.push({label:'Tissue, Active',x:ts,y:ts.map(t=>mA.Vt*CtOf(mA,cfg.mode,cfg.Cb0,cfg.lam,t)),color:CR,w:2.6});
+  }
+  chart($('#sim-chart'),{xmax,log:cfg.ylog,xlabel:'Time (h)',ylabel,series,hlines:hl,include:inc,vlines:[{x:tc,color:'#444',dash:'2 3'}]});
+}
+function renderSimTable(mA,mR,cfg,tc){
+  const rows=[
+    ['K<sub>p,ss</sub>',m=>fmt(m.Kp,3)],
+    ['Unbound fraction in tissue f<sub>u,t</sub>',m=>fmt(m.fut,3)],
+    ['Ionization factor',m=>fmt(m.IF,3)],
+    ['Transporter ratio',m=>fmt(m.tr,3)],
+    ['Unbound ratio, tissue to blood (equilibrium)',m=>fmt(m.CuRatio,3)],
+    ['Permeability-surface area PS (L/h)',m=>fmt(m.PS,3)],
+    ['Uptake clearance CL<sub>up</sub> (L/h)',m=>fmt(m.CLup,3)],
+    ['Time constant &tau;',m=>tfmt(m.tau)],
+    ['Half-life of approach t<sub>&frac12;</sub>',m=>tfmt(m.thalf)],
+    ['Time to equilibrium (5 t<sub>&frac12;</sub>)',m=>tfmt(m.t5)],
+    ['Equilibrium tissue volume V<sub>t</sub>&middot;K<sub>p,ss</sub> (L)',m=>fmt(m.Vapp,3)],
+    ['Tissue amount at '+tfmt(tc)+' (mg)',m=>fmt(m.Vt*CtOf(m,cfg.mode,cfg.Cb0,cfg.lam,tc),3)]
+  ];
+  $('#sim-table').innerHTML='<thead><tr><th></th><th>Reference</th><th>Active</th></tr></thead><tbody>'+rows.map(r=>`<tr><td>${r[0]}</td><td class="num">${r[1](mR)}</td><td class="num">${r[1](mA)}</td></tr>`).join('')+'</tbody>';
+  $('#sim-peak').innerHTML=cfg.mode==='decl'?`With a declining blood concentration, the tissue concentration peaks at ${tfmt(tpkOf(mA,cfg.lam))} (Active) and ${tfmt(tpkOf(mR,cfg.lam))} (Reference), at the moment when C<sub>t</sub> &divide; K<sub>p,ss</sub> equals C<sub>b</sub>.`:'';
+  $('#rl-A').textContent=DRUGS[sim.dA].name.split(' (')[0]+', '+TISSUES[sim.tA].name.toLowerCase();
+  $('#rl-R').textContent=DRUGS[sim.dR].name.split(' (')[0]+', '+TISSUES[sim.tR].name.toLowerCase();
+  $('#sim-tval').textContent=tfmt(tc);
+}
+/* ---- pictorial drawing ---- */
+function rng(seed){let a=seed;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const DOTS={};
+function dots(id,seed,nb,nf){
+  if(!DOTS[id]){const r=rng(seed);DOTS[id]={b:Array.from({length:nb},()=>[r(),r()]),f:Array.from({length:nf},()=>[r(),r(),r()])}}
+  return DOTS[id];
+}
+function setupCv(cv){
+  const dpr=window.devicePixelRatio||1,w=cv.clientWidth||200,h=cv.clientHeight||92;
+  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
+  const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);return {c,w,h};
+}
+function lvl(C,ref,log){
+  if(!(C>0)||!(ref>0)) return 0;
+  return log?Math.max(0,Math.min(1,1+Math.log10(C/ref)/3)):Math.max(0,Math.min(1,C/ref));
+}
+function drawPanel(cv,id,seed,o){
+  const {c,w,h}=setupCv(cv);
+  const lt=lvl(o.tot,o.refTot,o.log), lb=lvl(o.bound,o.refTot,o.log), lf=lvl(o.free,o.refFree,o.log);
+  c.fillStyle=`rgba(152,30,50,${(0.04+0.42*lt).toFixed(3)})`; c.fillRect(0,0,w,h);
+  const D=dots(id,seed,280,120), nb=Math.round(280*lb), nf=Math.round(120*lf), jit=sim.playing?1.4:0, ph=performance.now()/260;
+  c.fillStyle='rgba(122,24,40,0.8)';
+  for(let i=0;i<nb;i++){const p=D.b[i];c.beginPath();c.arc(4+p[0]*(w-8)+jit*Math.sin(ph+i),4+p[1]*(h-8)+jit*Math.cos(ph*1.3+i),1.9,0,6.283);c.fill()}
+  for(let i=0;i<nf;i++){
+    const p=D.f[i], ion=p[2]<o.fi, x=5+p[0]*(w-10)+jit*Math.sin(ph+i*2), y=5+p[1]*(h-10)+jit*Math.cos(ph*1.1+i);
+    c.beginPath();c.arc(x,y,3.3,0,6.283);c.fillStyle=ion?'#dbe8f5':'#fff';c.fill();c.lineWidth=1.5;c.strokeStyle=ion?'#1f5f99':'#981E32';c.stroke();
+  }
+}
+function drawMembrane(cv,id,seed,o){
+  const {c,w,h}=setupCv(cv);
+  c.fillStyle='#dfe5e8';c.fillRect(0,0,w,h);
+  c.fillStyle='#b9c3c8';for(let y=5;y<h;y+=11){c.beginPath();c.arc(4,y,2.6,0,6.283);c.arc(w-4,y,2.6,0,6.283);c.fill()}
+  if(!o.show){c.fillStyle='rgba(255,255,255,.7)';c.fillRect(0,0,w,h);return}
+  const l=lvl(o.Cm,o.refCm,o.log), D=dots(id,seed,160,1), n=Math.round(160*l);
+  c.fillStyle='rgba(122,24,40,0.85)';
+  for(let i=0;i<n;i++){const p=D.b[i];c.beginPath();c.arc(8+p[0]*(w-16),3+p[1]*(h-6),1.9,0,6.283);c.fill()}
+}
+function drawAll(){
+  if(!SIMSTATE) return;
+  const {cfg,mA,mR,maxCt,maxU}=SIMSTATE, t=Math.min(sim.t,sim.xmax);
+  const Kmem=m=>Math.pow(10,0.6*m.logP-1);
+  const cms=[mA,mR].map(m=>{let mx=0;SIMSTATE.ts.forEach(tt=>{const b=CbOf(cfg.mode,cfg.Cb0,cfg.lam,tt),c=CtOf(m,cfg.mode,cfg.Cb0,cfg.lam,tt);mx=Math.max(mx,Kmem(m)*(m.fub*b+m.fut*c)/2)});return mx});
+  const refCmShared=Math.max(cms[0],cms[1]);
+  [['A',mA,1,cms[0]],['R',mR,2,cms[1]]].forEach(([k,m,s,cmOwn])=>{
+    const b=CbOf(cfg.mode,cfg.Cb0,cfg.lam,t), ct=CtOf(m,cfg.mode,cfg.Cb0,cfg.lam,t);
+    const refTissue=cfg.own?m._maxCt:maxCt, refFree=cfg.own?m._maxU:maxU, refBlood=cfg.Cb0;
+    drawPanel($('#cb-'+k),'b'+k,11+s,{tot:b,bound:(1-m.fub)*b,free:m.fub*b,refTot:refBlood,refFree:cfg.own?Math.max(m.fub*cfg.Cb0,m._maxU):refFree,log:cfg.log,fi:m.fiB});
+    drawPanel($('#ct-'+k),'t'+k,31+s,{tot:ct,bound:(1-m.fut)*ct,free:m.fut*ct,refTot:refTissue,refFree:refFree,log:cfg.log,fi:m.fiT});
+    const Cm=Kmem(m)*(m.fub*b+m.fut*ct)/2;
+    drawMembrane($('#cm-'+k),'m'+k,51+s,{show:cfg.mem,Cm,refCm:cfg.own?cmOwn:refCmShared,log:cfg.log});
+    const ub=m.fub*b, ut=m.fut*ct, mu=cfg.own?m._maxU:maxU;
+    $('#g-'+k).innerHTML=`<div class="g"><span>Blood</span><div class="gb"><i style="width:${Math.min(100,ub/mu*100).toFixed(1)}%"></i></div></div><div class="g"><span>Tissue</span><div class="gb"><i class="t" style="width:${Math.min(100,ut/mu*100).toFixed(1)}%"></i></div></div><div>${fmt(ub,3)} | ${fmt(ut,3)} mg/L</div>`;
+  });
+  $('#sim-tval').textContent=tfmt(t);
+}
+function togglePlay(){
+  if(sim.playing){sim.playing=false;cancelAnimationFrame(sim.raf);$('#sim-play').textContent='Play';drawAll();return}
+  sim.playing=true;$('#sim-play').textContent='Pause';
+  let last=performance.now(); if(sim.t>=sim.xmax-1e-6) sim.t=0;
+  const step=now=>{
+    if(!sim.playing) return;
+    const dt=(now-last)/1000;last=now; sim.t=Math.min(sim.xmax,sim.t+dt*sim.xmax/10);
+    $('#sim-t').value=sim.t;
+    simChart(sim.t); renderSimTable(SIMSTATE.mA,SIMSTATE.mR,SIMSTATE.cfg,sim.t); drawAll();
+    if(sim.t>=sim.xmax){sim.playing=false;$('#sim-play').textContent='Play';return}
+    sim.raf=requestAnimationFrame(step);
+  };
+  sim.raf=requestAnimationFrame(step);
+}
+/* ============================ Predict and Test ============================ */
+const BASEP={logP:2,fub:0.3,type:'neutral',pKa:7,Vt:10,Q:30,PS0:30,Lt:0.05,Bn:0.5,pHt:7.0,tr:1};
+const FACTORS=[
+  {name:'Blood flow increases',chg:'Q: 30 to 90 L/h',mod:()=>({Q:90})},
+  {name:'Membrane permeability increases',chg:'PS: 30 to 90 L/h',mod:()=>({PS0:90})},
+  {name:'Plasma protein binding increases',chg:'f<sub>u,b</sub>: 0.30 to 0.15',mod:()=>({fub:0.15})},
+  {name:'Tissue binding increases',chg:'binding sites increase fourfold',mod:p=>({Lt:p.Lt*4,Bn:p.Bn*4})},
+  {name:'Lipophilicity increases',chg:'log P: 2 to 3',mod:()=>({logP:3})},
+  {name:'Weak base entering a more acidic tissue',chg:'neutral drug replaced by a weak base, pK<sub>a</sub> 8.5, pH<sub>t</sub> 7.0',mod:()=>({type:'base',pKa:8.5,pHt:7.0})},
+  {name:'Efflux transporter is present',chg:'transporter ratio: 1 to 0.3',mod:()=>({tr:0.3})}
+];
+const OUTS=[
+  {k:'t5',head:'Time to equilibrium',opts:['Longer','Shorter','No change'],f:m=>m.t5,u:m=>tfmt(m)},
+  {k:'Kp',head:'K<sub>p,ss</sub>',opts:['Higher','Lower','No change'],f:m=>m.Kp,u:m=>fmt(m,3)},
+  {k:'amt',head:'Tissue amount at 30 min',opts:['More','Less','No change'],f:m=>m.Vt*CtOf(m,'const',1,0,0.5),u:m=>fmt(m,3)+' mg'}
+];
+const dirOf=(a,b)=>{const r=b/a;return r>1.03?0:r<0.97?1:2};
+function renderPredict(){
+  const b=tm(BASEP);
+  $('#pr-base').innerHTML=`<div class="callout ref"><b class="t">Model tissue</b>V<sub>t</sub> = 10 L, Q = 30 L/h, PS = 30 L/h, f<sub>u,b</sub> = 0.30, log P = 2, neutral drug. Baseline: time to equilibrium ${tfmt(b.t5)}, K<sub>p,ss</sub> ${fmt(b.Kp,3)}, tissue amount at 30 min ${fmt(b.Vt*CtOf(b,'const',1,0,0.5),3)} mg.</div>`;
+  const t=$('#pr-table');
+  t.innerHTML='<thead><tr><th>Single change</th>'+OUTS.map(o=>`<th>${o.head}</th>`).join('')+'</tr></thead><tbody>'+
+   FACTORS.map((f,i)=>`<tr><td><span class="fact">${f.name}</span><br><span class="chg">${f.chg}</span></td>`+OUTS.map((o,j)=>`<td id="pr-c${i}-${j}"><select id="pr-s${i}-${j}" aria-label="${f.name}, ${o.head.replace(/<[^>]+>/g,'')}"><option value="">Select</option>${o.opts.map((x,n)=>`<option value="${n}">${x}</option>`).join('')}</select><span class="num" id="pr-n${i}-${j}"></span></td>`).join('')+'</tr>').join('')+'</tbody>';
+}
+function checkPredict(){
+  const b=tm(BASEP); let ok=0,tot=0,ans=0;
+  FACTORS.forEach((f,i)=>{
+    const m=tm(Object.assign({},BASEP,f.mod(BASEP)));
+    OUTS.forEach((o,j)=>{
+      const sel=$('#pr-s'+i+'-'+j), cell=$('#pr-c'+i+'-'+j); tot++;
+      const d=dirOf(o.f(b),o.f(m));
+      $('#pr-n'+i+'-'+j).textContent=o.u(o.f(b))+' to '+o.u(o.f(m));
+      if(sel.value===''){cell.className='';return}
+      ans++; const good=+sel.value===d; if(good)ok++;
+      cell.className=good?'ok':'no';
+    });
+  });
+  $('#pr-sum').textContent=ans?`${ok} of ${tot} predictions correct`+(ans<tot?` (${tot-ans} not answered)`:''):'Select at least one prediction.';
+}
+
+/* ============================ Kp calculator ============================ */
+function renderKcalc(){
+  const v=id=>parseFloat($('#'+id).value);
+  const fub=v('kc-fub'),fut=v('kc-fut'),type=$('#kc-type').value,pka=v('kc-pka'),pht=v('kc-pht'),tr=v('kc-tr'),cb=v('kc-cb'),vt=v('kc-vt');
+  if(![fub,fut,pka,pht,tr,cb,vt].every(isFinite)||fut<=0||fub<=0){$('#kc-out').textContent='Enter valid values.';return}
+  const IF=ionF(type,pka,pht),Kp=fub/fut*IF*tr,Ct=Kp*cb,ub=fub*cb,ut=fut*Ct;
+  $('#kc-out').innerHTML=
+   `<div>Binding ratio: f<sub>u,b</sub> &divide; f<sub>u,t</sub> = ${fmt(fub,3)} &divide; ${fmt(fut,3)} = <b>${fmt(fub/fut,4)}</b></div>`+
+   `<div>Ionization factor (${type==='neutral'?'neutral drug':type==='base'?'weak base':'weak acid'}) = <b>${fmt(IF,4)}</b></div>`+
+   `<div>Transporter ratio = <b>${fmt(tr,4)}</b></div>`+
+   `<div>K<sub>p,ss</sub> = ${fmt(fub/fut,4)} &times; ${fmt(IF,4)} &times; ${fmt(tr,4)} = <b class="big">${fmt(Kp,4)}</b></div>`+
+   `<div>Tissue concentration at equilibrium: C<sub>t</sub> = K<sub>p,ss</sub> &times; C<sub>b</sub> = <b>${fmt(Ct,4)} mg/L</b></div>`+
+   `<div>Unbound concentrations: blood ${fmt(ub,4)} mg/L; tissue ${fmt(ut,4)} mg/L; ratio ${fmt(ut/ub,4)} (equal to the ionization factor times the transporter ratio)</div>`+
+   `<div>Amount in tissue at equilibrium: V<sub>t</sub> &times; C<sub>t</sub> = <b>${fmt(vt*Ct,4)} mg</b></div>`;
+}
+
+/* ============================ Problem generators ============================ */
+const FUB=[0.05,0.08,0.1,0.2,0.4,0.5], FUT=[0.01,0.02,0.04,0.05,0.25];
+function G1(){const fub=pick(FUB),fut=pick(FUT),cb=pick([2,4,5,8,10]),Kp=fub/fut;
+  return {text:`A neutral drug has an unbound fraction of ${fub} in blood and ${fut} in a tissue. No transporters act on the drug. The blood concentration is ${cb} mg/L at equilibrium.`,
+   items:[{label:'K<sub>p,ss</sub>',answer:Kp,sol:`K<sub>p,ss</sub> = ${fub} ÷ ${fut}`},{label:'Tissue concentration at equilibrium',unit:'mg/L',answer:Kp*cb,sol:`C<sub>t</sub> = K<sub>p,ss</sub> × ${cb}`}]}}
+function G2(){const fub=pick(FUB),fut=pick(FUT),cb=pick([2,4,5,8,10]),u=fub*cb;
+  return {text:`At equilibrium, a neutral drug has the same unbound concentration in blood and tissue. The blood concentration is ${cb} mg/L, f<sub>u,b</sub> is ${fub}, and f<sub>u,t</sub> is ${fut}.`,
+   items:[{label:'Unbound concentration in blood',unit:'mg/L',answer:u,sol:`${fub} × ${cb}`},{label:'Unbound concentration in tissue',unit:'mg/L',answer:u,sol:'equal to the unbound concentration in blood'},{label:'Total concentration in tissue',unit:'mg/L',answer:u/fut,sol:`unbound ÷ f<sub>u,t</sub> = ${fmt(u,4)} ÷ ${fut}`}]}}
+function G3(){const pKa=pick([8.0,8.5,9.0,9.5]),pHt=pick([6.8,7.0,7.2]),fub=pick([0.2,0.3,0.5,0.6]),fut=pick([0.1,0.2,0.25,0.4]);
+  const IF=ionF('base',pKa,pHt),Kp=fub/fut*IF;
+  return {text:`A weak base with a pK<sub>a</sub> of ${pKa} distributes into a tissue with a pH of ${pHt}. Blood pH is 7.4. The unbound fractions are f<sub>u,b</sub> = ${fub} and f<sub>u,t</sub> = ${fut}. No transporters act on the drug.`,
+   items:[{label:'Ionization factor',answer:IF,sol:`(1 + 10^(${pKa} − ${pHt})) ÷ (1 + 10^(${pKa} − 7.4))`},{label:'K<sub>p,ss</sub>',answer:Kp,sol:`(${fub} ÷ ${fut}) × ${fmt(IF,4)}`}]}}
+function G4(){const pKa=pick([3.5,4,4.5,5]),pHt=pick([7.0,7.2]),fub=pick([0.05,0.1,0.2]),fut=pick([0.05,0.1,0.2]);
+  const IF=ionF('acid',pKa,pHt),Kp=fub/fut*IF;
+  return {text:`A weak acid with a pK<sub>a</sub> of ${pKa} distributes into a tissue with a pH of ${pHt}. Blood pH is 7.4. The unbound fractions are f<sub>u,b</sub> = ${fub} and f<sub>u,t</sub> = ${fut}. No transporters act on the drug.`,
+   items:[{label:'Ionization factor',answer:IF,sol:`(1 + 10^(${pHt} − ${pKa})) ÷ (1 + 10^(7.4 − ${pKa}))`},{label:'K<sub>p,ss</sub>',answer:Kp,sol:`(${fub} ÷ ${fut}) × ${fmt(IF,4)}`}]}}
+function G5(){const tr=pick([0.25,0.5,2,4]),fub=pick(FUB),fut=pick(FUT),cb=pick([2,4,5,10]),Kp=fub/fut*tr;
+  return {text:`A neutral drug is ${tr<1?'a substrate of an efflux transporter':'a substrate of an uptake transporter'} at the barrier of a tissue, with a transporter ratio of ${tr}. The unbound fractions are f<sub>u,b</sub> = ${fub} and f<sub>u,t</sub> = ${fut}. The blood concentration is ${cb} mg/L at equilibrium.`,
+   items:[{label:'K<sub>p,ss</sub>',answer:Kp,sol:`(${fub} ÷ ${fut}) × ${tr}`},{label:'Ratio of unbound concentration in tissue to blood',answer:tr,sol:'equal to the transporter ratio for a neutral drug'},{label:'Tissue concentration at equilibrium',unit:'mg/L',answer:Kp*cb,sol:`K<sub>p,ss</sub> × ${cb}`}]}}
+function G6(){const Vt=pick([2,5,10,20,30]),Q=pick([10,20,40,60]),PS=pick([5,15,30,100]),fub=pick(FUB),fut=pick(FUT),cb=pick([1,2,5]);
+  const c=core({Vt,Q,PS,fub,fut,IF:1,tr:1});
+  return {text:`A tissue has a volume of ${Vt} L, a blood flow of ${Q} L/h, and a permeability-surface area product of ${PS} L/h. A neutral drug has f<sub>u,b</sub> = ${fub} and f<sub>u,t</sub> = ${fut}. The blood concentration is held constant at ${cb} mg/L.`,
+   items:[{label:'Uptake clearance CL<sub>up</sub>',unit:'L/h',answer:c.CLup,sol:`${Q} × ${PS} ÷ (${Q} + ${PS})`},{label:'K<sub>p,ss</sub>',answer:c.Kp,sol:`${fub} ÷ ${fut}`},{label:'Time constant &tau;',unit:'h',answer:c.tau,sol:`V<sub>t</sub> × K<sub>p,ss</sub> ÷ CL<sub>up</sub>`},{label:'Half-life of the approach to equilibrium',unit:'h',answer:c.thalf,sol:'0.693 × τ'},{label:'Time to equilibrium (5 half-lives)',unit:'h',answer:c.t5,sol:'5 × 0.693 × τ'},{label:'Amount in tissue at equilibrium',unit:'mg',answer:Vt*c.Kp*cb,sol:`V<sub>t</sub> × K<sub>p,ss</sub> × ${cb}`}]}}
+function G7(){const Kp=pick([0.5,2,5,10]),tau=pick([0.5,1,2,4,8]),cb=pick([2,5,10]),t=+(tau*pick([0.5,1,2,3])).toFixed(2);
+  return {text:`A tissue has a K<sub>p,ss</sub> of ${Kp} and a time constant of ${tau} h. The blood concentration is held constant at ${cb} mg/L from time zero, and the tissue starts drug-free.`,
+   items:[{label:`Tissue concentration at ${t} h`,unit:'mg/L',answer:Kp*cb*(1-Math.exp(-t/tau)),sol:`${Kp} × ${cb} × (1 − e^(−${t}/${tau}))`},{label:`Percentage of equilibrium reached at ${t} h`,unit:'%',answer:100*(1-Math.exp(-t/tau)),sol:`100 × (1 − e^(−${t}/${tau}))`},{label:'Time to reach 90% of equilibrium',unit:'h',answer:tau*Math.log(10),sol:'τ × ln 10'}]}}
+function A3(){const Q=pick([20,30,50]),PS=pick([5,10,100,200]),CL=Q*PS/(Q+PS),CL2=2*Q*PS/(2*Q+PS);
+  return {text:`A tissue receives a blood flow of ${Q} L/h, and its permeability-surface area product is ${PS} L/h. Blood flow then doubles with no other change.`,
+   items:[{label:'Uptake clearance before the change',unit:'L/h',answer:CL,sol:`${Q} × ${PS} ÷ (${Q} + ${PS})`},{label:'Uptake clearance after the change',unit:'L/h',answer:CL2,sol:`${2*Q} × ${PS} ÷ (${2*Q} + ${PS})`},{label:'Fold increase in uptake clearance',answer:CL2/CL,sol:'after ÷ before'}]}}
+function A4(){const Kp=pick([2,5,10]),tau=pick([1,2,3,4]),hb=pick([2,4,6]),cb0=pick([5,10,20]),lam=LN/hb,a=1/tau,tp=Math.log(a/lam)/(a-lam);
+  return {text:`After an intravenous bolus, the blood concentration of a drug declines from ${cb0} mg/L with a half-life of ${hb} h. A tissue has a K<sub>p,ss</sub> of ${Kp} and a time constant of ${tau} h.`,
+   items:[{label:'Blood elimination rate constant λ',unit:'h⁻¹',answer:lam,sol:`0.693 ÷ ${hb}`},{label:'Time of the maximum tissue concentration',unit:'h',answer:tp,sol:`ln((1/τ) ÷ λ) ÷ (1/τ − λ)`},{label:'Blood concentration at that time',unit:'mg/L',answer:cb0*Math.exp(-lam*tp),sol:`${cb0} × e^(−λt)`},{label:'Tissue concentration at that time',unit:'mg/L',answer:Kp*cb0*Math.exp(-lam*tp),sol:'K<sub>p,ss</sub> × blood concentration at that time'}]}}
+function mkProbs(host,prefix,gens){
+  host.innerHTML='';
+  gens.forEach((g,i)=>{
+    const id=`${prefix}${i}`, wrap=document.createElement('div');
+    wrap.style.cssText='border-top:1px solid #d3d8db;padding:12px 0';
+    wrap.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><b>Problem ${i+1}</b><button type="button" class="sec" id="${id}-new">New values</button></div><div class="given" id="${id}-txt"></div><div id="${id}"></div>`;
+    host.appendChild(wrap);
+    const build=()=>{const p=g();$('#'+id+'-txt').innerHTML=p.text;numQ($('#'+id),p.items)};
+    $('#'+id+'-new').onclick=build; build();
+  });
+}
+
+/* ============================ Cases ============================ */
+const CASE1={mu:{Vt:29,Q:45,PS:140,fub:0.02,fut:0.02},ad:{Vt:15,Q:15,PS:40,fub:0.02,fut:0.002}};
+function initCase1(){
+  const mu=core(Object.assign({IF:1,tr:1},CASE1.mu)), ad=core(Object.assign({IF:1,tr:1},CASE1.ad));
+  numQ($('#c1-num'),[
+    {label:'K<sub>p,ss</sub>, muscle',answer:mu.Kp,sol:'0.02 ÷ 0.02'},
+    {label:'K<sub>p,ss</sub>, adipose tissue',answer:ad.Kp,sol:'0.02 ÷ 0.002'},
+    {label:'Uptake clearance, muscle',unit:'L/h',answer:mu.CLup,sol:'45 × 140 ÷ (45 + 140)'},
+    {label:'Uptake clearance, adipose tissue',unit:'L/h',answer:ad.CLup,sol:'15 × 40 ÷ (15 + 40)'},
+    {label:'Time to equilibrium, muscle (5 half-lives)',unit:'h',answer:mu.t5,sol:'5 × 0.693 × V<sub>t</sub> × K<sub>p,ss</sub> ÷ CL<sub>up</sub>'},
+    {label:'Time to equilibrium, adipose tissue (5 half-lives)',unit:'h',answer:ad.t5,sol:'5 × 0.693 × V<sub>t</sub> × K<sub>p,ss</sub> ÷ CL<sub>up</sub>'},
+    {label:'Amount in muscle at equilibrium when C<sub>b</sub> = 0.1 mg/L',unit:'mg',answer:29*mu.Kp*0.1,sol:'V<sub>t</sub> × K<sub>p,ss</sub> × 0.1'},
+    {label:'Amount in adipose tissue at equilibrium when C<sub>b</sub> = 0.1 mg/L',unit:'mg',answer:15*ad.Kp*0.1,sol:'V<sub>t</sub> × K<sub>p,ss</sub> × 0.1'}]);
+  mcq($('#c1-mcq1'),{q:'Which tissue reaches equilibrium with the blood first?',opts:['Muscle, because its time constant is shorter','Adipose tissue, because its tissue binding is stronger','Both at the same time, because the blood concentration is the same','Adipose tissue, because its volume is smaller'],correct:0,explain:`Muscle equilibrates in about ${fmt(mu.t5,3)} h and adipose tissue in about ${fmt(ad.t5,3)} h.`});
+  mcq($('#c1-mcq2'),{q:'Which statement best explains the slow equilibration of adipose tissue?',opts:['Strong tissue binding gives a large K<sub>p,ss</sub>, so a large amount must be taken up at a limited uptake clearance','Diazepam cannot cross the membrane of adipocytes','Adipose tissue receives no blood flow','The unbound concentration in adipose tissue is lower than in blood at equilibrium'],correct:0,explain:'The time constant is V<sub>t</sub> × K<sub>p,ss</sub> ÷ CL<sub>up</sub>. The adipose K<sub>p,ss</sub> is ten times higher, and its uptake clearance is about one third of the muscle value. At equilibrium the unbound concentrations are equal in the two tissues and in blood.'});
+  $('#c1-open').onclick=()=>{
+    sim.dA='diazepam';sim.tA='adipose';sim.dR='diazepam';sim.tR='muscle';
+    sim.A=mkParams('diazepam','adipose');sim.R=mkParams('diazepam','muscle');
+    sim.edit='A';$$('#sim-seg button').forEach(b=>b.classList.toggle('on',b.dataset.k==='A'));
+    $('#sim-mode').value='const';$('#sim-plot').value='conc';syncControls();showTab('sim');};
+}
+const CASE2={Vt:1.4,Q:42,PS:75,fub:0.3,fut:0.16,pKa:7.9,pHt:7.2};
+function initCase2(){
+  const C=CASE2,IF=ionF('base',C.pKa,C.pHt),b=core({Vt:C.Vt,Q:C.Q,PS:C.PS,fub:C.fub,fut:C.fut,IF,tr:1});
+  const ef=core({Vt:C.Vt,Q:C.Q,PS:C.PS,fub:C.fub,fut:C.fut,IF,tr:0.3});
+  const lowQ=core({Vt:C.Vt,Q:12.6,PS:C.PS,fub:C.fub,fut:C.fut,IF,tr:1});
+  numQ($('#c2-num'),[
+    {label:'Ionization factor',answer:IF,sol:'(1 + 10^(7.9 − 7.2)) ÷ (1 + 10^(7.9 − 7.4))'},
+    {label:'K<sub>p,ss</sub>',answer:b.Kp,sol:'(0.30 ÷ 0.16) × ionization factor'},
+    {label:'Uptake clearance',unit:'L/h',answer:b.CLup,sol:'42 × 75 ÷ (42 + 75)'},
+    {label:'Time to equilibrium (5 half-lives)',unit:'min',answer:b.t5*60,sol:'5 × 0.693 × V<sub>t</sub> × K<sub>p,ss</sub> ÷ CL<sub>up</sub>, converted to minutes'},
+    {label:'K<sub>p,ss</sub> if an efflux transporter with a ratio of 0.3 is present',answer:ef.Kp,sol:'K<sub>p,ss</sub> × 0.3'},
+    {label:'Time to equilibrium if blood flow falls to 12.6 L/h (30%)',unit:'min',answer:lowQ.t5*60,sol:'CL<sub>up</sub> = 12.6 × 75 ÷ (12.6 + 75); time constant recalculated'}]);
+  mcq($('#c2-mcq'),{q:'Why does lidocaine equilibrate with the brain within about half an hour?',opts:['The uptake clearance is large relative to the small brain volume, and the K<sub>p,ss</sub> is modest','The brain has no tissue binding','Lidocaine is not ionized at pH 7.2','The blood concentration of lidocaine remains constant'],correct:0,explain:'A large uptake clearance (high flow and high permeability) divided into a small volume and a modest K<sub>p,ss</sub> gives a short time constant. Lidocaine is partly ionized at pH 7.2, and the ionization raises the K<sub>p,ss</sub> slightly.'});
+  $('#c2-open').onclick=()=>{
+    sim.dA='lidocaine';sim.tA='brain';sim.dR='lidocaine';sim.tR='brain';
+    sim.A=mkParams('lidocaine','brain');sim.A.tr=0.3;sim.R=mkParams('lidocaine','brain');
+    sim.edit='A';$$('#sim-seg button').forEach(b=>b.classList.toggle('on',b.dataset.k==='A'));
+    $('#sim-mode').value='const';$('#sim-plot').value='conc';syncControls();showTab('sim');};
+}
+function initCase3(){
+  const lps=[],eq=[],a24=[]; let best=0,bestLp=0;
+  for(let lp=0;lp<=7.0001;lp+=0.1){
+    const m=tm(Object.assign(mkParams('hydro','generic'),{logP:lp,fub:0.1,type:'neutral'}));
+    lps.push(lp);eq.push(m.Vapp);const v=m.Vt*CtOf(m,'const',1,0,24);a24.push(v);if(v>best){best=v;bestLp=lp}
+  }
+  chart($('#c3-chart'),{xmax:7,log:true,xlabel:'log P',ylabel:'Volume (L)',series:[
+    {label:'Equilibrium volume, Vₜ · Kₚ,ss',x:lps,y:eq,color:GR,w:2.4,dash:'7 4'},
+    {label:'Apparent volume at 24 h',x:lps,y:a24,color:CR,w:2.8}],vlines:[{x:bestLp,color:'#444',dash:'2 3',label:'maximum at 24 h'}]});
+  $('#c3-note').innerHTML=`Model tissue: V<sub>t</sub> = 10 L, Q = 30 L/h, PS = 30 L/h at log P 2; permeability rises with log P up to 4.5 and falls above it.`;
+  const pk=Math.round(bestLp*2)/2;
+  const opts=[pk,Math.max(0,pk-2.5),Math.min(7,pk+1.5),pk>1?0.5:3.5].map(x=>x.toFixed(1)).filter((x,i,a)=>a.indexOf(x)===i);
+  mcq($('#c3-mcq1'),{q:'At which log P is the apparent volume at 24 h the greatest?',opts:opts.map(x=>'About '+x),correct:0,keep:false,explain:`The maximum occurs near log P ${bestLp.toFixed(1)}.`});
+  mcq($('#c3-mcq2'),{q:'Above the maximum, the equilibrium volume keeps rising, yet the apparent volume at 24 h falls. Why?',opts:['Retention in the membrane limits permeability, so the tissue does not approach equilibrium within 24 h','Tissue binding decreases at high log P','The blood concentration falls at high log P','Blood flow decreases at high log P'],correct:0,explain:'The tissue affinity continues to rise with log P, but the permeability falls, so the uptake clearance and the amount delivered within 24 h decline.'});
+}
+function initCase4(){
+  mcq($('#c4-a'),{q:'A lipophilic drug reaches an unbound brain concentration at equilibrium that is only 20% of the unbound blood concentration, although brain blood flow is high. Which factor is most likely responsible?',opts:['An efflux transporter at the blood-brain barrier','Low blood flow','Binding to plasma protein','A short time constant'],correct:0,explain:'A difference in unbound concentration at equilibrium requires ionization or active transport. Binding changes the total concentration but not the unbound ratio, and flow and time constant affect only the rate.'});
+  mcq($('#c4-b'),{q:'A weak base accumulates in an acidic intracellular compartment to a total concentration well above the blood concentration. Which mechanism explains this accumulation?',opts:['Ion trapping, since the ionized form is retained in the more acidic compartment','Faster blood flow to the compartment','A lower permeability of the membrane','Binding to plasma albumin'],correct:0,explain:'The neutral form crosses the membrane, becomes ionized in the acidic compartment, and the ionized form cannot cross back as readily, so the total concentration rises.'});
+  mcq($('#c4-c'),{q:'A drug is highly bound to plasma protein and only weakly bound in tissue. What is the expected K<sub>p,ss</sub> and volume of distribution?',opts:['Low K<sub>p,ss</sub> and low volume of distribution','High K<sub>p,ss</sub> and high volume of distribution','K<sub>p,ss</sub> equal to 1','The K<sub>p,ss</sub> cannot be estimated without knowing blood flow'],correct:0,explain:'K<sub>p,ss</sub> is proportional to f<sub>u,b</sub> divided by f<sub>u,t</sub>, so a low f<sub>u,b</sub> and a high f<sub>u,t</sub> give a low value. Blood flow affects only the rate.'});
+}
+
+/* ============================ Assessment ============================ */
+function initAssess(){
+  const host=$('#as-mcq'); host.innerHTML='';
+  const Q=[
+   {q:'Two drugs have the same unbound fraction in blood, no ionization, and no transporters. Drug X has a lower unbound fraction in tissue than drug Y. Compared with drug Y, drug X has:',opts:['A higher K<sub>p,ss</sub> and a longer time to equilibrium','A higher K<sub>p,ss</sub> and the same time to equilibrium','A lower K<sub>p,ss</sub> and a longer time to equilibrium','The same K<sub>p,ss</sub>, because unbound concentrations are equal'],correct:0,explain:'K<sub>p,ss</sub> is proportional to 1 ÷ f<sub>u,t</sub>, and the time constant is proportional to K<sub>p,ss</sub> when the volume and uptake clearance are fixed.'},
+   {q:'Uptake of a drug into a tissue is permeability limited (PS much smaller than Q). Blood flow to the tissue doubles. What is the effect on uptake clearance?',opts:['It changes very little','It doubles','It halves','It becomes equal to the permeability'],correct:0,explain:'Uptake clearance approaches PS when PS is much smaller than Q, so a change in Q has little effect.'},
+   {q:'At equilibrium, with no ionization difference and no transporters, which quantity is equal in blood and tissue?',opts:['The unbound concentration','The total concentration','The bound concentration','The amount of drug'],correct:0,explain:'Only the unbound drug crosses the barrier, so the unbound concentrations equalize.'},
+   {q:'A weak base is distributed between blood (pH 7.4) and an acidic tissue (pH 6.8) without binding. Which statement describes the total concentration at equilibrium?',opts:['It is higher in the acidic tissue','It is lower in the acidic tissue','It is equal in the two compartments','It depends only on blood flow'],correct:0,explain:'The base is more ionized in the acidic tissue, and the ionized form is retained, so the ionization factor exceeds 1.'},
+   {q:'A drug that is a P-glycoprotein substrate has a transporter ratio of 0.25 at a barrier. Which statement is correct at equilibrium?',opts:['The unbound concentration in the tissue is 25% of the unbound concentration in blood','The total concentration in the tissue is always 25% of that in blood','The time to equilibrium is shortened fourfold','Blood flow determines the final concentration ratio'],correct:0,explain:'The transporter ratio multiplies the unbound ratio. The total concentration ratio also depends on binding.'},
+   {q:'A very lipophilic drug (log P above 6) has a low apparent volume of distribution within the observation time. Which explanation applies?',opts:['Retention in the membrane limits permeability, so little drug reaches the tissue','The drug is excluded from lipid','The drug has a high unbound fraction in blood','Its K<sub>p,ss</sub> is below 1'],correct:0,explain:'The tissue affinity is high, but the permeability is low, so the uptake is slow and the amount delivered within the observation time is small.'},
+   {q:'After an intravenous bolus, the blood concentration declines. The tissue concentration reaches its maximum when:',opts:['C<sub>t</sub> ÷ K<sub>p,ss</sub> equals C<sub>b</sub>','C<sub>t</sub> equals C<sub>b</sub>','The blood concentration reaches zero','Five half-lives have elapsed'],correct:0,explain:'At the maximum, the net transfer between blood and tissue is zero, which requires that the tissue concentration divided by K<sub>p,ss</sub> equals the blood concentration.'}
+  ];
+  Q.forEach((c,i)=>{const d=document.createElement('div');d.className='mcqbox';d.id='asq'+i;host.appendChild(d);mcq(d,c)});
+  mkProbs($('#as-num'),'asn',[G6,G7,A3,A4]);
+}
+
+/* ============================ Init ============================ */
+let _built={};
+function refreshAll(){
+  const act=($('section.tab.active')||{}).id;
+  if(act==='tab-sim') renderSim();
+}
+function init(){
+  initSim(); renderSim();
+  renderPredict();
+  $('#pr-chk').onclick=checkPredict;
+  $('#pr-clear').onclick=()=>{$$('#pr-table select').forEach(s=>s.value='');$$('#pr-table td').forEach(td=>td.className='');$$('#pr-table .num').forEach(n=>n.textContent='');$('#pr-sum').textContent=''};
+  ['kc-fub','kc-fut','kc-type','kc-pka','kc-pht','kc-tr','kc-cb','kc-vt'].forEach(id=>$('#'+id).addEventListener('input',renderKcalc));
+  renderKcalc();
+  mkProbs($('#kp-probs'),'kpn',[G1,G2,G3,G4,G5]);
+  initCase1();initCase2();initCase3();initCase4();initAssess();
+  window.addEventListener('resize',()=>{if(($('section.tab.active')||{}).id==='tab-sim')drawAll()});
+}
+init();
+window.ETD={tm,core,ionF,CtOf,tpkOf,G1,G2,G3,G4,G5,G6,G7,A3,A4,FACTORS,BASEP,OUTS,dirOf,TISSUES,DRUGS,mkParams};
+
+function updateStickyOffset(){const b=document.querySelector('.sticky-top');if(b)document.documentElement.style.setProperty('--sticky-offset',(b.getBoundingClientRect().height+12)+'px')}
+updateStickyOffset();window.addEventListener('resize',updateStickyOffset);
+</script>
+</body>
+</html>
