@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PharmKinetix — Module B: Saturable Transport</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Atkinson+Hyperlegible+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#22303a; --muted:#51606f; --bg:#fbfaf8; --card:#ffffff; --line:#d9d5cc; --gray:#5E6A71; --gray-dark:#3f484d;
+  --tab-tint:#f6f5f3; --accent:#981E32; --accent-d:#711526; --accent-soft:#f7e8eb;
+  --warn:#981E32; --warn-soft:#fbeceb; --ok:#3f7a52; --ok-soft:#eaf3ec; --bad:#a32121; --bad-soft:#fbe7e7;
+  --c1:#0072B2; --c2:#D55E00; --c3:#009E73; --c4:#CC79A7;
+  --font:"Atkinson Hyperlegible","Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5}
+.sticky-top{position:sticky;top:0;z-index:20}
+header{background:var(--accent);color:#fff;padding:10px 28px}
+header .header-row{max-width:1240px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+header .eyebrow{font-size:.78rem;color:#f1cdd4;margin:0 0 2px}
+header h1{margin:0;font-size:1.35rem;font-weight:700}
+header .header-logo{height:34px;width:auto;flex-shrink:0}
+nav{display:flex;background:var(--gray-dark);overflow-x:auto;padding:0 max(0px,calc((100% - 1240px)/2))}
+nav button{flex:0 0 auto;font:inherit;font-size:.95rem;border:0;border-bottom:3px solid transparent;background:transparent;color:#d8dde0;padding:12px 22px;cursor:pointer}
+nav button:hover{background:rgba(255,255,255,.07)}
+nav button[aria-selected="true"]{background:#f6f5f3;color:var(--accent-d);font-weight:700;border-bottom-color:var(--accent)}
+nav button:focus-visible{outline:3px solid #ffd27a;outline-offset:-3px}
+main{max-width:1240px;margin:0 auto;padding:18px 16px 60px}
+section.tab{display:none}
+section.tab.active{display:block;background:var(--tab-tint);border-radius:10px;padding:16px 22px 22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px}
+.card h2{margin:0 0 6px;font-size:1.2rem;color:var(--accent-d)}
+.card h3{margin:14px 0 4px;font-size:1.02rem}
+.card p{margin:6px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:900px){.grid2,.grid3{grid-template-columns:1fr}}
+.eq{background:#f0f4f2;border-left:4px solid var(--accent);padding:8px 12px;margin:8px 0;border-radius:4px;font-size:1.05rem;overflow-x:auto}
+.eq b{color:var(--accent-d)}
+.callout{background:var(--accent-soft);border-left:4px solid var(--accent);padding:8px 12px;border-radius:4px;margin:10px 0}
+.callout.warn{background:var(--warn-soft);border-color:var(--warn)}
+.callout.ok{background:var(--ok-soft);border-color:var(--ok)}
+.small{font-size:.88rem;color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#eef2ee;font-weight:700}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+label{display:block;font-size:.88rem;font-weight:700;margin:8px 0 2px}
+input[type=number],select{font:inherit;width:100%;padding:6px 8px;border:1px solid #9aa7a2;border-radius:6px;background:#fff;color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid #f2b84b;outline-offset:1px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.btn{font:inherit;font-weight:700;border:1px solid var(--accent);background:var(--accent);color:#fff;padding:7px 14px;border-radius:8px;cursor:pointer}
+.btn.alt{background:#fff;color:var(--accent-d)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.sim-layout{display:grid;grid-template-columns:380px minmax(0,1fr);gap:20px;align-items:stretch}
+@media(max-width:980px){.sim-layout{grid-template-columns:1fr}}
+.chartwrap{position:relative}
+.chartwrap svg{width:100%;height:auto;display:block;background:#fff}
+.tip{position:absolute;pointer-events:none;background:rgba(27,42,58,.94);color:#fff;font-size:.82rem;padding:5px 8px;border-radius:6px;white-space:nowrap;display:none;z-index:5;transform:translate(-50%,0)}
+.sim-left{min-width:0}
+.ctl{border:1px solid var(--line);border-radius:10px;padding:9px 12px 6px;margin-bottom:8px;background:#fff;box-shadow:0 1px 2px rgba(31,36,48,.05)}
+.ctl .lab{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;font-size:.92rem}
+.chipin{display:inline-flex;align-items:center;gap:5px;background:#F5F6F7;border:1px solid var(--line);border-radius:8px;padding:3px 9px}
+.chipin input[type=number]{border:0;background:transparent;outline:0;width:62px;padding:0;font-family:"Atkinson Hyperlegible Mono",monospace;font-size:.98rem;font-weight:700;text-align:right}
+.chipin .u{color:#7a746a;font-size:.8rem;font-weight:700}
+input[type=range]{-webkit-appearance:none;appearance:none;height:20px;cursor:pointer;background:transparent;margin:2px 0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:#AEB4B7;border-radius:3px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;border-radius:50%;background:var(--accent);border:3px solid #fff;box-shadow:0 0 0 1.5px var(--accent),0 1px 3px rgba(31,36,48,.25);margin-top:-6px}
+input[type=range]::-moz-range-track{height:6px;background:#AEB4B7;border-radius:3px}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--accent);border:3px solid #fff;box-shadow:0 0 0 1.5px var(--accent),0 1px 3px rgba(31,36,48,.25)}
+details.rng{margin:2px 0 4px;font-size:.78rem;color:#7a746a;font-weight:400}
+details.rng summary{cursor:pointer;color:#7a746a;font-weight:400}
+details.rng .rb{display:flex;align-items:center;gap:6px;margin-top:4px;flex-wrap:wrap}
+details.rng input[type=number]{width:72px;padding:3px 5px;font-size:.8rem;font-family:"Atkinson Hyperlegible Mono",monospace}
+.xr{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:.85rem;font-weight:700}
+.xr input[type=range]{flex:1;min-width:0}
+.xr .chipin input[type=number]{width:54px;font-size:.88rem}
+.btn.sm{padding:3px 10px;font-size:.8rem}
+.refchip{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--gray);border-radius:20px;padding:5px 12px;font-size:.85rem;margin-top:8px;color:var(--gray);font-weight:700}
+.outbox{background:var(--ok-soft);border:1px solid #bfe3ce;border-radius:10px;padding:8px 10px 6px;margin-top:10px}
+.outbox h3{margin:0 0 4px;font-size:.95rem}
+table.out{font-size:.8rem;table-layout:fixed;width:100%}
+table.out th,table.out td{padding:4px 3px;text-align:center;border-bottom:1px solid #cfe5d6;vertical-align:middle;white-space:nowrap}
+table.out th{background:transparent;font-size:.74rem;line-height:1.2;white-space:normal}
+table.out th:first-child,table.out td:first-child{text-align:left;width:74px}
+table.out tr.refrow td{color:var(--gray-dark)}
+.sim-right{min-width:0}
+.plotcard{position:sticky;top:var(--stickyTop,100px);z-index:6;padding:10px 16px 12px;margin-bottom:0;max-height:calc(100vh - var(--stickyTop,100px) - 10px);overflow-y:auto}
+.plotcard .chartwrap svg{max-height:268px;margin:0 auto}
+@media(max-width:980px){.plotcard{position:static}}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.inl{display:inline-flex;gap:6px;align-items:center;margin:0;font-weight:700}
+.seg{display:inline-flex;flex-wrap:wrap;gap:0}
+.seg button{font:inherit;font-weight:700;font-size:.9rem;border:1px solid var(--accent);background:#fff;color:var(--accent-d);padding:6px 12px;cursor:pointer;margin-left:-1px}
+.seg button:first-child{border-radius:8px 0 0 8px;margin-left:0}
+.seg button:last-child{border-radius:0 8px 8px 0}
+.seg button.on{background:var(--accent);color:#fff}
+#modeBar{margin-bottom:10px}
+#modeBar button{padding:8px 18px;font-size:1rem}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.85rem;margin:4px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px solid}
+.legend i.dash{border-top-style:dashed}
+.legend b.dot{display:inline-block;width:11px;height:11px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #888}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{background:#eef2ee;border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:.9rem}
+.chip b{font-variant-numeric:tabular-nums}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-weight:700;font-size:.85rem}
+.badge.lin{background:var(--ok-soft);color:var(--ok)}
+.badge.non{background:var(--warn-soft);color:var(--warn)}
+details{margin:6px 0}
+summary{cursor:pointer;font-weight:700;color:var(--accent-d)}
+.q{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0;background:#fcfdfc}
+.q .tag{font-size:.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+.opt{display:flex;gap:8px;align-items:flex-start;padding:5px 6px;border-radius:6px;cursor:pointer}
+.opt:hover{background:#eef2ee}
+.opt input{margin-top:4px}
+.fb{margin-top:8px;padding:8px 10px;border-radius:6px;display:none}
+.fb.show{display:block}
+.fb.ok{background:var(--ok-soft);border-left:4px solid var(--ok)}
+.fb.bad{background:var(--bad-soft);border-left:4px solid var(--bad)}
+.ansrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.ansrow input{width:160px}
+.score{position:sticky;top:0;z-index:4;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin-bottom:12px;display:flex;gap:18px;flex-wrap:wrap}
+.sol{margin-top:8px;padding:8px 12px;background:#f0f4f2;border-radius:6px;display:none}
+.sol.show{display:block}
+footer{max-width:1180px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font-size:.85rem}
+.sr{position:absolute;left:-9999px}
+.selrow{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+#presetSel{margin-bottom:0}
+.xr .chipin input[type=number]{width:74px}
+</style>
+</head>
+<body>
+<div class="sticky-top" id="stickyTop">
+<header>
+  <div class="header-row">
+    <div>
+      <p class="eyebrow">PharmKinetix · Module B</p>
+      <h1>Saturable Transport: Uptake and Efflux</h1>
+    </div>
+    <img class="header-logo" alt="Washington State University" src="data:image/png;base64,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">
+  </div>
+</header>
+<nav role="tablist" aria-label="Module sections">
+  <button role="tab" id="tb-theory" aria-selected="true" data-tab="theory">Theory</button>
+  <button role="tab" id="tb-sim" aria-selected="false" data-tab="sim">Simulation</button>
+  <button role="tab" id="tb-cases" aria-selected="false" data-tab="cases">Case Studies</button>
+  <button role="tab" id="tb-assess" aria-selected="false" data-tab="assess">Assessment</button>
+</nav>
+</div>
+
+<main>
+<!-- ================= THEORY ================= -->
+<section class="tab active" id="tab-theory" role="tabpanel" aria-labelledby="tb-theory">
+  <div class="card">
+    <h2>1. Transporters set the direction of the nonlinearity</h2>
+    <p>Many drugs cross membranes through carriers with a limited capacity. The same Michaelis–Menten rule applies at every site, but the <b>direction</b> of transport decides whether saturation raises or lowers the exposure that is measured. Absorption is judged by the blood concentration, distribution by the tissue concentration, and renal secretion by plasma clearance.</p>
+    <table>
+      <tr><th>Site</th><th>Uptake direction (assists entry into blood or tissue)</th><th>Efflux direction (opposes entry, or removes drug)</th></tr>
+      <tr><td>Intestine</td><td>PepT1 (penicillins, cephalosporins, ACE inhibitors, antivirals); OATPs (statins, digoxin)</td><td>P-gp (for example loperamide, fexofenadine, quinidine, HIV protease inhibitors); BCRP; MRPs</td></tr>
+      <tr><td>Brain (blood-brain barrier)</td><td>GluT-1; LAT1 (L-DOPA); OATPs; OATs</td><td>P-gp (for example loperamide, fexofenadine, anticonvulsants); BCRP; MRPs</td></tr>
+      <tr><td>Kidney (proximal tubule secretion)</td><td>Not applicable: secretion moves drug from blood into urine, so it acts as an efflux step for plasma</td><td>Anions: OATs, MRP4. Cations: OCT1, P-gp. Neutral and zwitterionic drugs: OATPs, P-gp</td></tr>
+    </table>
+    <div class="callout">Transport rate = Vₘₐₓ · C ∕ (Kₘ + C). It is first-order when C is well below Kₘ and approaches a ceiling of Vₘₐₓ when C is well above Kₘ. Glomerular filtration has no capacity limit and never saturates.</div>
+  </div>
+
+  <div class="card">
+    <h2>2. The transport rate (interactive)</h2>
+    <div class="grid2">
+      <div>
+        <div class="row3">
+          <div><label for="t_vmax">Vₘₐₓ (mg/h): <span id="t_vmax_v"></span></label><input type="range" id="t_vmax" min="10" max="500" step="5" value="100"></div>
+          <div><label for="t_km">Kₘ (mg/L): <span id="t_km_v"></span></label><input type="range" id="t_km" min="1" max="50" step="1" value="10"></div>
+          <div><label for="t_c">C ∕ Kₘ: <span id="t_c_v"></span></label><input type="range" id="t_c" min="0" max="10" step="0.05" value="1"></div>
+        </div>
+        <div class="chips" id="t_chips" aria-live="polite"></div>
+      </div>
+      <div><div class="chartwrap" id="ch_t1"></div><div class="legend" id="lg_t1"></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>3. The same saturation, opposite consequences</h2>
+    <p>A barrier such as the blood-brain barrier is modeled with passive permeability (PS), loss of drug from brain extracellular fluid (CL<sub>b</sub>), and one transporter. At steady state the brain concentration C<sub>b</sub> follows the plasma concentration C<sub>p</sub>. Plasma kinetics are linear here, so at steady state C<sub>p</sub> is proportional to the dose rate, and the plots below show what happens to brain exposure when the dose rate is raised.</p>
+    <div class="row3">
+      <div><label for="t_m">Transporter strength, (Vₘₐₓ ∕ Kₘ) ÷ PS: <span id="t_m_v"></span></label><input type="range" id="t_m" min="0.2" max="5" step="0.1" value="1.5"></div>
+      <div><label for="t_cp">Plasma concentration C<sub>p</sub> ∕ Kₘ: <span id="t_cp_v"></span></label><input type="range" id="t_cp" min="0.05" max="10" step="0.05" value="2"></div>
+    </div>
+    <div class="grid2" style="margin-top:8px">
+      <div><h3>Uptake transporter at the barrier</h3><div class="chartwrap" id="ch_up"></div><div class="legend" id="lg_up"></div><div class="chips" id="chips_up" aria-live="polite"></div></div>
+      <div><h3>Efflux transporter at the barrier</h3><div class="chartwrap" id="ch_ef"></div><div class="legend" id="lg_ef"></div><div class="chips" id="chips_ef" aria-live="polite"></div></div>
+    </div>
+    <p class="small">PS = 10 and CL<sub>b</sub> = 0.5 (same flow units), Kₘ = 1, and Vₘₐₓ = strength × PS × Kₘ. The light green line is the proportional prediction from the low-concentration ratio.</p>
+  </div>
+
+  <div class="card">
+    <h2>4. Summary: what to expect</h2>
+    <table>
+      <tr><th>Saturated process</th><th>Exposure measured</th><th>Rise in Cₛₛ when the dose rate is doubled</th><th>Dose rate needed to double Cₛₛ</th></tr>
+      <tr><td>Uptake: intestinal absorption, brain uptake</td><td>Blood (absorption) or brain (distribution)</td><td>Less than double</td><td>More than double</td></tr>
+      <tr><td>Efflux: intestinal P-gp, brain efflux, renal secretion</td><td>Blood, brain, or plasma</td><td>More than double</td><td>Less than double</td></tr>
+    </table>
+    <ul>
+      <li><b>Receiving compartment.</b> Intestinal transport changes the blood concentration, blood-brain barrier transport changes the brain concentration, and renal secretion changes plasma clearance.</li>
+      <li><b>Parallel linear pathways limit what you see.</b> If most clearance is first-order, saturating the transporter changes total clearance only a little. Nonlinearity in plasma kinetics becomes visible when the saturable fraction of clearance is roughly 20% or more.</li>
+      <li><b>Saturable absorption has no closed-form steady-state equation.</b> The gut amount changes with time, so Cₛₛ is found by simulation, and the dosing interval matters at the same daily dose: smaller, more frequent doses saturate the transporter less.</li>
+      <li><b>In vitro constants do not transfer directly.</b> Kₘ and Vₘₐₓ from cell monolayers depend on the experimental setup, so in vivo parameters in this module are illustrative fits.</li>
+    </ul>
+    <div class="btnrow"><button class="btn alt" data-goto="up_int,md">Try it: gabapentin dosing interval</button><button class="btn alt" data-goto="ef_brn,kp">Try it: brain efflux</button><button class="btn alt" data-goto="ef_kid,ss">Try it: renal secretion</button></div>
+  </div>
+</section>
+
+<!-- ================= SIMULATION ================= -->
+<section class="tab" id="tab-sim" role="tabpanel" aria-labelledby="tb-sim">
+  <div class="selrow">
+    <div class="seg" id="dirBar" role="tablist" aria-label="Transport direction"><button data-dir="up">Uptake</button><button data-dir="ef">Efflux</button></div>
+    <div class="seg" id="siteBar" role="tablist" aria-label="Site"></div>
+  </div>
+  <p class="small" id="subIntro" style="margin:8px 0 12px"></p>
+  <div class="sim-layout">
+    <div class="sim-left">
+      <div class="card">
+        <h2>Parameters</h2>
+        <label for="presetSel" style="margin-top:0">Preset</label>
+        <select id="presetSel"></select>
+        <p class="small" id="presetNote" style="margin:6px 0 10px"></p>
+        <div id="ctlBox"></div>
+        <div class="btnrow"><button class="btn sm" id="btnRef">Set as reference</button><button class="btn alt sm" id="btnRefReset">Reset reference</button></div>
+        <div id="refChip"></div>
+      </div>
+      <div class="card" id="panel-look"><h2>What to look for</h2><div id="lookText"></div></div>
+      <div class="card" id="panel-dbl">
+        <h2>Doubling the dose rate</h2>
+        <div class="chips" id="dbl_chips" aria-live="polite"></div>
+        <p id="dbl_out"></p>
+      </div>
+    </div>
+    <div class="sim-right">
+      <div class="card plotcard" id="plotCard">
+        <div class="hrow"><div class="seg" id="viewBar"></div>
+          <span><label class="inl" id="semiWrap"><input type="checkbox" id="semilog"> Semilog axis</label><label class="inl" id="xlogWrap"><input type="checkbox" id="xlogc" checked> Log concentration axis</label></span></div>
+        <div class="chartwrap" id="plot"></div>
+        <div class="legend" id="plotLegend"></div>
+        <div class="xr"><span id="xrLab">X-axis range</span><input type="range" id="xrR" aria-label="X-axis range"><span class="chipin"><input type="number" id="xrN" aria-label="X-axis range value"><span class="u" id="xrU"></span></span><button class="btn alt sm" id="xrAuto">Auto</button></div>
+        <div class="outbox"><h3>Live outputs</h3><div style="overflow-x:auto"><table class="out" id="outTable"></table></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CASE STUDIES ================= -->
+<section class="tab" id="tab-cases" role="tabpanel" aria-labelledby="tb-cases">
+  <div class="card">
+    <h2>How to use these cases</h2>
+    <p>Predict first, then check. Write your prediction or do the hand calculation before opening the simulator or revealing a solution. Each case loads its own setup in the Simulation tab. Transporter constants in this module are illustrative fits unless stated otherwise.</p>
+  </div>
+  <div id="caseList"></div>
+</section>
+
+<!-- ================= ASSESSMENT ================= -->
+<section class="tab" id="tab-assess" role="tabpanel" aria-labelledby="tb-assess">
+  <div class="score" id="scoreBar" aria-live="polite"></div>
+  <div class="card">
+    <h2>Part 1. Concept check</h2>
+    <p class="small">One attempt per item shows the explanation. Option order is shuffled each visit.</p>
+    <div id="conceptList"></div>
+  </div>
+  <div class="card">
+    <h2>Part 2. Calculation practice (new numbers every time)</h2>
+    <p class="small">Answers are computed from the numbers shown. Single-step problems accept ±5%; multi-step problems accept ±10%. Use the worked solution after you have tried.</p>
+    <div id="probList"></div>
+  </div>
+</section>
+</main>
+<footer>Natesan Lab · PharDSci 528 · Washington State University College of Pharmacy and Pharmaceutical Sciences. Teaching simulation. Parameters are illustrative; see the notes on each preset for their sources. Not for clinical dosing.</footer>
+
+<script>
+/* ===== PharmKinetix nonlinear PK engine (Module A) =====
+   Units: amount mg, volume L, concentration mg/L, time h.
+   Vmax is supplied in mg/day (course convention) and converted internally.
+   Model: gut compartment (Ag) and central compartment (Ac).
+   Elimination: linear (CLlin, L/h) in parallel with Michaelis-Menten (Vmax, KM).
+   Absorption: first-order (ka, F) or saturable (VmaxAbs mg/h, KMabs mg of drug in gut,
+   transit loss kt) where gut luminal volume is held constant so that amount stands in for concentration.
+*/
+const PKE = (function () {
+  'use strict';
+
+  function rates(p, Ag, Ac, rIn) {
+    const C = Ac / p.V;
+    const vmaxH = (p.vmaxDay || 0) / 24;
+    const mm = vmaxH > 0 ? (vmaxH * C) / (p.km + C) : 0;
+    const elim = (p.clLin || 0) * C + mm;
+    let ab = 0, loss = 0;
+    if (p.route === 'oral') {
+      if (p.absorption === 'sat') {
+        ab = (p.vmaxAbs * Ag) / (p.kmAbs + Ag);
+        loss = p.kt * Ag;
+      } else if (p.absorption === 'eff') {
+        // net absorption with saturable luminal efflux; vmaxEff is capped so the net rate cannot go negative
+        const vm = Math.min(p.vmaxEff, p.ka * p.kmEff);
+        ab = p.ka * Ag - (vm * Ag) / (p.kmEff + Ag);
+        loss = p.kt * Ag;
+      } else {
+        ab = p.ka * Ag;
+      }
+    }
+    return [-(ab + loss), ab + rIn - elim];
+  }
+
+  function lambdaMax(p) {
+    let lam = ((p.vmaxDay || 0) / 24) / (p.V * p.km) + (p.clLin || 0) / p.V;
+    if (p.route === 'oral') {
+      if (p.absorption === 'sat') lam = Math.max(lam, p.kt + p.vmaxAbs / p.kmAbs);
+      else if (p.absorption === 'eff') lam = Math.max(lam, p.ka + p.kt);
+      else lam = Math.max(lam, p.ka);
+    }
+    return Math.max(lam, 1e-6);
+  }
+
+  function chooseDt(p) {
+    return Math.min(0.05, 0.12 / lambdaMax(p));
+  }
+
+  function rk4(p, s, h, rIn) {
+    const k1 = rates(p, s[0], s[1], rIn);
+    const k2 = rates(p, s[0] + 0.5 * h * k1[0], s[1] + 0.5 * h * k1[1], rIn);
+    const k3 = rates(p, s[0] + 0.5 * h * k2[0], s[1] + 0.5 * h * k2[1], rIn);
+    const k4 = rates(p, s[0] + h * k3[0], s[1] + h * k3[1], rIn);
+    let a = s[0] + (h / 6) * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]);
+    let c = s[1] + (h / 6) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
+    if (a < 0) a = 0;
+    if (c < 0) c = 0;
+    return [a, c];
+  }
+
+  function applyDose(p, s, amount) {
+    if (p.route === 'oral') {
+      s[0] += (p.absorption === 'sat' || p.absorption === 'eff' ? 1 : (p.F == null ? 1 : p.F)) * amount;
+    } else {
+      s[1] += amount;
+    }
+  }
+
+  /* spec: { doses:[{t,amount}], infusion:{start,end,rate}|null, tEnd,
+             maxPts, window:[t0,t1] }
+     returns { t:[], c:[], auc (over window if given), cmax, tmax, final:[Ag,Ac] } */
+  function simulate(p, spec) {
+    const dt0 = spec.dt || chooseDt(p);
+    const doses = (spec.doses || []).slice().sort((a, b) => a.t - b.t);
+    const inf = spec.infusion || null;
+    const bps = new Set([0, spec.tEnd]);
+    doses.forEach(d => { if (d.t > 0 && d.t < spec.tEnd) bps.add(d.t); });
+    if (inf) {
+      if (inf.start > 0 && inf.start < spec.tEnd) bps.add(inf.start);
+      if (inf.end > 0 && inf.end < spec.tEnd) bps.add(inf.end);
+    }
+    const pts = Array.from(bps).sort((a, b) => a - b);
+    const totalSteps = pts.reduce((acc, v, i) => i ? acc + Math.max(1, Math.ceil((v - pts[i - 1]) / dt0)) : 0, 0);
+    const stride = Math.max(1, Math.ceil(totalSteps / (spec.maxPts || 1500)));
+    const s = [0, 0];
+    const T = [], Cc = [];
+    let t = 0, step = 0, cmax = 0, tmax = 0, auc = 0;
+    const win = spec.window || null;
+    doses.filter(d => d.t <= 0).forEach(d => applyDose(p, s, d.amount));
+    T.push(0); Cc.push(s[1] / p.V);
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1], b = pts[i];
+      const n = Math.max(1, Math.ceil((b - a) / dt0));
+      const h = (b - a) / n;
+      const mid = 0.5 * (a + b);
+      const rIn = inf && mid >= inf.start && mid <= inf.end ? inf.rate : 0;
+      for (let k = 0; k < n; k++) {
+        const c0 = s[1] / p.V;
+        const ns = rk4(p, s, h, rIn);
+        s[0] = ns[0]; s[1] = ns[1];
+        t = a + (k + 1) * h;
+        const c1 = s[1] / p.V;
+        if (win && t > win[0] + 1e-9 && t <= win[1] + 1e-9) auc += 0.5 * h * (c0 + c1);
+        if (c1 > cmax) { cmax = c1; tmax = t; }
+        step++;
+        if (step % stride === 0 || k === n - 1) { T.push(t); Cc.push(c1); }
+      }
+      // doses at breakpoint b
+      let had = false;
+      doses.forEach(d => {
+        if (Math.abs(d.t - b) < 1e-9 && b < spec.tEnd) { applyDose(p, s, d.amount); had = true; }
+      });
+      if (had) {
+        const cpost = s[1] / p.V;
+        T.push(b); Cc.push(cpost);
+        if (cpost > cmax) { cmax = cpost; tmax = b; }
+      }
+    }
+    return { t: T, c: Cc, auc, cmax, tmax, final: s.slice() };
+  }
+
+  /* AUC from zero to practical infinity for a single dose at t = 0. */
+  function aucInf(p, dose) {
+    const dt = chooseDt(p);
+    const s = [0, 0];
+    applyDose(p, s, dose);
+    let auc = 0, t = 0, cmax = s[1] / p.V, tmax = 0;
+    const tCap = 4000;
+    const thresh = 1e-6 * dose;
+    while (t < tCap) {
+      const c0 = s[1] / p.V;
+      const ns = rk4(p, s, dt, 0);
+      s[0] = ns[0]; s[1] = ns[1];
+      const c1 = s[1] / p.V;
+      auc += 0.5 * dt * (c0 + c1);
+      t += dt;
+      if (c1 > cmax) { cmax = c1; tmax = t; }
+      if (s[0] + s[1] < thresh) break;
+    }
+    return { auc, cmax, tmax, t };
+  }
+
+  /* ---------- steady-state relationships (course equations) ---------- */
+  // Css for effective dose rate R (mg/day) with optional parallel linear clearance (L/h)
+  function cssEq(vmaxDay, km, Rday, clLin) {
+    const cl = (clLin || 0) * 24; // L/day
+    if (cl <= 0) {
+      if (Rday >= vmaxDay) return Infinity;
+      return (Rday * km) / (vmaxDay - Rday);
+    }
+    const b = cl * km + vmaxDay - Rday;
+    return (-b + Math.sqrt(b * b + 4 * cl * Rday * km)) / (2 * cl);
+  }
+  function doseRateForCss(vmaxDay, km, css) { return (vmaxDay * css) / (km + css); }
+  function vmaxFromCss(Rday, km, css) { return (Rday * (km + css)) / css; }
+  function kmFromCss(vmaxDay, Rday, css) { return (vmaxDay * css) / Rday - css; }
+  function kmVmaxFromTwo(k1, c1, k2, c2) {
+    const r = k2 / k1;
+    const km = (c2 * (r - 1)) / (c2 / c1 - r);
+    const vmax = (k1 * (km + c1)) / c1;
+    return { km, vmax };
+  }
+  function aucIVMichaelisMenten(V, vmaxDay, km, dose) {
+    const c0 = dose / V;
+    return ((c0 * km + 0.5 * c0 * c0) * V) / (vmaxDay / 24);
+  }
+
+  return { simulate, aucInf, cssEq, doseRateForCss, vmaxFromCss, kmFromCss, kmVmaxFromTwo,
+           aucIVMichaelisMenten, chooseDt, rates };
+})();
+if (typeof module !== 'undefined') module.exports = PKE;
+
+/* ===== PharmKinetix transport engine (Module B) =====
+   Units: amount mg, volume L, concentration mg/L, time h, rates mg/h, flows L/h.
+   Brain: unbound plasma concentration Cp (linear one-compartment plasma, IV bolus) drives a brain
+   extracellular fluid (ECF) compartment of volume Vb through passive permeability-surface area PS,
+   bulk-flow loss CLb and one saturable transporter (uptake or efflux, Vmax mg/h, Km mg/L).
+   Kidney: the Module A engine with Km replaced by Km,app = Km (1 + I/Ki).
+   Intestine: the Module A gut model (absorption 'sat' or 'eff').
+*/
+const PKB = (function () {
+  'use strict';
+
+  /* ---------- brain steady state (closed form) ---------- */
+  // dir: 'up' (saturable influx) or 'ef' (saturable efflux from brain ECF)
+  function brainSS(p, Cp, dir) {
+    if (Cp <= 0) return 0;
+    if (dir === 'up') return (p.PS * Cp + (p.Vmax * Cp) / (p.Km + Cp)) / (p.PS + p.CLb);
+    const a = p.PS + p.CLb;
+    const b = p.Vmax + a * p.Km - p.PS * Cp;
+    return (-b + Math.sqrt(b * b + 4 * a * p.PS * Cp * p.Km)) / (2 * a);
+  }
+  // brain-to-plasma ratio of unbound concentrations at low Cp
+  function kpuuLow(p, dir) {
+    return dir === 'up'
+      ? (p.PS + p.Vmax / p.Km) / (p.PS + p.CLb)
+      : p.PS / (p.PS + p.CLb + p.Vmax / p.Km);
+  }
+  // limit at very high Cp (transporter fully saturated)
+  function kpuuHigh(p) { return p.PS / (p.PS + p.CLb); }
+
+  /* ---------- brain time course (implicit Euler, stiff safe) ---------- */
+  // returns {t, cp, cb, aucP, aucB, cbmax} to tEnd; tEnd null = until plasma < 1e-4 of C0
+  function brainSim(p, dir, dose, tEnd, maxPts) {
+    const C0 = dose / p.V, kp = p.CLp / p.V, tauP = 1 / kp;
+    const T = tEnd == null ? Math.log(1e4) * tauP : tEnd;
+    const dt = Math.min(0.02, tauP / 300);
+    const n = Math.max(1, Math.ceil(T / dt)), h = T / n;
+    const stride = Math.max(1, Math.ceil(n / (maxPts || 700)));
+    const t = [0], cp = [C0], cb = [0];
+    let Cb = 0, aucP = 0, aucB = 0, cbmax = 0, Cpold = C0;
+    for (let i = 1; i <= n; i++) {
+      const ti = i * h, Cp = C0 * Math.exp(-kp * ti);
+      // solve Vb (Cb' - Cb)/h = f(Cp, Cb') by Newton
+      let x = Cb;
+      for (let it = 0; it < 6; it++) {
+        let f, df;
+        if (dir === 'up') {
+          f = p.PS * (Cp - x) + (p.Vmax * Cp) / (p.Km + Cp) - p.CLb * x;
+          df = -(p.PS + p.CLb);
+        } else {
+          f = p.PS * (Cp - x) - (p.Vmax * x) / (p.Km + x) - p.CLb * x;
+          df = -(p.PS + p.CLb + (p.Vmax * p.Km) / ((p.Km + x) * (p.Km + x)));
+        }
+        const g = p.Vb * (x - Cb) / h - f, dg = p.Vb / h - df;
+        const nx = Math.max(0, x - g / dg);
+        if (Math.abs(nx - x) < 1e-12 * (1 + x)) { x = nx; break; }
+        x = nx;
+      }
+      aucP += 0.5 * h * (Cpold + Cp);
+      aucB += 0.5 * h * (Cb + x);
+      Cb = x; Cpold = Cp;
+      if (Cb > cbmax) cbmax = Cb;
+      if (i % stride === 0 || i <= 40 || i === n) { t.push(ti); cp.push(Cp); cb.push(Cb); }
+    }
+    return { t, cp, cb, aucP, aucB, cbmax, T };
+  }
+
+  /* ---------- kidney ---------- */
+  function kmApp(km, iOverKi) { return km * (1 + (iOverKi || 0)); }
+  // engine parameters for PKE.simulate / PKE.aucInf
+  function kidneyP(s) {
+    return { V: s.V, vmaxDay: s.Vmax * 24, km: kmApp(s.Km, s.IKi), clLin: s.CLlin, route: 'iv' };
+  }
+  // AUC from zero to infinity after an IV bolus with parallel linear and Michaelis-Menten clearance (closed form)
+  function kidneyAUC(s, dose) {
+    const C0 = dose / s.V, km = kmApp(s.Km, s.IKi), vm = s.Vmax, cl = s.CLlin;
+    if (cl < 1e-9) return s.V * (C0 * km + 0.5 * C0 * C0) / vm;
+    const u0 = cl * km + vm, u1 = cl * (km + C0) + vm;
+    return (s.V / (cl * cl)) * ((u1 - u0) - vm * Math.log(u1 / u0));
+  }
+  function kidneyCLlow(s) { return s.CLlin + s.Vmax / kmApp(s.Km, s.IKi); }
+  function kidneyCL(s, C) { return s.CLlin + s.Vmax / (kmApp(s.Km, s.IKi) + C); }
+  // steady state for dose rate R in mg/h
+  function kidneyCss(s, Rh) { return PKE.cssEq(s.Vmax * 24, kmApp(s.Km, s.IKi), Rh * 24, s.CLlin); }
+
+  /* ---------- intestine ---------- */
+  function gutP(s, dir) {
+    if (dir === 'up') return { V: s.V, vmaxDay: 0, km: 1, clLin: s.CL, route: 'oral', absorption: 'sat', vmaxAbs: s.VmaxAbs, kmAbs: s.KmAbs, kt: s.kt };
+    return { V: s.V, vmaxDay: 0, km: 1, clLin: s.CL, route: 'oral', absorption: 'eff', ka: s.ka, vmaxEff: s.VmaxEff, kmEff: s.KmEff, kt: s.kt };
+  }
+  function gutF(s, dir, dose) {
+    const a = PKE.aucInf(gutP(s, dir), dose);
+    return { F: a.auc * s.CL / dose, auc: a.auc, cmax: a.cmax, tmax: a.tmax };
+  }
+  // steady state under repeated dosing every tau h at a given daily dose
+  function gutSS(s, dir, daily, tau, Tmin) {
+    const p = gutP(s, dir), amt = daily * tau / 24;
+    const th = Math.LN2 * s.V / s.CL;
+    const T = Math.max(Tmin || 0, 48, Math.min(720, 8 * th));
+    const n = Math.max(2, Math.ceil(T / tau)), tEnd = n * tau;
+    const doses = []; for (let i = 0; i < n; i++) doses.push({ t: i * tau, amount: amt });
+    const r = PKE.simulate(p, { doses, tEnd, window: [tEnd - tau, tEnd], maxPts: 900 });
+    const css = r.auc / tau;
+    return { css, cmax: r.cmax, cmin: r.c[r.c.length - 1], Fss: css * s.CL * 24 / daily, t: r.t, c: r.c, tEnd };
+  }
+  // effective efflux capacity actually used by the engine
+  function effCap(s) { return Math.min(s.VmaxEff, s.ka * s.KmEff); }
+
+  return { brainSS, kpuuLow, kpuuHigh, brainSim, kmApp, kidneyP, kidneyAUC, kidneyCLlow, kidneyCL, kidneyCss,
+           gutP, gutF, gutSS, effCap };
+})();
+if (typeof module !== 'undefined') module.exports = PKB;
+
+</script>
+<script>
+'use strict';
+/* ====================== helpers ====================== */
+const $ = id => document.getElementById(id);
+const COL = ['#0072B2', '#D55E00', '#009E73', '#CC79A7'];
+const num = id => { const v = parseFloat($(id).value); return isFinite(v) ? v : 0; };
+function fmt(v, d) {
+  if (!isFinite(v)) return '∞';
+  if (v === 0) return '0';
+  if (d != null) return v.toFixed(d);
+  const a = Math.abs(v);
+  if (a >= 1e5 || a < 1e-3) return v.toExponential(1).replace('e+', 'e');
+  return String(+v.toPrecision(3));
+}
+function sig(v, n) { return isFinite(v) ? String(+v.toPrecision(n || 3)) : '∞'; }
+function debounce(fn, ms) { let t; return function () { clearTimeout(t); t = setTimeout(fn, ms); }; }
+function niceStep(r, n) {
+  const raw = r / n, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+  return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p;
+}
+function linTicks(a, b, n) {
+  const s = niceStep(b - a, n || 5), t = [];
+  for (let v = Math.ceil(a / s - 1e-9) * s; v <= b + s * 1e-6; v += s) t.push(+v.toPrecision(12));
+  return t;
+}
+function logTicks(a, b) {
+  let t = [];
+  for (let k = Math.ceil(Math.log10(a) - 1e-9); k <= Math.floor(Math.log10(b) + 1e-9); k++) t.push(Math.pow(10, k));
+  if (t.length < 3) {
+    t = [];
+    for (let k = Math.floor(Math.log10(a)); k <= Math.ceil(Math.log10(b)); k++) [1, 2, 5].forEach(m => { const v = m * Math.pow(10, k); if (v >= a * 0.999 && v <= b * 1.001) t.push(v); });
+  }
+  return t;
+}
+
+/* ====================== chart ====================== */
+let chartUid = 0;
+function chart(el, o) {
+  const W = 520, H = o.h || 320, m = { l: 62, r: 14, t: 14, b: 48 };
+  const pw = W - m.l - m.r, ph = H - m.t - m.b;
+  const uid = 'cp' + (++chartUid);
+  const xlog = !!o.xlog, ylog = !!o.ylog;
+  const okx = x => isFinite(x) && (!xlog || x > 0);
+  const oky = y => isFinite(y) && (!ylog || y > 0);
+  let xs = [], ys = [];
+  o.series.forEach(s => s.x.forEach((x, i) => { if (okx(x) && oky(s.y[i])) { xs.push(x); ys.push(s.y[i]); } }));
+  (o.points || []).forEach(p => { if (okx(p.x) && oky(p.y)) { xs.push(p.x); ys.push(p.y); } });
+  if (!xs.length) { el.innerHTML = '<p class="small">No data to plot.</p>'; return; }
+  let xmin = o.xmin != null ? o.xmin : Math.min.apply(null, xs);
+  let xmax = o.xmax != null ? o.xmax : Math.max.apply(null, xs);
+  let ymin = o.ymin, ymax = o.ymax != null ? o.ymax : Math.max.apply(null, ys) * 1.06;
+  if (xmax <= xmin) xmax = xmin + 1;
+  if (ylog) {
+    if (ymin == null) { ymin = Math.min.apply(null, ys); ymin = Math.max(ymin, ymax / 1e4); }
+    ymin = Math.pow(10, Math.floor(Math.log10(ymin)));
+    ymax = Math.pow(10, Math.ceil(Math.log10(ymax)));
+    if (ymax <= ymin) ymax = ymin * 10;
+  } else {
+    if (ymin == null) ymin = 0;
+    if (ymax <= ymin) ymax = ymin + 1;
+    if (o.ymax == null) { const st = niceStep(ymax - ymin, 5); ymax = Math.ceil(ymax / st - 1e-9) * st; }
+  }
+  const lx = v => Math.log10(v);
+  const sx = x => m.l + (xlog ? (lx(x) - lx(xmin)) / (lx(xmax) - lx(xmin)) : (x - xmin) / (xmax - xmin)) * pw;
+  const sy = y => m.t + ph - (ylog ? (lx(y) - lx(ymin)) / (lx(ymax) - lx(ymin)) : (y - ymin) / (ymax - ymin)) * ph;
+  const invx = px => { const f = (px - m.l) / pw; return xlog ? Math.pow(10, lx(xmin) + f * (lx(xmax) - lx(xmin))) : xmin + f * (xmax - xmin); };
+  const xt = xlog ? logTicks(xmin, xmax) : linTicks(xmin, xmax, 6);
+  const yt = ylog ? logTicks(ymin, ymax) : linTicks(ymin, ymax, 5);
+  let g = '';
+  yt.forEach(v => { const y = sy(v); g += `<line x1="${m.l}" x2="${W - m.r}" y1="${y}" y2="${y}" stroke="#e3e8e3"/><text x="${m.l - 8}" y="${y + 4}" text-anchor="end" font-size="13" fill="#51606f">${fmt(v)}</text>`; });
+  xt.forEach(v => { const x = sx(v); g += `<line x1="${x}" x2="${x}" y1="${m.t}" y2="${m.t + ph}" stroke="#eef1ee"/><text x="${x}" y="${m.t + ph + 18}" text-anchor="middle" font-size="13" fill="#51606f">${fmt(v)}</text>`; });
+  g += `<line x1="${m.l}" x2="${W - m.r}" y1="${m.t + ph}" y2="${m.t + ph}" stroke="#51606f"/><line x1="${m.l}" x2="${m.l}" y1="${m.t}" y2="${m.t + ph}" stroke="#51606f"/>`;
+  g += `<text x="${m.l + pw / 2}" y="${H - 8}" text-anchor="middle" font-size="14" fill="#1b2a3a">${o.xlabel || ''}</text>`;
+  g += `<text transform="translate(15 ${m.t + ph / 2}) rotate(-90)" text-anchor="middle" font-size="14" fill="#1b2a3a">${o.ylabel || ''}</text>`;
+  let body = '';
+  (o.vlines || []).forEach(l => { if (!okx(l.x) || l.x < xmin || l.x > xmax) return; const x = sx(l.x); body += `<line x1="${x}" x2="${x}" y1="${m.t}" y2="${m.t + ph}" stroke="${l.color || '#6b7a74'}" ${l.dot ? 'stroke-dasharray="1.5 4" stroke-linecap="round"' : 'stroke-dasharray="5 4"'} stroke-width="${l.dot ? 2 : 1.5}"/>`; if (l.label) body += `<text x="${x + 4}" y="${m.t + 13}" font-size="13" fill="${l.color || '#51606f'}">${l.label}</text>`; });
+  (o.hlines || []).forEach(l => { if (!oky(l.y) || l.y < ymin || l.y > ymax) return; const y = sy(l.y); body += `<line x1="${m.l}" x2="${W - m.r}" y1="${y}" y2="${y}" stroke="${l.color || '#6b7a74'}" ${l.dot ? 'stroke-dasharray="1.5 4" stroke-linecap="round"' : 'stroke-dasharray="5 4"'} stroke-width="${l.dot ? 2 : 1.5}"/>`; if (l.label) body += `<text x="${W - m.r - 4}" y="${y - 5}" text-anchor="end" font-size="13" fill="${l.color || '#51606f'}">${l.label}</text>`; });
+  o.series.forEach(s => {
+    let d = '', pen = false;
+    for (let i = 0; i < s.x.length; i++) {
+      if (!okx(s.x[i]) || !oky(s.y[i])) { pen = false; continue; }
+      d += (pen ? 'L' : 'M') + sx(s.x[i]).toFixed(1) + ' ' + sy(s.y[i]).toFixed(1);
+      pen = true;
+    }
+    body += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.w || 2.4}" ${s.dash ? 'stroke-dasharray="7 5"' : ''} stroke-linejoin="round"/>`;
+  });
+  (o.points || []).forEach(p => { if (!okx(p.x) || !oky(p.y)) return; body += `<circle cx="${sx(p.x)}" cy="${sy(p.y)}" r="${p.r || 6}" fill="${p.color}" stroke="#fff" stroke-width="2"/>`; if (p.label) body += `<text x="${sx(p.x) + 9}" y="${sy(p.y) - 8}" font-size="13" fill="${p.color}" font-weight="700">${p.label}</text>`; });
+  const svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${(o.aria || o.ylabel || 'chart').replace(/"/g, '')}"><defs><clipPath id="${uid}"><rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}"/></clipPath></defs>${g}<g clip-path="url(#${uid})">${body}</g><line class="vl" x1="0" x2="0" y1="${m.t}" y2="${m.t + ph}" stroke="#1b2a3a" stroke-width="1" style="display:none"/></svg><div class="tip"></div>`;
+  el.innerHTML = svg;
+  const svgEl = el.querySelector('svg'), tip = el.querySelector('.tip'), vl = svgEl.querySelector('.vl');
+  svgEl.addEventListener('mousemove', e => {
+    const r = svgEl.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width * W;
+    if (px < m.l || px > W - m.r) { tip.style.display = 'none'; vl.style.display = 'none'; return; }
+    const xv = invx(px);
+    let html = `<b>${o.xname || 'x'} = ${fmt(xv)}</b>`;
+    o.series.forEach(s => {
+      let val = null;
+      for (let i = 1; i < s.x.length; i++) {
+        if (xv >= s.x[i - 1] && xv <= s.x[i]) {
+          const dx = s.x[i] - s.x[i - 1];
+          val = dx > 0 ? s.y[i - 1] + (s.y[i] - s.y[i - 1]) * (xv - s.x[i - 1]) / dx : s.y[i];
+          break;
+        }
+      }
+      if (val != null && isFinite(val) && s.name) html += `<br><span style="color:${s.tipColor ? s.tipColor : s.color === '#CC79A7' ? '#f0b4d6' : s.color === '#0072B2' ? '#8cc8f0' : s.color === '#D55E00' ? '#ffb27a' : s.color === '#009E73' ? '#6fe0bc' : '#fff'}">●</span> ${s.name}: ${fmt(val)}`;
+    });
+    tip.innerHTML = html; tip.style.display = 'block';
+    tip.style.left = Math.min(Math.max(px / W * r.width, 70), r.width - 70) + 'px';
+    tip.style.top = '8px';
+    vl.setAttribute('x1', px); vl.setAttribute('x2', px); vl.style.display = '';
+  });
+  svgEl.addEventListener('mouseleave', () => { tip.style.display = 'none'; vl.style.display = 'none'; });
+}
+function legend(el, items) {
+  el.innerHTML = items.filter(i => i.name).map(i => i.dot ? `<span><b class="dot" style="background:${i.color}"></b>${i.name}</span>` : `<span><i class="${i.dash ? 'dash' : ''}" style="border-color:${i.color}"></i>${i.name}</span>`).join('');
+}
+
+function showTab(name) {
+  document.querySelectorAll('section.tab').forEach(s => s.classList.toggle('active', s.id === 'tab-' + name));
+  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === name ? 'true' : 'false'));
+  window.scrollTo(0, 0);
+  if (name === 'sim') updateSim();
+}
+document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+
+/* ====================== SIMULATION (direction x site) ====================== */
+const C_ACT = '#981E32', C_REF = '#5E6A71', C_LIN = '#8fd5bf', C_GUIDE = '#6b7a74', C_PL = '#0072B2';
+function niceUp(v) { const p = Math.pow(10, Math.floor(Math.log10(v))), f = v / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; }
+const K = (k, label, unit, min, max, step, extra) => Object.assign({ k, label, unit, min, max, step }, extra || {});
+const SHOWSS = { only: ['ss', 'md'] };
+
+const SITES = {
+  up_int: { dir: 'up', fam: 'int', label: 'Intestine',
+    intro: 'Saturable uptake in the gut wall (PepT1, OATPs, amino acid carriers). Absorption is first-order at low amounts in the gut and plateaus at Vₘₐₓ; elimination from plasma stays linear, so only the fraction absorbed changes with dose.',
+    ctl: [K('dose', 'Dose', 'mg', 10, 3000, 10, { not: ['ss', 'md'] }), K('V', 'Volume of distribution, V', 'L', 10, 300, 1), K('CL', 'Clearance, CL', 'L/h', 1, 40, 0.1),
+      K('VmaxAbs', 'Vₘₐₓ of absorption', 'mg/h', 5, 300, 1), K('KmAbs', 'Kₘ of absorption (amount in gut)', 'mg', 5, 500, 1), K('kt', 'Transit loss rate constant, kₜ', '1/h', 0.05, 2, 0.01),
+      K('R', 'Daily dose', 'mg/day', 100, 10000, 50, SHOWSS), K('tau', 'Dosing interval, τ', 'h', 2, 24, 1, SHOWSS)],
+    views: [['ct', 'Concentration–time'], ['F', 'Bioavailability'], ['auc', 'AUC versus dose'], ['ss', 'Steady state'], ['md', 'Repeated dosing']] },
+  ef_int: { dir: 'ef', fam: 'int', label: 'Intestine',
+    intro: 'Saturable efflux in the gut wall (P-gp). Efflux returns drug to the lumen and opposes absorption at low amounts; as it saturates, a larger fraction of the dose is absorbed, so bioavailability rises with dose. The model requires Vₘₐₓ,eff ≤ kₐ·Kₘ,eff so that net absorption cannot become negative.',
+    ctl: [K('dose', 'Dose', 'mg', 5, 1000, 5, { not: ['ss', 'md'] }), K('V', 'Volume of distribution, V', 'L', 20, 500, 1), K('CL', 'Clearance, CL', 'L/h', 2, 60, 0.1),
+      K('ka', 'Absorption rate constant, kₐ', '1/h', 0.1, 5, 0.05), K('VmaxEff', 'Vₘₐₓ of efflux', 'mg/h', 10, 800, 1), K('KmEff', 'Kₘ of efflux (amount in gut)', 'mg', 20, 800, 1),
+      K('kt', 'Transit loss rate constant, kₜ', '1/h', 0.005, 0.5, 0.001),
+      K('R', 'Daily dose', 'mg/day', 10, 1000, 10, SHOWSS), K('tau', 'Dosing interval, τ', 'h', 2, 24, 1, SHOWSS)],
+    views: [['ct', 'Concentration–time'], ['F', 'Bioavailability'], ['auc', 'AUC versus dose'], ['ss', 'Steady state'], ['md', 'Repeated dosing']] },
+  up_brn: { dir: 'up', fam: 'brn', label: 'Brain',
+    intro: 'Saturable uptake at the blood-brain barrier (LAT1, GluT-1, OATPs). Passive permeability and the transporter both move drug from plasma into brain extracellular fluid; as the transporter saturates, the brain-to-plasma ratio falls toward its passive limit. Concentrations are unbound, plasma is one-compartment and linear.',
+    ctl: [K('dose', 'Dose (IV bolus)', 'mg', 10, 10000, 10, { not: ['ss'] }), K('V', 'Plasma volume of distribution, V', 'L', 10, 500, 1), K('CLp', 'Plasma clearance, CL<sub>p</sub>', 'L/h', 0.5, 40, 0.1),
+      K('PS', 'Permeability-surface area, PS', 'L/h', 0.5, 50, 0.5), K('CLb', 'Brain loss clearance, CL<sub>b</sub>', 'L/h', 0.05, 5, 0.05), K('Vb', 'Brain ECF volume, V<sub>b</sub>', 'L', 0.05, 1, 0.05),
+      K('Vmax', 'Vₘₐₓ of transporter', 'mg/h', 1, 1000, 0.25), K('Km', 'Kₘ of transporter (plasma concentration)', 'mg/L', 0.05, 200, 0.05),
+      K('R', 'Dose rate (infusion)', 'mg/h', 1, 2000, 0.5, { only: ['ss'] })],
+    views: [['ct', 'Concentration–time'], ['kp', 'Brain-to-plasma ratio'], ['auc', 'AUC versus dose'], ['ss', 'Steady state']], xlogViews: ['kp'] },
+  ef_brn: { dir: 'ef', fam: 'brn', label: 'Brain',
+    intro: 'Saturable efflux at the blood-brain barrier (P-gp, BCRP). Efflux removes drug from brain extracellular fluid, so the brain-to-plasma ratio is low at low concentration and rises toward its passive limit as the transporter saturates. Concentrations are unbound, plasma is one-compartment and linear.',
+    ctl: [K('dose', 'Dose (IV bolus)', 'mg', 10, 10000, 10, { not: ['ss'] }), K('V', 'Plasma volume of distribution, V', 'L', 10, 500, 1), K('CLp', 'Plasma clearance, CL<sub>p</sub>', 'L/h', 0.5, 40, 0.1),
+      K('PS', 'Permeability-surface area, PS', 'L/h', 0.5, 50, 0.5), K('CLb', 'Brain loss clearance, CL<sub>b</sub>', 'L/h', 0.05, 5, 0.05), K('Vb', 'Brain ECF volume, V<sub>b</sub>', 'L', 0.05, 1, 0.05),
+      K('Vmax', 'Vₘₐₓ of transporter', 'mg/h', 1, 1000, 0.25), K('Km', 'Kₘ of transporter (brain ECF concentration)', 'mg/L', 0.05, 200, 0.05),
+      K('R', 'Dose rate (infusion)', 'mg/h', 1, 2000, 0.5, { only: ['ss'] })],
+    views: [['ct', 'Concentration–time'], ['kp', 'Brain-to-plasma ratio'], ['auc', 'AUC versus dose'], ['ss', 'Steady state']], xlogViews: ['kp'] },
+  ef_kid: { dir: 'ef', fam: 'kid', label: 'Kidney',
+    intro: 'Saturable tubular secretion (OATs, MRP4, OCT1, P-gp) in parallel with first-order pathways. As secretion saturates, total clearance falls toward the linear pathways alone, so exposure rises more than in proportion to dose. A competitive inhibitor such as probenecid raises the apparent Kₘ.',
+    ctl: [K('dose', 'Dose (IV bolus)', 'mg', 50, 10000, 50, { not: ['ss'] }), K('V', 'Volume of distribution, V', 'L', 5, 100, 0.5), K('CLlin', 'Linear clearance (all first-order pathways)', 'L/h', 0, 40, 0.1, { zero: true }),
+      K('Vmax', 'Vₘₐₓ of secretion', 'mg/h', 20, 1000, 1), K('Km', 'Kₘ of secretion', 'mg/L', 1, 200, 0.1), K('IKi', 'Inhibitor, I ÷ Kᵢ', '', 0, 50, 0.5, { zero: true }),
+      K('R', 'Dose rate (infusion)', 'mg/h', 20, 2000, 5, { only: ['ss'] })],
+    views: [['ct', 'Concentration–time'], ['cl', 'Clearance'], ['auc', 'AUC versus dose'], ['ss', 'Steady state']], xlogViews: ['cl'] }
+};
+const SITELIST = { up: ['int', 'brn'], ef: ['int', 'brn', 'kid'] };
+
+const PRES = {
+  up_int: [
+    { id: 'acv', name: 'Acyclovir (PepT1-type uptake)', st: { dose: 800, V: 48, CL: 11.09, VmaxAbs: 54, KmAbs: 62, kt: 0.97, R: 1600, tau: 8 }, ref: { dose: 200 },
+      note: 'Fitted to the Session 21 slide values: 200 mg gives a Cₘₐₓ of 0.8 mg/L at about 2 h, 800 mg gives 1.5 mg/L, half-life 3 h. Illustrative parameters, not published constants.' },
+    { id: 'gbp', name: 'Gabapentin (amino acid carrier)', st: { dose: 1600, V: 58, CL: 6.7, VmaxAbs: 101.8, KmAbs: 89.4, kt: 0.261, R: 4800, tau: 8 }, ref: { dose: 100 },
+      note: 'Vₘₐₓ, Kₘ and kₜ were fitted to bioavailability of about 74% at 100 mg and 36% at 1600 mg (Stewart 1993). V = 58 L and half-life 6 h are assumed. The fit reproduces the direction of the dosing-interval effect at 4800 mg per day but not its size (Gidal 1998).' }],
+  ef_int: [
+    { id: 'tal', name: 'Talinolol (P-gp substrate)', st: { dose: 400, V: 231, CL: 14.56, ka: 1.5, VmaxEff: 447, KmEff: 300, kt: 0.028, R: 200, tau: 12 }, ref: { dose: 25 },
+      note: 'V = 3.3 L per kg × 70 kg and a half-life of 11 h (Trausch 1995) set V and CL. kₐ, Vₘₐₓ,eff, Kₘ,eff and kₜ are an illustrative fit to the model-predicted bioavailability of 64, 76, 85 and 94% at 25, 50, 100 and 400 mg (Tubic 2006), within about 3 percentage points. Those values are predictions, not measurements. Measured absolute bioavailability at 50 mg was 55 ± 15% (Trausch 1995). The curve below 25 mg is an extrapolation of the fitted model, not data.' }],
+  up_brn: [
+    { id: 'gbpb', name: 'Gabapentin (LAT1, conceptual)', st: { dose: 5000, V: 58, CLp: 6.7, PS: 10, CLb: 0.5, Vb: 0.25, Vmax: 523, Km: 91, R: 500 }, ref: { dose: 500 },
+      note: 'Kₘ of about 91 mg/L is the in vitro value of 530 µM in brain endothelial cells (Dickens 2013). PS, CL<sub>b</sub>, V<sub>b</sub> and Vₘₐₓ are illustrative, with Vₘₐₓ chosen so the low-concentration ratio is 1.5. Typical unbound plasma concentrations (a few mg/L) lie far below this Kₘ, so the very large doses here are for demonstration only.' }],
+  ef_brn: [
+    { id: 'erl', name: 'Erlotinib (BCRP and P-gp, illustrative)', st: { dose: 300, V: 230, CLp: 4.5, PS: 10, CLb: 0.5, Vb: 0.25, Vmax: 13.25, Km: 0.5, R: 6 }, ref: { dose: 50 },
+      note: 'Vₘₐₓ ÷ Kₘ is set so the low-concentration ratio is 0.27, the mouse brain ECF to unbound plasma AUC ratio (Elmeliegy 2011). No published Kₘ or Vₘₐₓ was found for erlotinib efflux; Kₘ, PS, CL<sub>b</sub> and V<sub>b</sub> are illustrative, and V and CL<sub>p</sub> are round numbers.' }],
+  ef_kid: [
+    { id: 'pip', name: 'Piperacillin (renal secretion)', st: { dose: 4000, V: 17, CLlin: 9.86, Vmax: 219, Km: 36.1, IKi: 0, R: 500 }, ref: { dose: 500 },
+      note: 'Nonrenal clearance 5.44 L/h plus first-order renal clearance 4.42 L/h gives the linear clearance; Vₘₐₓ 219 mg/h and Kₘ 36.1 mg/L describe secretion (Landersdorfer 2012). V of about 17 L is taken from a separate study (Tjandramaga 1978). Probenecid at I ÷ Kᵢ of about 20 reproduces the observed 60% rise in AUC.' }]
+};
+const keyOf = () => SIM.dir + '_' + SIM.site[SIM.dir];
+const S = {}, REF = {}, PRESET = {};
+const SIM = { dir: 'up', site: { up: 'int', ef: 'int' }, view: {}, xlog: {} };
+const XR = {}; let CUR_XR = null;
+function presetOf(key) { return PRES[key].find(p => p.id === PRESET[key]) || PRES[key][0]; }
+function loadPreset(key, id, st, ref) {
+  const P = PRES[key].find(p => p.id === id) || PRES[key][0];
+  PRESET[key] = P.id;
+  S[key] = Object.assign({}, P.st, st || {});
+  REF[key] = Object.assign({}, P.st, P.ref || {}, ref || {});
+  Object.keys(XR).forEach(k => { if (k.indexOf(key + '_') === 0) delete XR[k]; });
+}
+Object.keys(SITES).forEach(k => { SIM.view[k] = SITES[k].views[0][0]; loadPreset(k, PRES[k][0].id); });
+
+const visible = (c, cur) => (!c.only || c.only.indexOf(cur) >= 0) && (!c.not || c.not.indexOf(cur) < 0);
+function ensureRanges(key) {
+  SITES[key].ctl.forEach(c => {
+    [S[key][c.k], REF[key][c.k]].forEach(v => {
+      if (v > c.max) c.max = Math.ceil(v * 1.25 / c.step) * c.step;
+      if (v > 0 && v < c.min) c.min = Math.max(c.step, Math.floor(v / 2 / c.step) * c.step);
+    });
+  });
+}
+function buildControls() {
+  const key = keyOf(), cfg = SITES[key];
+  ensureRanges(key);
+  $('ctlBox').innerHTML = cfg.ctl.map(c => `<div class="ctl" id="ctl_${c.k}"><div class="lab"><label for="c_${c.k}_n" style="margin:0">${c.label}</label><span class="chipin"><input type="number" id="c_${c.k}_n" min="${c.min}" step="any" value="${S[key][c.k]}"><span class="u">${c.unit}</span></span></div><input type="range" id="c_${c.k}_r" min="${c.min}" max="${c.max}" step="${c.step}" value="${S[key][c.k]}" aria-label="${c.label.replace(/<[^>]+>/g, '')}"><details class="rng"><summary>Edit range</summary><div class="rb">min <input type="number" id="c_${c.k}_mn" value="${c.min}" step="any" aria-label="minimum"> max <input type="number" id="c_${c.k}_mx" value="${c.max}" step="any" aria-label="maximum"> ${c.unit}</div></details></div>`).join('');
+  cfg.ctl.forEach(c => {
+    const r = $('c_' + c.k + '_r'), n = $('c_' + c.k + '_n'), okv = v => isFinite(v) && (v > 0 || (c.zero && v >= 0));
+    r.addEventListener('input', () => { n.value = r.value; S[key][c.k] = parseFloat(r.value); renderSim(); });
+    n.addEventListener('input', () => {
+      const v = parseFloat(n.value);
+      if (okv(v)) { if (v > c.max) { c.max = v; r.max = v; $('c_' + c.k + '_mx').value = v; } S[key][c.k] = v; r.value = v; renderSim(); }
+    });
+    const mn = $('c_' + c.k + '_mn'), mx = $('c_' + c.k + '_mx');
+    const applyRange = () => {
+      const a = parseFloat(mn.value), b = parseFloat(mx.value);
+      if (!(isFinite(a) && isFinite(b) && b > a && (a > 0 || (c.zero && a >= 0)))) { mn.value = c.min; mx.value = c.max; return; }
+      c.min = a; c.max = b; r.min = a; r.max = b;
+      const cl = Math.min(b, Math.max(a, S[key][c.k]));
+      if (cl !== S[key][c.k]) { S[key][c.k] = cl; n.value = cl; }
+      r.value = S[key][c.k]; renderSim();
+    };
+    mn.addEventListener('change', applyRange); mx.addEventListener('change', applyRange);
+  });
+}
+function xrKey(key, cur) { const cfg = SITES[key]; return key + '_' + cur + (cfg.xlogViews && cfg.xlogViews.indexOf(cur) >= 0 ? (xlogOn(key, cur) ? '_log' : '_lin') : ''); }
+const xlogOn = (key, cur) => SIM.xlog[key + '_' + cur] !== false;
+function xrInfo(k, auto, label, unit, cap) {
+  const mn = auto / 8, mx = Math.min(cap || Infinity, auto * 4);
+  return { key: k, auto, label, unit, min: mn, max: Math.max(mx, mn * 2), step: +(auto / 200).toPrecision(1) };
+}
+function syncXR(info) {
+  CUR_XR = info;
+  const v = XR[info.key] != null ? XR[info.key] : info.auto, r = $('xrR');
+  r.min = info.min; r.max = info.max; r.step = info.step; r.value = v;
+  $('xrN').value = +(+v).toPrecision(3);
+  $('xrLab').textContent = info.label; $('xrU').textContent = info.unit;
+  $('xrAuto').disabled = XR[info.key] == null;
+}
+function sameFor(key, st, rf, cur) {
+  const ex = { F: ['dose'], auc: ['dose'], kp: ['dose'], cl: ['dose'], ss: ['R'] }[cur] || [];
+  return SITES[key].ctl.every(c => !visible(c, cur) || ex.indexOf(c.k) >= 0 || st[c.k] === rf[c.k]);
+}
+
+/* ---------- model helpers ---------- */
+const kmName = dir => dir === 'up' ? 'KmAbs' : 'KmEff';
+function gutLow(st, dir) { return PKB.gutF(st, dir, 0.001 * st[kmName(dir)]); }
+function effWarn(key, st) { return key === 'ef_int' && st.VmaxEff > st.ka * st.KmEff + 1e-9; }
+const kpOf = (s, c, dir) => PKB.brainSS(s, c, dir) / c;
+
+/* ---------- caption and guidance text ---------- */
+const CAPS = {
+  int_ct: 'Plasma concentration after a single oral dose. The light green curve is the dose-proportional prediction scaled up from a very small dose. The reference curve is dashed gray.',
+  int_F: 'Fraction of the dose that reaches the blood, F = AUC × CL ÷ dose, for doses from zero to the top of the x-axis range. The light green line is the low-dose value. Dots mark the active and reference doses.',
+  int_auc: 'AUC∞ against dose. The light green line is the dose-proportional prediction from the low-dose bioavailability. Dots mark the active and reference doses.',
+  int_ss: 'Average steady-state concentration against daily dose at the chosen dosing interval, found by repeated-dose simulation (no closed-form equation applies). The light green line is the dose-proportional prediction.',
+  int_md: 'Concentration during repeated dosing at the chosen daily dose and interval. The light green line is the average steady-state concentration expected if absorption stayed as efficient as at low dose.',
+  brn_ct: 'Unbound plasma concentration (blue) and brain extracellular fluid concentration (red) after an IV bolus. The reference brain curve is dashed gray.',
+  brn_kp: 'Brain-to-plasma ratio of unbound concentrations at steady state (Kp,uu) against plasma concentration. The light green line is the low-concentration ratio. Dots mark the starting plasma concentration of the active and reference doses.',
+  brn_auc: 'Brain AUC∞ against IV dose. The light green line is the proportional prediction from the low-concentration ratio. Dots mark the active and reference doses.',
+  brn_ss: 'Brain steady-state concentration against infusion rate, where plasma concentration equals dose rate ÷ plasma clearance. The light green line is the proportional prediction.',
+  kid_ct: 'Plasma concentration after an IV bolus. The light green curve is the prediction if clearance stayed at its low-concentration value. The reference curve is dashed gray.',
+  kid_cl: 'Apparent total clearance (linear plus secretory) against plasma concentration. The dotted horizontal line is the linear clearance that remains when secretion is fully saturated. Dots mark the starting concentration of the active and reference doses.',
+  kid_auc: 'AUC∞ against IV dose. The light green line is the proportional prediction from low-concentration clearance. Dots mark the active and reference doses.',
+  kid_ss: 'Average steady-state plasma concentration against infusion rate. The light green line is the proportional prediction from low-concentration clearance.'
+};
+const LOOK = {
+  up_int: {
+    ct: ['Raise the dose: the real curve falls further below the light green curve, because a smaller fraction is absorbed.', 'The terminal slope does not change. Elimination is still first-order, so only the amount absorbed differs.', 'Compare Cₘₐₓ and F in the outputs for the active and reference doses.'],
+    F: ['F is highest at low dose and falls as the transporter saturates.', 'Lower Vₘₐₓ or raise kₜ to see the fall begin at smaller doses.'],
+    auc: ['The red curve bends below the light green line: doubling the dose gives less than double the AUC.', 'The gap at a given dose is the error from assuming linear kinetics.'],
+    ss: ['Cₛₛ rises less than in proportion to the daily dose, and flattens as absorption capacity is approached.', 'Use the panel below: for an uptake process the dose rate needed to double Cₛₛ is more than double, and it may not be reachable at all.'],
+    md: ['Set the reference to a dosing interval of 8 h and the active to 6 h at the same daily dose, then compare Cₛₛ and F at steady state.', 'Smaller, more frequent doses saturate the transporter less, so a larger fraction is absorbed.']
+  },
+  ef_int: {
+    ct: ['At a high dose the real curve lies above the light green curve: efflux has saturated, so a larger fraction is absorbed.', 'The terminal slope does not change.'],
+    F: ['F rises with dose from its low-dose value toward a ceiling set by kₐ and kₜ.', 'Raise Vₘₐₓ,eff toward kₐ·Kₘ,eff to strengthen the effect.'],
+    auc: ['The red curve bends above the light green line: doubling the dose gives more than double the AUC.'],
+    ss: ['Cₛₛ rises more than in proportion to the daily dose.', 'Use the panel below: for an efflux process the dose rate needed to double Cₛₛ is less than double.'],
+    md: ['At the same daily dose, smaller and more frequent doses saturate efflux less, so F and the average concentration are lower. The dosing-interval effect is the reverse of the uptake case.']
+  },
+  up_brn: {
+    ct: ['Brain follows plasma closely because PS and CL<sub>b</sub> are large relative to V<sub>b</sub>.', 'On the semilog axis the vertical distance between the curves reflects the brain-to-plasma ratio. With an uptake transporter the ratio is lowest early, when plasma concentration is high, and rises as plasma falls.'],
+    kp: ['The ratio starts at its low-concentration value (light green) and falls toward PS ÷ (PS + CL<sub>b</sub>) as uptake saturates.', 'The ratio has fallen to the midpoint when plasma concentration is near Kₘ.'],
+    auc: ['The red curve bends below the light green line: brain exposure rises less than in proportion to dose.'],
+    ss: ['Brain Cₛₛ rises less than in proportion to the infusion rate.', 'Use the panel below: the infusion rate needed to double brain Cₛₛ is more than double.']
+  },
+  ef_brn: {
+    ct: ['On the semilog axis the vertical distance between the curves reflects the brain-to-plasma ratio. With an efflux transporter the ratio is highest early, when plasma concentration is high and efflux is saturated, and falls as plasma declines.', 'Raise the dose and the brain curve moves closer to plasma at early times.'],
+    kp: ['The ratio starts low (light green) and rises toward PS ÷ (PS + CL<sub>b</sub>) as efflux saturates. Kₘ here is a brain ECF concentration, so the rise is centered where brain concentration is near Kₘ.', 'Lower the transporter Vₘₐₓ and the low-concentration ratio rises toward the passive limit.'],
+    auc: ['The red curve bends above the light green line: brain exposure rises more than in proportion to dose.'],
+    ss: ['Brain Cₛₛ rises more than in proportion to the infusion rate.', 'Use the panel below: the infusion rate needed to double brain Cₛₛ is less than double.']
+  },
+  ef_kid: {
+    ct: ['At a high dose, clearance is initially lower, so the curve falls more slowly at first and then steepens toward the light green slope.', 'The light green curve uses the total clearance at low concentration, linear plus secretory.'],
+    cl: ['Clearance is flat only when concentration is well below Kₘ,app. It falls toward the linear clearance, never to zero, because the first-order pathways remain.', 'Raise I ÷ Kᵢ: Kₘ,app = Kₘ (1 + I ÷ Kᵢ), so the whole curve shifts to higher concentration and clearance at low concentration falls.', 'Untick the log axis to see the same curve on a linear scale.'],
+    auc: ['The red curve bends above the light green line, but only by as much as the saturable fraction of clearance allows.', 'Set the linear clearance to zero to see the strongest effect.'],
+    ss: ['Cₛₛ rises more than in proportion to the infusion rate. With a parallel linear pathway a steady state exists at any infusion rate.', 'Use the panel below: the infusion rate needed to double Cₛₛ is less than double.']
+  }
+};
+
+/* ---------- metrics and outputs ---------- */
+function metricsInt(key, st) { const dir = SITES[key].dir, a = PKB.gutF(st, dir, st.dose); return Object.assign({ Flow: gutLow(st, dir).F }, a); }
+function brainRun(st, dir, dose) { return PKB.brainSim(st, dir, dose, null, 50); }
+function outputs(key, st, rf, cur) {
+  const fam = SITES[key].fam, dir = SITES[key].dir; let cols;
+  if (fam === 'int') {
+    if (cur === 'ss' || cur === 'md') {
+      const a = PKB.gutSS(st, dir, st.R, st.tau), r = PKB.gutSS(rf, dir, rf.R, rf.tau), fl = gutLow(st, dir).F, fr = gutLow(rf, dir).F;
+      cols = [['Daily dose<br>(mg/day)', st.R, rf.R], ['τ<br>(h)', st.tau, rf.tau], ['Cₛₛ<br>(mg/L)', a.css, r.css], ['C<sub>max,ss</sub><br>(mg/L)', a.cmax, r.cmax], ['C<sub>min,ss</sub><br>(mg/L)', a.cmin, r.cmin], ['F at steady state<br>(%)', 100 * a.Fss, 100 * r.Fss], ['F at low dose<br>(%)', 100 * fl, 100 * fr]];
+    } else {
+      const a = metricsInt(key, st), r = metricsInt(key, rf);
+      cols = [['Dose<br>(mg)', st.dose, rf.dose], ['Cₘₐₓ<br>(mg/L)', a.cmax, r.cmax], ['tₘₐₓ<br>(h)', a.tmax, r.tmax], ['F<br>(%)', 100 * a.F, 100 * r.F], ['F at low dose<br>(%)', 100 * a.Flow, 100 * r.Flow], ['AUC∞<br>(mg·h/L)', a.auc, r.auc], ['AUC∞ ÷ dose<br>(h/L)', a.auc / st.dose, r.auc / rf.dose]];
+    }
+  } else if (fam === 'brn') {
+    const kl = PKB.kpuuLow(st, dir), klr = PKB.kpuuLow(rf, dir);
+    if (cur === 'ss') {
+      const ca = st.R / st.CLp, cr = rf.R / rf.CLp, ba = PKB.brainSS(st, ca, dir), br = PKB.brainSS(rf, cr, dir);
+      cols = [['Dose rate<br>(mg/h)', st.R, rf.R], ['Plasma Cₛₛ<br>(mg/L)', ca, cr], ['Brain Cₛₛ<br>(mg/L)', ba, br], ['Kp,uu at<br>steady state', ba / ca, br / cr], ['Kp,uu at<br>low conc.', kl, klr], ['Kp,uu limit<br>(saturated)', PKB.kpuuHigh(st), PKB.kpuuHigh(rf)]];
+    } else {
+      const a = brainRun(st, dir, st.dose), r = brainRun(rf, dir, rf.dose), pa = st.dose / st.CLp, pr = rf.dose / rf.CLp;
+      cols = [['Dose<br>(mg)', st.dose, rf.dose], ['C<sub>p</sub>(0)<br>(mg/L)', st.dose / st.V, rf.dose / rf.V], ['Brain Cₘₐₓ<br>(mg/L)', a.cbmax, r.cbmax], ['Plasma AUC∞<br>(mg·h/L)', pa, pr], ['Brain AUC∞<br>(mg·h/L)', a.aucB, r.aucB], ['Kp,uu<br>(AUC ratio)', a.aucB / pa, r.aucB / pr], ['Kp,uu at<br>low conc.', kl, klr]];
+    }
+  } else {
+    if (cur === 'ss') {
+      const ca = PKB.kidneyCss(st, st.R), cr = PKB.kidneyCss(rf, rf.R), ll = PKB.kidneyCLlow(st), llr = PKB.kidneyCLlow(rf);
+      cols = [['Dose rate<br>(mg/h)', st.R, rf.R], ['Cₛₛ<br>(mg/L)', ca, cr], ['Total CL at Cₛₛ<br>(L/h)', st.R / ca, rf.R / cr], ['Total CL at low conc.<br>(L/h)', ll, llr], ['Cₛₛ ÷ proportional prediction', ca / (st.R / ll), cr / (rf.R / llr)]];
+    } else {
+      const C0 = st.dose / st.V, C0r = rf.dose / rf.V, ll = PKB.kidneyCLlow(st), llr = PKB.kidneyCLlow(rf), au = PKB.kidneyAUC(st, st.dose), aur = PKB.kidneyAUC(rf, rf.dose);
+      cols = [['Dose<br>(mg)', st.dose, rf.dose], ['C₀<br>(mg/L)', C0, C0r], ['Total CL at C₀<br>(L/h)', PKB.kidneyCL(st, C0), PKB.kidneyCL(rf, C0r)], ['Total CL at low conc.<br>(L/h)', ll, llr], ['Saturable fraction at low conc.<br>(%)', 100 * st.Vmax / PKB.kmApp(st.Km, st.IKi) / ll, 100 * rf.Vmax / PKB.kmApp(rf.Km, rf.IKi) / llr], ['AUC∞<br>(mg·h/L)', au, aur], ['AUC∞ ÷ dose<br>(h/L)', au / st.dose, aur / rf.dose]];
+    }
+  }
+  $('outTable').innerHTML = '<tr><th></th>' + cols.map(c => '<th>' + c[0] + '</th>').join('') + '</tr>'
+    + '<tr><td><b style="color:' + C_ACT + '">Active</b></td>' + cols.map(c => '<td><b>' + sig(c[1], 3) + '</b></td>').join('') + '</tr>'
+    + '<tr class="refrow"><td>Reference</td>' + cols.map(c => '<td>' + sig(c[2], 3) + '</td>').join('') + '</tr>';
+}
+
+/* ---------- plots ---------- */
+const ptLegend = [{ name: 'Active setting', color: C_ACT, dot: 1 }, { name: 'Reference setting', color: C_REF, dot: 1 }];
+function setLegend(series, withDots) { legend($('plotLegend'), series.slice().reverse().concat(withDots ? ptLegend : [])); }
+const LINNAME = 'Dose-proportional prediction';
+function refSeries(name, same, x, y) { return same ? null : { name, color: C_REF, dash: 1, w: 2, x, y }; }
+function pushS(arr, s) { if (s) arr.push(s); }
+
+function intHorizon(p, dose) {
+  const r = PKE.simulate(p, { doses: [{ t: 0, amount: dose }], tEnd: 500, maxPts: 1200 }); let cm = 0, im = 0;
+  r.c.forEach((v, i) => { if (v > cm) { cm = v; im = i; } });
+  for (let i = im; i < r.t.length; i++) if (r.c[i] < 0.03 * cm) return r.t[i];
+  return 500;
+}
+function plotInt(key, st, rf, cur, same) {
+  const dir = SITES[key].dir, xk = xrKey(key, cur), N = 34, km = st[kmName(dir)];
+  const pa = PKB.gutP(st, dir), pr = PKB.gutP(rf, dir);
+  if (cur === 'ct') {
+    const auto = Math.min(500, 1.15 * Math.max(intHorizon(pa, st.dose), intHorizon(pr, rf.dose)));
+    const tEnd = XR[xk] != null ? Math.min(2000, XR[xk]) : auto;
+    const sa = PKE.simulate(pa, { doses: [{ t: 0, amount: st.dose }], tEnd, maxPts: 700 });
+    const sr = PKE.simulate(pr, { doses: [{ t: 0, amount: rf.dose }], tEnd, maxPts: 700 });
+    const dL = 0.001 * km, sl = PKE.simulate(pa, { doses: [{ t: 0, amount: dL }], tEnd, maxPts: 700 });
+    const series = [{ name: LINNAME, color: C_LIN, w: 2.6, tipColor: '#9be3cb', x: sl.t, y: sl.c.map(v => v * st.dose / dL) }];
+    series.push({ name: 'Reference (' + sig(rf.dose) + ' mg)' + (same ? ', identical' : ''), color: C_REF, dash: 1, w: 2, x: sr.t, y: sr.c });
+    series.push({ name: 'Active (' + sig(st.dose) + ' mg)', color: C_ACT, x: sa.t, y: sa.c });
+    chart($('plot'), { h: 250, series, xlabel: 'Time (h)', ylabel: 'Concentration (mg/L)', xname: 't (h)', xmin: 0, xmax: tEnd, ylog: $('semilog').checked, aria: 'Concentration versus time' });
+    setLegend(series, false);
+    return xrInfo(xk, auto, 'X-axis range (time)', 'h', 500);
+  }
+  if (cur === 'F' || cur === 'auc') {
+    const auto = niceUp(2 * Math.max(st.dose, rf.dose)), dmax = XR[xk] != null ? XR[xk] : auto;
+    const X = [], Ya = [], Yr = [], Yl = [], fl = gutLow(st, dir).F;
+    for (let i = 0; i <= N; i++) {
+      const d = i === 0 ? dmax / 300 : dmax * i / N, a = PKB.gutF(st, dir, d); X.push(d);
+      Ya.push(cur === 'F' ? 100 * a.F : a.auc); Yl.push(cur === 'F' ? 100 * fl : d * fl / st.CL);
+      if (!same) { const b = PKB.gutF(rf, dir, d); Yr.push(cur === 'F' ? 100 * b.F : b.auc); }
+    }
+    const series = [{ name: cur === 'F' ? 'Low-dose bioavailability' : LINNAME, color: C_LIN, w: 2.6, tipColor: '#9be3cb', x: X, y: Yl }];
+    pushS(series, refSeries('Reference', same, X, Yr)); series.push({ name: 'Active', color: C_ACT, x: X, y: Ya });
+    const ma = PKB.gutF(st, dir, st.dose), mr = PKB.gutF(rf, dir, rf.dose);
+    const points = [{ x: rf.dose, y: cur === 'F' ? 100 * mr.F : mr.auc, color: C_REF, r: 8 }, { x: st.dose, y: cur === 'F' ? 100 * ma.F : ma.auc, color: C_ACT, r: 5 }];
+    chart($('plot'), { h: 250, series, xlabel: 'Dose (mg)', ylabel: cur === 'F' ? 'Bioavailability, F (%)' : 'AUC∞ (mg·h/L)', xname: 'dose (mg)', xmin: 0, xmax: dmax, ymin: 0, points, aria: cur === 'F' ? 'Bioavailability versus dose' : 'AUC versus dose' });
+    setLegend(series, true);
+    return xrInfo(xk, auto, 'X-axis range (dose)', 'mg');
+  }
+  if (cur === 'ss') {
+    const auto = niceUp(2 * Math.max(st.R, rf.R)), rmax = XR[xk] != null ? XR[xk] : auto, M = 26, fl = gutLow(st, dir).F;
+    const X = [], Ya = [], Yr = [], Yl = [];
+    for (let i = 0; i <= M; i++) { const R = rmax * i / M; X.push(R); Ya.push(i ? PKB.gutSS(st, dir, R, st.tau).css : 0); Yl.push(fl * R / (24 * st.CL)); if (!same) Yr.push(i ? PKB.gutSS(rf, dir, R, rf.tau).css : 0); }
+    const series = [{ name: LINNAME, color: C_LIN, w: 2.6, tipColor: '#9be3cb', x: X, y: Yl }];
+    pushS(series, refSeries('Reference', same, X, Yr)); series.push({ name: 'Active', color: C_ACT, x: X, y: Ya });
+    const points = [{ x: rf.R, y: PKB.gutSS(rf, dir, rf.R, rf.tau).css, color: C_REF, r: 8 }, { x: st.R, y: PKB.gutSS(st, dir, st.R, st.tau).css, color: C_ACT, r: 5 }];
+    chart($('plot'), { h: 250, series, xlabel: 'Daily dose (mg/day), τ = ' + sig(st.tau) + ' h', ylabel: 'Average Cₛₛ (mg/L)', xname: 'daily dose', xmin: 0, xmax: rmax, ymin: 0, points, aria: 'Steady-state concentration versus daily dose' });
+    setLegend(series, true);
+    return xrInfo(xk, auto, 'X-axis range (daily dose)', 'mg/day');
+  }
+  // repeated dosing
+  let a = PKB.gutSS(st, dir, st.R, st.tau), r = PKB.gutSS(rf, dir, rf.R, rf.tau);
+  const auto = Math.max(a.tEnd, r.tEnd), xm = XR[xk] != null ? Math.min(XR[xk], 720) : auto;
+  if (xm > a.tEnd) a = PKB.gutSS(st, dir, st.R, st.tau, xm);
+  if (xm > r.tEnd) r = PKB.gutSS(rf, dir, rf.R, rf.tau, xm);
+  const fl = gutLow(st, dir).F, yl = fl * st.R / (24 * st.CL);
+  const series = [{ name: 'Cₛₛ if absorption stayed at the low-dose efficiency', color: C_LIN, w: 2.6, tipColor: '#9be3cb', x: [0, xm], y: [yl, yl] }];
+  series.push({ name: 'Reference (' + sig(rf.R) + ' mg/day, τ = ' + sig(rf.tau) + ' h)' + (same ? ', identical' : ''), color: C_REF, dash: 1, w: 2, x: r.t, y: r.c });
+  series.push({ name: 'Active (' + sig(st.R) + ' mg/day, τ = ' + sig(st.tau) + ' h)', color: C_ACT, x: a.t, y: a.c });
+  chart($('plot'), { h: 250, series, xlabel: 'Time (h)', ylabel: 'Concentration (mg/L)', xname: 't (h)', xmin: 0, xmax: xm, aria: 'Concentration during repeated dosing' });
+  setLegend(series, false);
+  return xrInfo(xk, auto, 'X-axis range (time)', 'h', 720);
+}
+
+function plotBrn(key, st, rf, cur, same) {
+  const dir = SITES[key].dir, xk = xrKey(key, cur), N = 26;
+  if (cur === 'ct') {
+    const auto = Math.min(800, 3.5 * Math.max(st.V / st.CLp, rf.V / rf.CLp) * 1.1), tEnd = XR[xk] != null ? Math.min(3000, XR[xk]) : auto;
+    const sa = PKB.brainSim(st, dir, st.dose, tEnd, 700), sr = PKB.brainSim(rf, dir, rf.dose, tEnd, 700);
+    const series = [{ name: 'Plasma (active)', color: C_PL, w: 2.2, x: sa.t, y: sa.cp }];
+    series.push({ name: 'Brain ECF (reference, ' + sig(rf.dose) + ' mg)' + (same ? ', identical' : ''), color: C_REF, dash: 1, w: 2, x: sr.t, y: sr.cb });
+    series.push({ name: 'Brain ECF (active, ' + sig(st.dose) + ' mg)', color: C_ACT, x: sa.t, y: sa.cb });
+    chart($('plot'), { h: 250, series, xlabel: 'Time (h)', ylabel: 'Unbound concentration (mg/L)', xname: 't (h)', xmin: 0, xmax: tEnd, ylog: $('semilog').checked, aria: 'Plasma and brain concentration versus time' });
+    setLegend(series, false);
+    return xrInfo(xk, auto, 'X-axis range (time)', 'h', 800);
+  }
+  if (cur === 'kp') {
+    const lg = xlogOn(key, cur), km = Math.max(st.Km, rf.Km), c0 = st.dose / st.V, c0r = rf.dose / rf.V, M = 240;
+    let xmin = 0, auto;
+    if (lg) { xmin = Math.min(st.Km, rf.Km) / 100; if (Math.min(c0, c0r) < xmin) xmin = Math.min(c0, c0r) / 2; auto = Math.max(30 * km, 1.5 * Math.max(c0, c0r)); }
+    else auto = Math.max(8 * km, 1.2 * Math.max(c0, c0r));
+    const xm = XR[xk] != null ? XR[xk] : auto, X = [], Ya = [], Yr = [];
+    for (let i = 0; i <= M; i++) { const c = lg ? xmin * Math.pow(xm / xmin, i / M) : Math.max(1e-9, i / M * xm); X.push(c); Ya.push(kpOf(st, c, dir)); Yr.push(kpOf(rf, c, dir)); }
+    const kl = PKB.kpuuLow(st, dir), series = [{ name: 'Low-concentration ratio', color: C_LIN, w: 2.6, tipColor: '#9be3cb', x: [xmin || 1e-9, xm], y: [kl, kl] }];
+    pushS(series, refSeries('Reference', same, X, Yr)); series.push({ name: 'Active', color: C_ACT, x: X, y: Ya });
+    const top = Math.max(kl, PKB.kpuuHigh(st), PKB.kpuuLow(rf, dir), PKB.kpuuHigh(rf)) * 1.15;
+    const points = [{ x: c0r, y: kpOf(rf, c0r, dir), color: C_REF, r: 8 }, { x: c0, y: kpOf(st, c0, dir), color: C_ACT, r: 5 }];
+    chart($('plot'), { h: 250, series, xlabel: 'Unbound plasma concentration (mg/L)' + (lg ? ', log scale' : ''), ylabel: 'Kp,uu (brain ÷ plasma)', xname: 'Cp', xmin: lg ? xmin : 0, xmax: xm, xlog: lg, ymin: 0, ymax: top,
+      hlines: [{ y: PKB.kpuuHigh(st), label: 'limit when saturated', color: C_GUIDE, dot: true }], vlines: dir === 'up' ? [{ x: st.Km, label: 'Kₘ', color: C_GUIDE, dot: true }] : [], points, aria: 'Brain-to-plasma ratio versus plasma concentration' });
+    setLegend(series, true);
+    return xrInfo(xk, auto, 'X-axis range (concentration)', 'mg/L');
+  }
+  if (cur === 'auc') {
+    const auto = niceUp(2 * Math.max(st.dose, rf.dose)), dmax = XR[xk] != null ? XR[xk] : auto, kl = PKB.kpuuLow(st, dir);
+    const X = [], Ya = [], Yr = [], Yl = [];
+    for (let i = 0; i <= N; i++) { const d = i === 0 ? dmax / 300 : dmax * i / N; X.push(d); Ya.push(brainRun(st, dir, d).aucB); Yl.push(kl * d / st.CLp); if (!same) Yr.push(brainRun(rf, dir, d).aucB); }
+    const series = [{ name: LINNAME, color: C_LIN, w: 2.6, tipColor: '#9be3cb', x: X, y: Yl }];
+    pushS(series, refSeries('Reference', same, X, Yr)); series.push({ name: 'Active', color: C_ACT, x: X, y: Ya });
+    const points = [{ x: rf.dose, y: brainRun(rf, dir, rf.dose).aucB, color: C_REF, r: 8 }, { x: st.dose, y: brainRun(st, dir, st.dose).aucB, color: C_ACT, r: 5 }];
+    chart($('plot'), { h: 250, series, xlabel: 'Dose (mg)', ylabel: 'Brain AUC∞ (mg·h/L)', xname: 'dose (mg)', xmin: 0, xmax: dmax, ymin: 0, points, aria: 'Brain AUC versus dose' });
+    setLegend(series, true);
+    return xrInfo(xk, auto, 'X-axis range (dose)', 'mg');
+  }
+  const auto = Math.max(st.CLp * (dir === 'ef' ? 20 : 6) * st.Km, 1.5 * Math.max(st.R, rf.R)), rmax = XR[xk] != null ? XR[xk] : auto, kl = PKB.kpuuLow(st, dir), M = 160;
+  const X = [], Ya = [], Yr = [], Yl = [];
+  for (let i = 0; i <= M; i++) { const R = rmax * i / M; X.push(R); Ya.push(PKB.brainSS(st, R / st.CLp, dir)); Yl.push(kl * R / st.CLp); Yr.push(PKB.brainSS(rf, R / rf.CLp, dir)); }
+  const series = [{ name: LINNAME, color: C_LIN, w: 2.6, tipColor: '#9be3cb', x: X, y: Yl }];
+  pushS(series, refSeries('Reference', same, X, Yr)); series.push({ name: 'Active', color: C_ACT, x: X, y: Ya });
+  const points = [{ x: rf.R, y: PKB.brainSS(rf, rf.R / rf.CLp, dir), color: C_REF, r: 8 }, { x: st.R, y: PKB.brainSS(st, st.R / st.CLp, dir), color: C_ACT, r: 5 }];
+  chart($('plot'), { h: 250, series, xlabel: 'Infusion rate (mg/h)', ylabel: 'Brain Cₛₛ (mg/L)', xname: 'rate (mg/h)', xmin: 0, xmax: rmax, ymin: 0, points, aria: 'Brain steady-state concentration versus infusion rate' });
+  setLegend(series, true);
+  return xrInfo(xk, auto, 'X-axis range (infusion rate)', 'mg/h');
+}
+
+function kidHorizon(p, dose) {
+  const s = PKE.simulate(p, { doses: [{ t: 0, amount: dose }], tEnd: 800, maxPts: 900 }), c0 = dose / p.V;
+  for (let i = 0; i < s.t.length; i++) if (s.c[i] < 0.03 * c0) return s.t[i];
+  return 800;
+}
+function plotKid(key, st, rf, cur, same) {
+  const xk = xrKey(key, cur), N = 40, ll = PKB.kidneyCLlow(st);
+  if (cur === 'ct') {
+    const pa = PKB.kidneyP(st), pr = PKB.kidneyP(rf), auto = Math.min(800, 1.1 * Math.max(kidHorizon(pa, st.dose), kidHorizon(pr, rf.dose)));
+    const tEnd = XR[xk] != null ? Math.min(2000, XR[xk]) : auto;
+    const sa = PKE.simulate(pa, { doses: [{ t: 0, amount: st.dose }], tEnd, maxPts: 700 }), sr = PKE.simulate(pr, { doses: [{ t: 0, amount: rf.dose }], tEnd, maxPts: 700 });
+    const X = [], Y = []; for (let i = 0; i <= 120; i++) { const t = i / 120 * tEnd; X.push(t); Y.push(st.dose / st.V * Math.exp(-ll * t / st.V)); }
+    const series = [{ name: 'Linear expectation (low-concentration clearance)', color: C_LIN, w: 2.6, tipColor: '#9be3cb', x: X, y: Y }];
+    series.push({ name: 'Reference (' + sig(rf.dose) + ' mg)' + (same ? ', identical' : ''), color: C_REF, dash: 1, w: 2, x: sr.t, y: sr.c });
+    series.push({ name: 'Active (' + sig(st.dose) + ' mg)', color: C_ACT, x: sa.t, y: sa.c });
+    chart($('plot'), { h: 250, series, xlabel: 'Time (h)', ylabel: 'Concentration (mg/L)', xname: 't (h)', xmin: 0, xmax: tEnd, ylog: $('semilog').checked, hlines: [{ y: PKB.kmApp(st.Km, st.IKi), label: 'Kₘ,app', color: C_GUIDE, dot: true }], aria: 'Concentration versus time' });
+    setLegend(series, false);
+    return xrInfo(xk, auto, 'X-axis range (time)', 'h', 800);
+  }
+  if (cur === 'cl') {
+    const lg = xlogOn(key, cur), c0 = st.dose / st.V, c0r = rf.dose / rf.V, kma = PKB.kmApp(st.Km, st.IKi), kmr = PKB.kmApp(rf.Km, rf.IKi), kmx = Math.max(kma, kmr), M = 240;
+    let xmin = 0, auto;
+    if (lg) { xmin = Math.min(kma, kmr) / 100; if (Math.min(c0, c0r) < xmin) xmin = Math.min(c0, c0r) / 2; auto = Math.max(30 * kmx, 1.5 * Math.max(c0, c0r)); }
+    else auto = Math.max(8 * kmx, 1.2 * Math.max(c0, c0r));
+    const xm = XR[xk] != null ? XR[xk] : auto, X = [], Ya = [], Yr = [];
+    for (let i = 0; i <= M; i++) { const c = lg ? xmin * Math.pow(xm / xmin, i / M) : i / M * xm; X.push(c); Ya.push(PKB.kidneyCL(st, c)); Yr.push(PKB.kidneyCL(rf, c)); }
+    const series = [{ name: 'Total clearance at low concentration', color: C_LIN, w: 2.6, tipColor: '#9be3cb', x: [xmin || 0, xm], y: [ll, ll] }];
+    pushS(series, refSeries('Reference', same, X, Yr)); series.push({ name: 'Active', color: C_ACT, x: X, y: Ya });
+    const points = [{ x: c0r, y: PKB.kidneyCL(rf, c0r), color: C_REF, r: 8 }, { x: c0, y: PKB.kidneyCL(st, c0), color: C_ACT, r: 5 }];
+    chart($('plot'), { h: 250, series, xlabel: 'Concentration (mg/L)' + (lg ? ', log scale' : ''), ylabel: 'Apparent total clearance (L/h)', xname: 'C', xmin: lg ? xmin : 0, xmax: xm, xlog: lg, ymin: 0, ymax: Math.max(ll, PKB.kidneyCLlow(rf)) * 1.1,
+      hlines: [{ y: st.CLlin, label: 'linear clearance', color: C_GUIDE, dot: true }], vlines: [{ x: kma, label: 'Kₘ,app', color: C_GUIDE, dot: true }], points, aria: 'Apparent clearance versus concentration' });
+    setLegend(series, true);
+    return xrInfo(xk, auto, 'X-axis range (concentration)', 'mg/L');
+  }
+  if (cur === 'auc') {
+    const auto = niceUp(2 * Math.max(st.dose, rf.dose)), dmax = XR[xk] != null ? XR[xk] : auto, X = [0], Ya = [0], Yr = [0], Yl = [0];
+    for (let i = 1; i <= N; i++) { const d = dmax * i / N; X.push(d); Ya.push(PKB.kidneyAUC(st, d)); Yr.push(PKB.kidneyAUC(rf, d)); Yl.push(d / ll); }
+    const series = [{ name: LINNAME, color: C_LIN, w: 2.6, tipColor: '#9be3cb', x: X, y: Yl }];
+    pushS(series, refSeries('Reference', same, X, Yr)); series.push({ name: 'Active', color: C_ACT, x: X, y: Ya });
+    const points = [{ x: rf.dose, y: PKB.kidneyAUC(rf, rf.dose), color: C_REF, r: 8 }, { x: st.dose, y: PKB.kidneyAUC(st, st.dose), color: C_ACT, r: 5 }];
+    chart($('plot'), { h: 250, series, xlabel: 'Dose (mg)', ylabel: 'AUC∞ (mg·h/L)', xname: 'dose (mg)', xmin: 0, xmax: dmax, ymin: 0, points, aria: 'AUC versus dose' });
+    setLegend(series, true);
+    return xrInfo(xk, auto, 'X-axis range (dose)', 'mg');
+  }
+  const auto = niceUp(2 * Math.max(st.R, rf.R)), rmax = XR[xk] != null ? XR[xk] : auto, X = [], Ya = [], Yr = [], Yl = [];
+  for (let i = 0; i <= 200; i++) { const R = rmax * i / 200; X.push(R); Ya.push(PKB.kidneyCss(st, R)); Yr.push(PKB.kidneyCss(rf, R)); Yl.push(R / ll); }
+  const finite = Ya.concat(Yr).filter(v => isFinite(v)), ymax = Math.min(Math.max.apply(null, finite) * 1.06, 12 * Math.max(st.Km, rf.Km) * (1 + Math.max(st.IKi, rf.IKi)));
+  const series = [{ name: LINNAME, color: C_LIN, w: 2.6, tipColor: '#9be3cb', x: X, y: Yl }];
+  pushS(series, refSeries('Reference', same, X, Yr)); series.push({ name: 'Active', color: C_ACT, x: X, y: Ya });
+  const cs = PKB.kidneyCss(st, st.R), cr = PKB.kidneyCss(rf, rf.R), points = [];
+  if (isFinite(cr)) points.push({ x: rf.R, y: cr, color: C_REF, r: 8 }); if (isFinite(cs)) points.push({ x: st.R, y: cs, color: C_ACT, r: 5 });
+  chart($('plot'), { h: 250, series, xlabel: 'Infusion rate (mg/h)', ylabel: 'Cₛₛ (mg/L)', xname: 'rate (mg/h)', xmin: 0, xmax: rmax, ymin: 0, ymax, points, aria: 'Steady-state concentration versus infusion rate' });
+  setLegend(series, true);
+  return xrInfo(xk, auto, 'X-axis range (infusion rate)', 'mg/h');
+}
+
+/* ---------- doubling panel ---------- */
+function cssAt(key, st, R) {
+  const fam = SITES[key].fam, dir = SITES[key].dir;
+  if (fam === 'int') return PKB.gutSS(st, dir, R, st.tau).css;
+  if (fam === 'brn') return PKB.brainSS(st, R / st.CLp, dir);
+  return PKB.kidneyCss(st, R);
+}
+function panelDbl(key, st) {
+  const fam = SITES[key].fam, unit = fam === 'int' ? 'mg/day' : 'mg/h', what = fam === 'brn' ? 'brain Cₛₛ' : 'Cₛₛ', Cap = what.charAt(0).toUpperCase() + what.slice(1);
+  const cs = cssAt(key, st, st.R), c2 = cssAt(key, st, 2 * st.R), ratio = c2 / cs;
+  $('dbl_chips').innerHTML = `<span class="chip">${Cap} now = <b>${sig(cs)}</b> mg/L at ${sig(st.R)} ${unit}</span><span class="chip">At ${sig(2 * st.R)} ${unit}: <b>${sig(c2)}</b> mg/L</span>`;
+  let txt = `Doubling the dose rate multiplies ${what} by <b>${isFinite(ratio) ? ratio.toFixed(2) : '∞'}×</b>; a proportional prediction would give 2.00×. `;
+  const target = 2 * cs; let lo = st.R, hi = st.R * 4, k = 0;
+  while (cssAt(key, st, hi) < target && k < 5) { lo = hi; hi *= 4; k++; }
+  if (!(cssAt(key, st, hi) >= target)) txt += `Doubling ${what} is <b>not reachable</b> by raising the dose rate: the concentration is limited by the capacity of the saturable step.`;
+  else {
+    for (let i = 0; i < 28; i++) { const mid = 0.5 * (lo + hi); if (cssAt(key, st, mid) < target) lo = mid; else hi = mid; }
+    const Rs = 0.5 * (lo + hi), f = Rs / st.R;
+    txt += `${'Doubling ' + what} needs <b>${sig(Rs)} ${unit}</b>, which is <b>${f.toFixed(2)}×</b> the current rate: ${f > 2.02 ? 'more than double' : f < 1.98 ? 'less than double' : 'about double'}.`;
+  }
+  $('dbl_out').innerHTML = txt;
+}
+
+/* ---------- render ---------- */
+function renderSim() {
+  const key = keyOf(), cfg = SITES[key], st = S[key], rf = REF[key], dir = cfg.dir;
+  document.querySelectorAll('#dirBar button').forEach(b => b.classList.toggle('on', b.dataset.dir === SIM.dir));
+  const names = { int: 'Intestine', brn: 'Brain', kid: 'Kidney' };
+  $('siteBar').innerHTML = SITELIST[SIM.dir].map(s => `<button data-site="${s}" class="${s === SIM.site[SIM.dir] ? 'on' : ''}">${names[s]}</button>`).join('');
+  $('siteBar').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { SIM.site[SIM.dir] = b.dataset.site; buildPresetSel(); buildControls(); renderSim(); }));
+  $('subIntro').textContent = cfg.intro;
+  if (!cfg.views.some(v => v[0] === SIM.view[key])) SIM.view[key] = cfg.views[0][0];
+  const cur = SIM.view[key];
+  $('viewBar').innerHTML = cfg.views.map(v => `<button data-v="${v[0]}" class="${v[0] === cur ? 'on' : ''}">${v[1]}</button>`).join('');
+  $('viewBar').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { SIM.view[key] = b.dataset.v; renderSim(); }));
+  $('semiWrap').style.display = cur === 'ct' ? '' : 'none';
+  const isX = cfg.xlogViews && cfg.xlogViews.indexOf(cur) >= 0;
+  $('xlogWrap').style.display = isX ? '' : 'none';
+  if (isX) $('xlogc').checked = xlogOn(key, cur);
+  cfg.ctl.forEach(c => { const el = $('ctl_' + c.k); if (el) el.style.display = visible(c, cur) ? '' : 'none'; });
+  $('panel-dbl').style.display = cur === 'ss' ? '' : 'none';
+  const note = presetOf(key).note;
+  $('presetNote').innerHTML = note;
+  let look = '<p class="small">' + CAPS[cfg.fam + '_' + cur] + '</p>';
+  if (effWarn(key, st)) look += `<div class="callout warn">Vₘₐₓ,eff exceeds kₐ·Kₘ,eff. The model caps efflux capacity at <b>${sig(st.ka * st.KmEff)} mg/h</b> so that net absorption cannot become negative.</div>`;
+  look += '<ul>' + ((LOOK[key] || {})[cur] || []).map(x => '<li>' + x + '</li>').join('') + '</ul>';
+  $('lookText').innerHTML = look;
+  const bits = cfg.ctl.filter(c => visible(c, cur)).map(c => c.label.replace(/<[^>]+>/g, '').split(',')[0].replace(/^Plasma volume of distribution$/, 'V') + ' ' + sig(rf[c.k]) + (c.unit ? ' ' + c.unit : ''));
+  $('refChip').innerHTML = '<div class="refchip">Reference: ' + bits.join(', ') + '</div>';
+  outputs(key, st, rf, cur);
+  const same = sameFor(key, st, rf, cur);
+  let info;
+  if (cfg.fam === 'int') info = plotInt(key, st, rf, cur, same); else if (cfg.fam === 'brn') info = plotBrn(key, st, rf, cur, same); else info = plotKid(key, st, rf, cur, same);
+  syncXR(info);
+  if (cur === 'ss') panelDbl(key, st);
+}
+function buildPresetSel() {
+  const key = keyOf();
+  $('presetSel').innerHTML = PRES[key].map(p => `<option value="${p.id}"${p.id === PRESET[key] ? ' selected' : ''}>${p.name}</option>`).join('');
+}
+function initSim() {
+  document.querySelectorAll('#dirBar button').forEach(b => b.addEventListener('click', () => { SIM.dir = b.dataset.dir; buildPresetSel(); buildControls(); renderSim(); }));
+  $('presetSel').addEventListener('change', () => { const key = keyOf(); loadPreset(key, $('presetSel').value); buildControls(); renderSim(); });
+  $('btnRef').addEventListener('click', () => { const key = keyOf(); REF[key] = Object.assign({}, S[key]); renderSim(); });
+  $('btnRefReset').addEventListener('click', () => { const key = keyOf(), P = presetOf(key); REF[key] = Object.assign({}, P.st, P.ref || {}); renderSim(); });
+  $('xrR').addEventListener('input', () => { XR[CUR_XR.key] = parseFloat($('xrR').value); renderSim(); });
+  $('xrN').addEventListener('change', () => { const v = parseFloat($('xrN').value); if (isFinite(v) && v > 0) { XR[CUR_XR.key] = v; renderSim(); } });
+  $('xrAuto').addEventListener('click', () => { delete XR[CUR_XR.key]; renderSim(); });
+  $('xlogc').addEventListener('change', () => { const key = keyOf(); SIM.xlog[key + '_' + SIM.view[key]] = $('xlogc').checked; renderSim(); });
+  $('semilog').addEventListener('input', renderSim);
+  buildPresetSel(); buildControls(); renderSim();
+}
+function updateSim() { renderSim(); }
+function openCase(c) {
+  const key = c.key; SIM.dir = SITES[key].dir; SIM.site[SIM.dir] = SITES[key].fam;
+  loadPreset(key, c.preset, c.st, c.ref);
+  if (c.view) SIM.view[key] = c.view;
+  $('semilog').checked = !!c.semilog;
+  buildPresetSel(); buildControls(); renderSim(); showTab('sim');
+}
+function gotoSim(spec) {
+  const p = spec.split(','), key = p[0];
+  SIM.dir = SITES[key].dir; SIM.site[SIM.dir] = SITES[key].fam; SIM.view[key] = p[1];
+  buildPresetSel(); buildControls(); renderSim(); showTab('sim');
+}
+
+/* ====================== THEORY ====================== */
+function updateTheory() {
+  const vmax = parseFloat($('t_vmax').value), km = parseFloat($('t_km').value), r = parseFloat($('t_c').value);
+  $('t_vmax_v').textContent = vmax; $('t_km_v').textContent = km; $('t_c_v').textContent = r.toFixed(2);
+  const c = r * km, rate = vmax * c / (km + c);
+  let region = 'mixed order';
+  if (r <= 0.2) region = 'approximately first-order'; else if (r >= 5) region = 'approximately zero-order';
+  $('t_chips').innerHTML = `<span class="chip">C = <b>${sig(c)}</b> mg/L</span><span class="chip">Rate = <b>${sig(rate)}</b> mg/h (<b>${sig(rate / vmax * 100)}%</b> of Vₘₐₓ)</span><span class="chip">Region: <b>${region}</b></span>`;
+  const xs = [], ys = [], lin = [];
+  for (let i = 0; i <= 200; i++) { const cc = i / 200 * 10 * km; xs.push(cc); ys.push(vmax * cc / (km + cc)); lin.push(vmax / km * cc); }
+  const s1 = [{ name: 'Transport rate', color: COL[0], x: xs, y: ys }, { name: 'First-order extrapolation', color: C_LIN, w: 2.6, x: xs, y: lin }];
+  chart($('ch_t1'), { series: s1, xlabel: 'Concentration (mg/L)', ylabel: 'Transport rate (mg/h)', xname: 'C', xmin: 0, xmax: 10 * km, ymin: 0, ymax: vmax * 1.15, hlines: [{ y: vmax, label: 'Vₘₐₓ', color: C_GUIDE, dot: true }], vlines: [{ x: km, label: 'Kₘ', color: C_GUIDE, dot: true }], points: [{ x: c, y: rate, color: C_ACT }], aria: 'Transport rate versus concentration' });
+  legend($('lg_t1'), s1);
+  // barrier plots in units of Km
+  const m = parseFloat($('t_m').value), cp = parseFloat($('t_cp').value);
+  $('t_m_v').textContent = m.toFixed(1); $('t_cp_v').textContent = cp.toFixed(2);
+  const p = { PS: 10, CLb: 0.5, Vmax: m * 10, Km: 1 };
+  ['up', 'ef'].forEach(dir => {
+    const X = [], Y = [], L = [], kl = PKB.kpuuLow(p, dir);
+    for (let i = 0; i <= 200; i++) { const x = i / 200 * 10; X.push(x); Y.push(PKB.brainSS(p, x, dir)); L.push(kl * x); }
+    const sr = [{ name: 'Brain concentration (transporter present)', color: C_ACT, x: X, y: Y }, { name: 'Proportional prediction from low concentration', color: C_LIN, w: 2.6, x: X, y: L }];
+    const cb = PKB.brainSS(p, cp, dir), cb2 = PKB.brainSS(p, 2 * cp, dir);
+    chart($('ch_' + dir), { series: sr.slice().reverse(), xlabel: 'Plasma concentration (units of Kₘ)', ylabel: 'Brain concentration (units of Kₘ)', xname: 'Cp', xmin: 0, xmax: 10, ymin: 0, ymax: Math.max.apply(null, Y.concat(L)) * 1.05, points: [{ x: cp, y: cb, color: C_ACT }], aria: 'Brain versus plasma concentration' });
+    legend($('lg_' + dir), sr);
+    $('chips_' + dir).innerHTML = `<span class="chip">Kp,uu at low concentration = <b>${sig(kl)}</b></span><span class="chip">Kp,uu at C<sub>p</sub> = <b>${sig(cb / cp)}</b></span><span class="chip">Doubling C<sub>p</sub> multiplies brain concentration by <b>${(cb2 / cb).toFixed(2)}×</b> (proportional: 2.00×)</span>`;
+  });
+}
+['t_vmax', 't_km', 't_c', 't_m', 't_cp'].forEach(id => $(id).addEventListener('input', updateTheory));
+
+/* ====================== PROBLEM CARDS ====================== */
+function renderProblem(host, getProb, opts) {
+  opts = opts || {};
+  const wrap = document.createElement('div'); wrap.className = 'q'; host.appendChild(wrap);
+  let prob, attempts = 0, solved = false;
+  const state = { attempted: false, correct: false };
+  function draw() {
+    prob = getProb(); attempts = 0; solved = false;
+    wrap.innerHTML = `<div class="tag">${prob.title} · ${prob.type} · tolerance ±${prob.tol * 100}%</div><div style="margin:6px 0">${prob.stem}</div>
+      <div class="ansrow"><label class="sr" for="in_${prob.uid}">Your answer</label><input type="number" step="any" id="in_${prob.uid}" aria-label="Your answer"><span>${prob.unit}</span><button class="btn" data-a="check">Check</button><button class="btn alt" data-a="sol" disabled>Show worked solution</button>${opts.regen ? '<button class="btn alt" data-a="new">New numbers</button>' : ''}</div>
+      <div class="fb" id="fb_${prob.uid}" role="status"></div><div class="sol" id="sol_${prob.uid}">${prob.solution}</div>`;
+    const inp = wrap.querySelector('input'), fb = wrap.querySelector('.fb'), sol = wrap.querySelector('.sol'), solBtn = wrap.querySelector('[data-a=sol]');
+    const check = () => {
+      const v = parseFloat(inp.value);
+      if (!isFinite(v)) { fb.className = 'fb show bad'; fb.textContent = 'Enter a number first.'; return; }
+      attempts++; state.attempted = true;
+      const err = Math.abs(v - prob.ans) / Math.abs(prob.ans);
+      solBtn.disabled = false;
+      if (err <= prob.tol) { fb.className = 'fb show ok'; fb.innerHTML = `<b>Correct.</b> Within ±${prob.tol * 100}% of ${fmt(prob.ans, prob.dec)} ${prob.unit}.`; if (!solved) { solved = true; state.correct = true; if (opts.onResult) opts.onResult(true, attempts); } sol.classList.add('show'); }
+      else { fb.className = 'fb show bad'; fb.innerHTML = `<b>Not within tolerance.</b> ${prob.hint || 'Recheck the equation and the units (dose rate in mg/day).'} ${attempts >= 2 ? 'The worked solution is available.' : ''}`; if (opts.onResult && attempts === 1) opts.onResult(false, 1); }
+    };
+    wrap.querySelector('[data-a=check]').addEventListener('click', check);
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
+    solBtn.addEventListener('click', () => sol.classList.toggle('show'));
+    const nb = wrap.querySelector('[data-a=new]'); if (nb) nb.addEventListener('click', draw);
+  }
+  draw();
+  return state;
+}
+let uidN = 0;
+const rnd = (a, b, step) => { const n = Math.round((b - a) / step); return +(a + Math.floor(Math.random() * (n + 1)) * step).toFixed(6); };
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+
+const kidDrugs = [
+  { n: 'Piperacillin-like drug', V: 17, linR: [6, 12, 0.5], vmR: [150, 300, 10], kmR: [20, 50, 1] },
+  { n: 'A penicillin-like antibiotic', V: 20, linR: [5, 10, 0.5], vmR: [120, 260, 10], kmR: [15, 45, 1] }
+];
+function barrierP() { return { PS: rnd(4, 14, 1), CLb: rnd(0.2, 1, 0.1), Vmax: rnd(20, 80, 5), Km: rnd(2, 10, 0.5) }; }
+const PROBLEMS = {
+  kpUp: () => { const b = barrierP(), ans = (b.PS + b.Vmax / b.Km) / (b.PS + b.CLb);
+    return { uid: ++uidN, title: 'Kp,uu at low concentration (uptake)', type: 'Single-step', tol: 0.05, dec: 2, unit: '(ratio)', ans,
+      stem: `A drug crosses the blood-brain barrier by passive permeability (PS = <b>${b.PS} L/h</b>) and by a saturable uptake transporter (V<sub>max</sub> = <b>${b.Vmax} mg/h</b>, K<sub>m</sub> = <b>${b.Km} mg/L</b>). Drug leaves brain extracellular fluid by bulk flow (CL<sub>b</sub> = <b>${b.CLb} L/h</b>). What is the steady-state brain-to-plasma ratio of unbound concentrations when the plasma concentration is far below K<sub>m</sub>? Report to two decimal places.`,
+      hint: 'At low concentration the transporter acts as a first-order clearance of V<sub>max</sub> ÷ K<sub>m</sub>, added to PS on the way in: Kp,uu = (PS + V<sub>max</sub>÷K<sub>m</sub>) ÷ (PS + CL<sub>b</sub>).',
+      solution: `Kp,uu = (${b.PS} + ${b.Vmax}÷${b.Km}) ÷ (${b.PS} + ${b.CLb}) = ${(b.PS + b.Vmax / b.Km).toFixed(2)} ÷ ${(b.PS + b.CLb).toFixed(2)} = <b>${ans.toFixed(2)}</b>. A value above 1 means the transporter concentrates drug in the brain.` }; },
+  kpEf: () => { const b = barrierP(), ans = b.PS / (b.PS + b.CLb + b.Vmax / b.Km);
+    return { uid: ++uidN, title: 'Kp,uu at low concentration (efflux)', type: 'Single-step', tol: 0.05, dec: 3, unit: '(ratio)', ans,
+      stem: `A drug crosses the blood-brain barrier by passive permeability (PS = <b>${b.PS} L/h</b>) and is removed from brain extracellular fluid by a saturable efflux transporter (V<sub>max</sub> = <b>${b.Vmax} mg/h</b>, K<sub>m</sub> = <b>${b.Km} mg/L</b>) and by bulk flow (CL<sub>b</sub> = <b>${b.CLb} L/h</b>). What is the steady-state brain-to-plasma ratio of unbound concentrations when the brain concentration is far below K<sub>m</sub>? Report to three decimal places.`,
+      hint: 'At low concentration the transporter acts as a first-order loss of V<sub>max</sub> ÷ K<sub>m</sub>: Kp,uu = PS ÷ (PS + CL<sub>b</sub> + V<sub>max</sub>÷K<sub>m</sub>).',
+      solution: `Kp,uu = ${b.PS} ÷ (${b.PS} + ${b.CLb} + ${b.Vmax}÷${b.Km}) = ${b.PS} ÷ ${(b.PS + b.CLb + b.Vmax / b.Km).toFixed(2)} = <b>${ans.toFixed(3)}</b>. The ratio is below 1 because efflux holds the brain concentration below plasma.` }; },
+  kidSat: () => { const d = pick(kidDrugs), lin = rnd(...d.linR), vm = rnd(...d.vmR), km = rnd(...d.kmR), sec = vm / km, ans = 100 * sec / (lin + sec);
+    return { uid: ++uidN, title: 'Saturable fraction of clearance', type: 'Single-step', tol: 0.05, dec: 0, unit: '%', ans,
+      stem: `<b>${d.n}</b> is cleared by first-order pathways (total <b>${lin} L/h</b>) and by saturable renal secretion (V<sub>max</sub> = <b>${vm} mg/h</b>, K<sub>m</sub> = <b>${km} mg/L</b>). What percentage of total clearance at low concentration is due to secretion? Report to the nearest whole percent.`,
+      hint: 'Secretory clearance at low concentration is V<sub>max</sub> ÷ K<sub>m</sub>.',
+      solution: `Secretory CL = ${vm}÷${km} = ${sec.toFixed(2)} L/h. Total CL = ${lin} + ${sec.toFixed(2)} = ${(lin + sec).toFixed(2)} L/h. Fraction = ${sec.toFixed(2)}÷${(lin + sec).toFixed(2)} = <b>${ans.toFixed(0)}%</b>. Nonlinearity is easy to see in plasma kinetics only when this fraction is roughly 20% or more.` }; },
+  kidCss: () => { const d = pick(kidDrugs), lin = rnd(...d.linR), vm = rnd(...d.vmR), km = rnd(...d.kmR), Rh = Math.round(rnd(0.4, 1.4, 0.1) * vm / 5) * 5, ans = PKE.cssEq(vm * 24, km, Rh * 24, lin);
+    const R = Rh * 24, cl = lin * 24, b = cl * km + vm * 24 - R;
+    return { uid: ++uidN, title: 'Css with a parallel linear pathway', type: 'Multi-step', tol: 0.10, dec: 1, unit: 'mg/L', ans,
+      stem: `<b>${d.n}</b> has linear clearance <b>${lin} L/h</b> and saturable secretion (V<sub>max</sub> = <b>${vm} mg/h</b>, K<sub>m</sub> = <b>${km} mg/L</b>). It is infused at <b>${Rh} mg/h</b>. What is the steady-state concentration? Report to one decimal place. (Work in mg and days, as in Session 21, or solve the quadratic in mg and hours.)`,
+      hint: 'At steady state the infusion rate equals CL<sub>lin</sub>·C + V<sub>max</sub>·C ÷ (K<sub>m</sub> + C). This is a quadratic in C.',
+      solution: `Rate = CL<sub>lin</sub>·C + V<sub>max</sub>·C ÷ (K<sub>m</sub> + C), with rate ${Rh} mg/h. Multiplying out gives CL<sub>lin</sub>·C² + (CL<sub>lin</sub>·K<sub>m</sub> + V<sub>max</sub> − rate)·C − rate·K<sub>m</sub> = 0, that is ${lin}·C² + (${(lin * km).toFixed(1)} + ${vm} − ${Rh})·C − ${(Rh * km).toFixed(1)} = 0. The positive root is <b>${ans.toFixed(1)} mg/L</b>.` }; },
+  probenecid: () => { const d = pick(kidDrugs), lin = rnd(...d.linR), vm = rnd(...d.vmR), km = rnd(...d.kmR), x = rnd(5, 25, 1), clA = lin + vm / km, clB = lin + vm / (km * (1 + x)), ans = clA / clB;
+    return { uid: ++uidN, title: 'AUC ratio with a competitive inhibitor', type: 'Multi-step', tol: 0.10, dec: 2, unit: '(ratio)', ans,
+      stem: `<b>${d.n}</b> has linear clearance <b>${lin} L/h</b> and secretion with V<sub>max</sub> = <b>${vm} mg/h</b> and K<sub>m</sub> = <b>${km} mg/L</b>. A competitive inhibitor of secretion is present at <b>I ÷ K<sub>i</sub> = ${x}</b>. For a low IV dose (concentrations far below K<sub>m</sub>), by what factor does the AUC increase? Report the ratio of AUC with inhibitor to AUC without, to two decimal places.`,
+      hint: 'A competitive inhibitor raises K<sub>m</sub> to K<sub>m</sub>(1 + I÷K<sub>i</sub>). At low dose, AUC is dose ÷ total low-concentration clearance, so the AUC ratio equals the clearance ratio.',
+      solution: `CL without inhibitor = ${lin} + ${vm}÷${km} = ${clA.toFixed(2)} L/h. K<sub>m,app</sub> = ${km} × (1 + ${x}) = ${(km * (1 + x)).toFixed(1)} mg/L, so CL with inhibitor = ${lin} + ${vm}÷${(km * (1 + x)).toFixed(1)} = ${clB.toFixed(2)} L/h. AUC ratio = ${clA.toFixed(2)}÷${clB.toFixed(2)} = <b>${ans.toFixed(2)}</b>. The linear pathways cap the effect.` }; },
+  kpAt: () => { const b = barrierP(), cp = +(b.Km * rnd(1, 6, 0.5)).toFixed(1), ans = (b.PS + b.Vmax / (b.Km + cp)) / (b.PS + b.CLb);
+    return { uid: ++uidN, title: 'Kp,uu at a given plasma concentration (uptake)', type: 'Multi-step', tol: 0.10, dec: 2, unit: '(ratio)', ans,
+      stem: `Using the uptake model with PS = <b>${b.PS} L/h</b>, CL<sub>b</sub> = <b>${b.CLb} L/h</b>, V<sub>max</sub> = <b>${b.Vmax} mg/h</b> and K<sub>m</sub> = <b>${b.Km} mg/L</b>, what is the steady-state brain-to-plasma ratio of unbound concentrations when the unbound plasma concentration is <b>${cp} mg/L</b>? Report to two decimal places.`,
+      hint: 'Steady state: C<sub>b</sub> = [PS·C<sub>p</sub> + V<sub>max</sub>·C<sub>p</sub>÷(K<sub>m</sub>+C<sub>p</sub>)] ÷ (PS + CL<sub>b</sub>). Divide by C<sub>p</sub>.',
+      solution: `Kp,uu = [PS + V<sub>max</sub>÷(K<sub>m</sub>+C<sub>p</sub>)] ÷ (PS + CL<sub>b</sub>) = [${b.PS} + ${b.Vmax}÷${(b.Km + cp).toFixed(1)}] ÷ ${(b.PS + b.CLb).toFixed(2)} = ${(b.PS + b.Vmax / (b.Km + cp)).toFixed(2)} ÷ ${(b.PS + b.CLb).toFixed(2)} = <b>${ans.toFixed(2)}</b>. Compare with the low-concentration value: the ratio has fallen as the transporter saturates.` }; }
+};
+
+/* ====================== CASE STUDIES ====================== */
+const REFS = '<p class="small"><b>References.</b> Stewart BH et al., Pharm Res 1993, doi 10.1023/a:1018951214146. Gidal BE et al., Epilepsy Res 1998, doi 10.1016/s0920-1211(98)00020-5. Dickens D et al., Biochem Pharmacol 2013, doi 10.1016/j.bcp.2013.03.022. Luer MS et al., Neurol Res 1999, doi 10.1080/01616412.1999.11740975. Elmeliegy MA et al., Clin Cancer Res 2011, doi 10.1158/1078-0432.CCR-10-1934. Biali M et al., Mol Pharm 2023, doi 10.1021/acs.molpharmaceut.3c00715. Tournier N et al., J Nucl Med 2017, doi 10.2967/jnumed.116.178665. Landersdorfer CB et al., Antimicrob Agents Chemother 2012, doi 10.1128/AAC.00937-12. Tjandramaga TB et al., Antimicrob Agents Chemother 1978, doi 10.1128/AAC.14.6.829. Tubic M et al., Pharm Res 2006, doi 10.1007/s11095-006-9020-7. Trausch B et al., Biopharm Drug Dispos 1995, doi 10.1002/bdd.2510160505. Schwarz UI et al., Int J Clin Pharmacol Ther 2000, doi 10.5414/cpp38161. Dahan A et al., Am J Physiol Gastrointest Liver Physiol 2009, doi 10.1152/ajpgi.00102.2009. Heikkinen AT et al., Mol Pharm 2010, doi 10.1021/mp9003089.</p>';
+const CASES = [
+  { title: 'Case 1 · Acyclovir: capacity-limited absorption', tag: 'Intestinal uptake', open: { key: 'up_int', preset: 'acv', view: 'ct', st: { dose: 800 }, ref: { dose: 200 } },
+    scen: 'Acyclovir is absorbed by an uptake transporter in the intestinal wall. A 200 mg dose gives a Cₘₐₓ of 0.8 mg/L at about 2 h, and an 800 mg dose gives a Cₘₐₓ of 1.5 mg/L. The population half-life is 3 h (Session 21 values; the simulator parameters are fitted to them).',
+    qs: [['If absorption were linear, what Cₘₐₓ would you expect after 800 mg? What does the observed value tell you?', 'Proportional scaling predicts 0.8 × 4 = 3.2 mg/L. The observed 1.5 mg/L is less than half of that, so a smaller fraction of the larger dose was absorbed.'],
+      ['Would you expect the terminal half-life to differ between the two doses?', 'No. Elimination is first-order, so the terminal slope is the same for both doses. Only the amount absorbed differs. Tick the semilog axis in the simulator and compare the slopes.'],
+      ['In the Bioavailability view, how does F change between 200 and 800 mg in this fitted model?', 'F falls from about 28% to about 14%. These absolute values come from the fit and are not clinical values; the ratio between them is the teaching point.']] },
+  { title: 'Case 2 · Gabapentin: absorption and the dosing interval', tag: 'Intestinal uptake', open: { key: 'up_int', preset: 'gbp', view: 'md', st: { R: 4800, tau: 6 }, ref: { R: 4800, tau: 8 } },
+    scen: 'Gabapentin is absorbed by an amino acid carrier with a limited capacity. Reported bioavailability falls from about 74% at 100 mg to about 36% at 1600 mg (Stewart 1993). At 4800 mg per day, bioavailability was 29.2% with three doses a day and 35.6% with four doses a day (Gidal 1998).',
+    qs: [['Using bioavailability alone, how many times larger is the AUC after 1600 mg than after 100 mg?', 'Dose ratio 16 × (0.36 ÷ 0.74) is about 7.8-fold, not 16-fold.'],
+      ['At the same daily dose, which interval gives the higher average steady-state concentration, every 8 h or every 6 h? Explain.', 'Every 6 h. Smaller doses fill the transporter less, so a larger fraction is absorbed. Check it in the Repeated dosing view.'],
+      ['Compare the simulated steady-state bioavailability at the two intervals with the clinical values.', 'The simulation gives about 35% every 8 h and 38% every 6 h. It reproduces the direction of the effect but understates its size, because the parameters were fitted to single-dose bioavailability only.']] },
+  { title: 'Case 3 · Gabapentin at the blood-brain barrier (conceptual)', tag: 'Brain uptake', open: { key: 'up_brn', preset: 'gbpb', view: 'kp' },
+    scen: 'Gabapentin enters brain on the amino acid transporter LAT1. In human brain endothelial cells the LAT1-mediated process had a Kₘ of 530 µM, about 91 mg/L (Dickens 2013). In rats, brain extracellular fluid exposure rose less than in proportion to plasma exposure, and the ratio fell as plasma AUC increased (Luer 1999).',
+    qs: [['As plasma concentration rises, does the brain-to-plasma ratio rise or fall? What does it approach?', 'It falls, toward the passive limit PS ÷ (PS + CL<sub>b</sub>), because the transporter contributes less and less of the total entry as it saturates.'],
+      ['Typical unbound plasma concentrations of gabapentin are a few mg/L. Is this transporter saturated at those concentrations?', 'No. Those concentrations are far below a Kₘ of about 91 mg/L, so the transporter operates in its first-order range and brain exposure is close to proportional to plasma exposure. The very large doses in the simulator are for demonstration only.'],
+      ['Predict the shape of brain Cₛₛ against infusion rate in the Steady state view, then check.', 'It bends below the light green proportional line. The doubling panel shows that more than double the infusion rate is needed to double brain Cₛₛ.']],
+    note: 'The in vitro Kₘ describes uptake into cultured cells; it is used here only to set the scale of the plasma concentration axis.' },
+  { title: 'Case 4 · Erlotinib: efflux at the blood-brain barrier', tag: 'Brain efflux', open: { key: 'ef_brn', preset: 'erl', view: 'kp' },
+    scen: 'In mice, the brain extracellular fluid to unbound plasma AUC ratio of erlotinib is about 0.27, with BCRP the main transporter and P-gp acting together with it (Elmeliegy 2011). In humans, PET after single oral doses of 300, 650 and 1000 mg raised brain distribution by only about 20%, consistent with partial saturation (Biali 2023). In baboons, a high-dose infusion raised brain distribution about 1.7-fold (Tournier 2017).',
+    qs: [['What happens to the brain-to-plasma ratio as plasma concentration rises? Which limit does it approach?', 'It rises from 0.27 toward the passive limit PS ÷ (PS + CL<sub>b</sub>), which is about 0.95 for the illustrative values.'],
+      ['Why might brain distribution rise only modestly in humans across a three-fold dose range?', 'Plasma concentrations after those doses may stay well below the level that saturates efflux, so only part of the transporter capacity is used. In the Kp,uu view, locate where 300 mg and 1000 mg would fall relative to the rise.'],
+      ['Predict brain Cₛₛ for an infusion that doubles plasma Cₛₛ. Is the brain increase less than, equal to, or more than double?', 'More than double. Saturating an efflux transporter raises brain exposure more than in proportion to plasma exposure. Use the doubling panel in the Steady state view.']],
+    note: 'No published Kₘ or Vₘₐₓ for erlotinib efflux was found, so the transporter parameters are illustrative and anchored only to the 0.27 ratio.' },
+  { title: 'Case 5 · Talinolol: P-gp efflux in the intestine', tag: 'Intestinal efflux', open: { key: 'ef_int', preset: 'tal', view: 'F' },
+    scen: 'Talinolol is a P-gp substrate that is not significantly metabolized. In a phase I dose escalation from 25 to 400 mg, the AUC rose more than in proportion to dose, which the authors attributed to saturation of intestinal P-gp (Tubic 2006). Their model predicted bioavailability of 64, 76, 85 and 94% at 25, 50, 100 and 400 mg, and they needed optimized Kₘ and Vₘₐₓ because the in vitro Kₘ did not reproduce the observed nonlinearity. Measured absolute bioavailability at 50 mg was 55 ± 15% (Trausch 1995), and erythromycin raised talinolol AUC and Cₘₐₓ (Schwarz 2000).',
+    qs: [['Which direction does bioavailability move with dose, and why is that the opposite of the acyclovir case?', 'It rises. P-gp pumps drug back into the lumen, and saturating that pump lets a larger fraction be absorbed. Saturating an uptake transporter does the reverse.'],
+      ['The AUC rises more than 16-fold across a 16-fold dose range. Check this in the AUC versus dose view.', 'In the fitted model AUC ÷ dose is about 40% higher at 400 mg than at 25 mg, so a 16-fold dose gives roughly a 22-fold AUC.'],
+      ['Why were in vitro Kₘ values unsuitable for predicting the clinical nonlinearity?', 'Apparent Kₘ and Vₘₐₓ depend on the experimental setup. For example, changing the assay conditions shifted the apparent Kₘ about 10-fold and Vₘₐₓ about 5-fold for quinidine (Heikkinen 2010). In vitro constants are in concentration units for a cell monolayer and do not transfer directly to luminal amounts in vivo.'],
+      ['What would you expect if a P-gp inhibitor were given with a low dose?', 'More of the dose is absorbed, so AUC and Cₘₐₓ rise, as seen with erythromycin. At a high dose, where efflux is already saturated, the inhibitor changes exposure less.']],
+    note: 'Parameters are an illustrative fit to model-predicted values, not to measured data. The preset sits close to the model limit Vₘₐₓ,eff ≤ kₐ·Kₘ,eff, so raising Vₘₐₓ,eff much further has no effect: the model caps it.' },
+  { title: 'Case 6 · Piperacillin: renal secretion and probenecid', tag: 'Renal secretion (efflux direction)', open: { key: 'ef_kid', preset: 'pip', view: 'ss', st: { R: 500 }, ref: { R: 250 } },
+    scen: 'Piperacillin is cleared by first-order pathways (total 9.86 L/h) and by saturable tubular secretion with Vₘₐₓ 219 mg/h and Kₘ 36.1 mg/L (Landersdorfer 2012). Infusion at 125, 250, 500, 750 and 1000 mg/h gives steady-state concentrations of about 8.5, 18, 39, 62 and 86 mg/L in the model. Probenecid, a competitive inhibitor of tubular secretion, raised piperacillin AUC by about 60% (Tjandramaga 1978).',
+    qs: [['What fraction of total clearance is saturable at low concentration? Is nonlinearity easy to see?', 'Secretion contributes 219 ÷ 36.1 = 6.07 L/h out of 15.9 L/h, about 38%. This is above the roughly 20% needed for the nonlinearity to be visible in plasma kinetics.'],
+      ['Doubling the infusion from 250 to 500 mg/h: by what factor does Cₛₛ rise?', 'From 18.0 to 39.2 mg/L, about 2.2-fold. The rise is more than proportional, as expected when an efflux-direction step saturates, but modest because the linear pathways carry most of the clearance.'],
+      ['Set I ÷ Kᵢ to about 20 and compare AUC at a low dose.', 'Kₘ,app becomes about 760 mg/L, so secretory clearance falls to about 0.3 L/h and total clearance to about 10.1 L/h. The AUC ratio is 15.9 ÷ 10.1 = 1.57, matching the observed 60% increase.']],
+    note: 'V of about 17 L is from a separate study and is an assumption in this preset.' },
+  { title: 'Case 7 · Sulfasalazine: efflux that helps (conceptual)', tag: 'Intestinal efflux, BCRP and MRP2',
+    scen: 'Sulfasalazine shows net secretion in intestinal cell monolayers: the basolateral-to-apical permeability was about 19 times the apical-to-basolateral permeability, an effect attributed to MRP2 and BCRP rather than P-gp. Blocking both made the drug highly permeable (Dahan 2009).',
+    qs: [['Efflux usually limits absorption. Why might strong efflux be useful for sulfasalazine?', 'Sulfasalazine is used for disease in the colon. Limiting absorption in the small intestine leaves more drug in the lumen to reach the colon.'],
+      ['Would you expect dose-dependent bioavailability from this efflux?', 'In principle yes, if efflux can saturate, but no human dose-dependent example was found in the literature search for this module, so this case makes no claim about dose dependence.']] }
+];
+function buildCases() {
+  const host = $('caseList');
+  CASES.forEach((c, i) => {
+    const card = document.createElement('div'); card.className = 'card';
+    card.innerHTML = `<h2>${c.title}</h2><p class="small"><b>${c.tag}</b></p><p>${c.scen}</p>` +
+      c.qs.map((q, j) => `<details><summary>Question ${j + 1}: ${q[0]}</summary><div class="callout">${q[1]}</div></details>`).join('') +
+      (c.note ? `<p class="small">${c.note}</p>` : '') + (c.open ? `<div class="btnrow"><button class="btn" data-case="${i}">Open this case in the simulator</button></div>` : '');
+    host.appendChild(card);
+  });
+  host.querySelectorAll('[data-case]').forEach(b => b.addEventListener('click', () => openCase(CASES[+b.dataset.case].open)));
+  const r = document.createElement('div'); r.className = 'card'; r.innerHTML = REFS; host.appendChild(r);
+}
+
+/* ====================== ASSESSMENT ====================== */
+const CONCEPTS = [
+  { id: 'c1', tag: 'Direction', q: 'An uptake transporter at the blood-brain barrier begins to saturate as the infusion rate of a drug is increased. Brain steady-state concentration will:',
+    opts: [['a', 'Rise less than in proportion to the infusion rate', 1, 'Less of the drug is carried in per unit plasma concentration as the carrier saturates, so doubling the infusion rate gives less than double the brain concentration.'], ['b', 'Rise more than in proportion to the infusion rate', 0, 'That is the pattern for a saturating efflux transporter.'], ['c', 'Remain proportional', 0, 'Proportionality holds only while the transporter acts in its first-order range.'], ['d', 'Fall as the infusion rate rises', 0, 'Brain concentration still rises; it rises by less than proportion.']] },
+  { id: 'c2', tag: 'Direction', q: 'P-glycoprotein at the blood-brain barrier is progressively saturated as the dose of its substrate rises. Doubling the dose rate will:',
+    opts: [['a', 'More than double brain steady-state concentration', 1, 'Efflux removes a smaller share of the drug as it saturates, so brain exposure rises more than in proportion.'], ['b', 'Less than double brain steady-state concentration', 0, 'That is the pattern for a saturating uptake transporter.'], ['c', 'Exactly double brain steady-state concentration', 0, 'Proportionality holds only below saturation.'], ['d', 'Leave brain concentration unchanged', 0, 'Brain concentration still rises with plasma concentration.']] },
+  { id: 'c3', tag: 'Site identification', q: 'After oral doses of 100 mg and 1600 mg, a drug with first-order elimination shows the same terminal half-life, but AUC ÷ dose is much lower at 1600 mg. IV doses give constant AUC ÷ dose. The most consistent explanation is:',
+    opts: [['a', 'Saturable intestinal uptake', 1, 'Absorption, not elimination, changes with dose. IV doses bypass absorption, so their AUC ÷ dose is constant.'], ['b', 'Saturable hepatic metabolism', 0, 'Saturable elimination would raise AUC ÷ dose and lengthen the half-life, and would show up after IV dosing too.'], ['c', 'Saturable intestinal efflux', 0, 'Saturating efflux would raise bioavailability with dose, so AUC ÷ dose would rise.'], ['d', 'Saturable renal secretion', 0, 'That would raise AUC ÷ dose after IV doses as well.']] },
+  { id: 'c4', tag: 'Dosing interval', q: 'A drug has saturable intestinal uptake and first-order elimination. The same daily dose is given every 8 h or every 6 h. The average steady-state concentration will be:',
+    opts: [['a', 'Higher with the 6 h interval', 1, 'Smaller doses saturate the transporter less, so a larger fraction of the daily dose is absorbed.'], ['b', 'Higher with the 8 h interval', 0, 'Larger individual doses saturate the transporter more and lower the fraction absorbed.'], ['c', 'The same, since the daily dose is the same', 0, 'With linear kinetics this would be true; with saturable absorption the fraction absorbed depends on the size of each dose.'], ['d', 'Cannot be compared without Vd', 0, 'V does not change the average concentration at a given absorbed daily dose.']] },
+  { id: 'c5', tag: 'Parallel pathways', q: 'A drug is cleared by saturable renal secretion that accounts for only 5% of its total low-concentration clearance, with the remainder first-order. How will this appear in plasma kinetics?',
+    opts: [['a', 'Almost linear; the nonlinearity will be hard to detect', 1, 'Even complete saturation of secretion changes total clearance by only about 5%.'], ['b', 'Strongly nonlinear, since secretion is saturable', 0, 'The saturable share is too small to matter much when parallel first-order pathways dominate.'], ['c', 'Zero-order at all concentrations', 0, 'Most of the elimination remains first-order.'], ['d', 'Impossible to say without Kₘ', 0, 'The saturable fraction already bounds the possible change in total clearance.']] },
+  { id: 'c6', tag: 'Interaction', q: 'Probenecid is a competitive inhibitor of tubular secretion. For a drug with substantial first-order clearance as well as secretion, probenecid will:',
+    opts: [['a', 'Raise AUC, by less than the fold-rise in apparent Kₘ', 1, 'Secretory clearance falls, but the first-order pathways remain, so total clearance falls by less.'], ['b', 'Raise AUC by the same factor as the rise in apparent Kₘ', 0, 'That would require secretion to be the only pathway.'], ['c', 'Have no effect on AUC', 0, 'Secretory clearance falls, so total clearance falls and AUC rises.'], ['d', 'Lower AUC', 0, 'Inhibiting secretion lowers clearance, which raises AUC.']] }
+];
+const score = { c: 0, cDone: 0, p: {}, pTry: {} };
+function updateScore() {
+  const pd = Object.keys(score.pTry).length, pc = Object.values(score.p).filter(Boolean).length;
+  $('scoreBar').innerHTML = `<span>Concept items answered: <b>${score.cDone}/${CONCEPTS.length}</b> · correct: <b>${score.c}</b></span><span>Calculation types attempted: <b>${pd}/6</b> · correct: <b>${pc}</b></span>`;
+}
+function buildAssessment() {
+  const host = $('conceptList');
+  CONCEPTS.forEach((c, n) => {
+    const opts = c.opts.slice().sort(() => Math.random() - 0.5), d = document.createElement('div'); d.className = 'q';
+    d.innerHTML = `<div class="tag">${c.tag} · item ${n + 1}</div><p style="margin:6px 0"><b>${c.q}</b></p>` + opts.map(o => `<label class="opt"><input type="radio" name="${c.id}" value="${o[0]}"><span>${o[1]}</span></label>`).join('') + `<div class="btnrow"><button class="btn">Check answer</button></div><div class="fb" role="status"></div>`;
+    host.appendChild(d);
+    const fb = d.querySelector('.fb'); let done = false;
+    d.querySelector('button').addEventListener('click', () => {
+      const sel = d.querySelector('input:checked'); if (!sel) { fb.className = 'fb show bad'; fb.textContent = 'Choose an option first.'; return; }
+      const o = c.opts.find(x => x[0] === sel.value), good = c.opts.find(x => x[2]);
+      if (!done) { done = true; score.cDone++; if (o[2]) score.c++; updateScore(); }
+      fb.className = 'fb show ' + (o[2] ? 'ok' : 'bad');
+      fb.innerHTML = o[2] ? `<b>Correct.</b> ${o[3]}` : `<b>Not quite.</b> ${o[3]} <br>The best answer is: <b>${good[1]}</b>. ${good[3]}`;
+    });
+  });
+  const ph = $('probList');
+  ['kpUp', 'kpEf', 'kidSat', 'kidCss', 'probenecid', 'kpAt'].forEach(t => renderProblem(ph, PROBLEMS[t], { regen: true, onResult: ok => { score.pTry[t] = true; if (ok) score.p[t] = true; updateScore(); } }));
+  updateScore();
+}
+
+/* ====================== init ====================== */
+function setStick() { const h = $('stickyTop').offsetHeight; document.documentElement.style.setProperty('--stickyTop', (h + 8) + 'px'); }
+window.addEventListener('resize', setStick);
+document.querySelectorAll('[data-goto]').forEach(b => b.addEventListener('click', () => gotoSim(b.dataset.goto)));
+updateTheory();
+buildCases();
+buildAssessment();
+initSim();
+setStick();
+
+</script>
+</body>
+</html>
