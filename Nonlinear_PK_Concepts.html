@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PharmKinetix — Module A: Nonlinear PK Concepts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Atkinson+Hyperlegible+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#22303a; --muted:#51606f; --bg:#fbfaf8; --card:#ffffff; --line:#d9d5cc; --gray:#5E6A71; --gray-dark:#3f484d;
+  --accent:#981E32; --accent-d:#711526; --accent-soft:#f7e8eb;
+  --warn:#981E32; --warn-soft:#fbeceb; --ok:#3f7a52; --ok-soft:#eaf3ec; --bad:#a32121; --bad-soft:#fbe7e7;
+  --c1:#0072B2; --c2:#D55E00; --c3:#009E73; --c4:#CC79A7;
+  --font:"Atkinson Hyperlegible","Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5}
+.sticky-top{position:sticky;top:0;z-index:20}
+header{background:var(--accent);color:#fff;padding:14px 28px}
+header .header-row{max-width:1240px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+header .eyebrow{font-size:.78rem;color:#f1cdd4;margin:0 0 2px}
+header h1{margin:0;font-size:1.35rem;font-weight:700}
+header p.tag{margin:4px 0 0;font-size:.88rem;color:#f3dde1;max-width:80ch}
+header .header-logo{height:34px;width:auto;flex-shrink:0}
+nav{display:flex;background:var(--gray-dark);overflow-x:auto;padding:0 max(0px,calc((100% - 1240px)/2))}
+nav button{flex:0 0 auto;font:inherit;font-size:.95rem;border:0;border-bottom:3px solid transparent;background:transparent;color:#d8dde0;padding:12px 22px;cursor:pointer}
+nav button:hover{background:rgba(255,255,255,.07)}
+nav button[aria-selected="true"]{background:#f6f5f3;color:var(--accent-d);font-weight:700;border-bottom-color:var(--accent)}
+nav button:focus-visible{outline:3px solid #ffd27a;outline-offset:-3px}
+main{max-width:1240px;margin:0 auto;padding:18px 16px 60px}
+section.tab{display:none}
+section.tab.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px}
+.card h2{margin:0 0 6px;font-size:1.2rem;color:var(--accent-d)}
+.card h3{margin:14px 0 4px;font-size:1.02rem}
+.card p{margin:6px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:900px){.grid2,.grid3{grid-template-columns:1fr}}
+.eq{background:#f0f4f2;border-left:4px solid var(--accent);padding:8px 12px;margin:8px 0;border-radius:4px;font-size:1.05rem;overflow-x:auto}
+.eq b{color:var(--accent-d)}
+.callout{background:var(--accent-soft);border-left:4px solid var(--accent);padding:8px 12px;border-radius:4px;margin:10px 0}
+.callout.warn{background:var(--warn-soft);border-color:var(--warn)}
+.callout.ok{background:var(--ok-soft);border-color:var(--ok)}
+.small{font-size:.88rem;color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#eef2ee;font-weight:700}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+label{display:block;font-size:.88rem;font-weight:700;margin:8px 0 2px}
+input[type=number],select{font:inherit;width:100%;padding:6px 8px;border:1px solid #9aa7a2;border-radius:6px;background:#fff;color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid #f2b84b;outline-offset:1px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.btn{font:inherit;font-weight:700;border:1px solid var(--accent);background:var(--accent);color:#fff;padding:7px 14px;border-radius:8px;cursor:pointer}
+.btn.alt{background:#fff;color:var(--accent-d)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.sim-layout{display:grid;grid-template-columns:310px 1fr;gap:16px;align-items:start}
+@media(max-width:980px){.sim-layout{grid-template-columns:1fr}}
+.chartwrap{position:relative}
+.chartwrap svg{width:100%;height:auto;display:block;background:#fff}
+.tip{position:absolute;pointer-events:none;background:rgba(27,42,58,.94);color:#fff;font-size:.82rem;padding:5px 8px;border-radius:6px;white-space:nowrap;display:none;z-index:5;transform:translate(-50%,0)}
+.sim-left{min-width:0}
+.sim-right{min-width:0}
+.plotcard{position:sticky;top:var(--stickyTop,120px);z-index:6;padding:10px 16px;box-shadow:0 4px 10px rgba(0,0,0,.08)}
+.plotcard .chartwrap svg{max-height:300px;margin:0 auto}
+.plotcard .small{margin:4px 0 0}
+@media(max-width:980px){.plotcard{position:static}}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.inl{display:inline-flex;gap:6px;align-items:center;margin:0;font-weight:700}
+.seg{display:inline-flex;flex-wrap:wrap;gap:0}
+.seg button{font:inherit;font-weight:700;font-size:.9rem;border:1px solid var(--accent);background:#fff;color:var(--accent-d);padding:6px 12px;cursor:pointer;margin-left:-1px}
+.seg button:first-child{border-radius:8px 0 0 8px;margin-left:0}
+.seg button:last-child{border-radius:0 8px 8px 0}
+.seg button.on{background:var(--accent);color:#fff}
+#modeBar{margin-bottom:10px}
+#modeBar button{padding:8px 18px;font-size:1rem}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.85rem;margin:4px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px solid}
+.legend i.dash{border-top-style:dashed}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{background:#eef2ee;border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:.9rem}
+.chip b{font-variant-numeric:tabular-nums}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-weight:700;font-size:.85rem}
+.badge.lin{background:var(--ok-soft);color:var(--ok)}
+.badge.non{background:var(--warn-soft);color:var(--warn)}
+details{margin:6px 0}
+summary{cursor:pointer;font-weight:700;color:var(--accent-d)}
+.q{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0;background:#fcfdfc}
+.q .tag{font-size:.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+.opt{display:flex;gap:8px;align-items:flex-start;padding:5px 6px;border-radius:6px;cursor:pointer}
+.opt:hover{background:#eef2ee}
+.opt input{margin-top:4px}
+.fb{margin-top:8px;padding:8px 10px;border-radius:6px;display:none}
+.fb.show{display:block}
+.fb.ok{background:var(--ok-soft);border-left:4px solid var(--ok)}
+.fb.bad{background:var(--bad-soft);border-left:4px solid var(--bad)}
+.ansrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.ansrow input{width:160px}
+.score{position:sticky;top:0;z-index:4;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin-bottom:12px;display:flex;gap:18px;flex-wrap:wrap}
+.sol{margin-top:8px;padding:8px 12px;background:#f0f4f2;border-radius:6px;display:none}
+.sol.show{display:block}
+footer{max-width:1180px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font-size:.85rem}
+.sr{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<div class="sticky-top" id="stickyTop">
+<header>
+  <div class="header-row">
+    <div>
+      <p class="eyebrow">PharmKinetix — PharDSci 528</p>
+      <h1>Module A: Nonlinear Pharmacokinetics Concepts</h1>
+      <p class="tag">Michaelis–Menten kinetics, dose-dependent exposure, and steady state (Session 21).</p>
+    </div>
+    <!--WSU_LOGO-->
+  </div>
+</header>
+<nav role="tablist" aria-label="Module sections">
+  <button role="tab" id="tb-theory" aria-selected="true" data-tab="theory">Theory</button>
+  <button role="tab" id="tb-sim" aria-selected="false" data-tab="sim">Simulation</button>
+  <button role="tab" id="tb-cases" aria-selected="false" data-tab="cases">Case Studies</button>
+  <button role="tab" id="tb-assess" aria-selected="false" data-tab="assess">Assessment</button>
+</nav>
+</div>
+
+<main>
+<!-- ================= THEORY ================= -->
+<section class="tab active" id="tab-theory" role="tabpanel" aria-labelledby="tb-theory">
+  <div class="card">
+    <h2>1. Linear versus nonlinear pharmacokinetics</h2>
+    <p>In <b>linear</b> PK every process is first-order: its rate is proportional to the amount or concentration present. Clearance, volume and half-life do not depend on dose, and concentrations scale in proportion to dose (<b>superposition</b>). In <b>nonlinear</b> PK at least one process has a limited capacity. Once that process begins to saturate, its rate stops rising in proportion to concentration, so exposure no longer scales with dose.</p>
+    <table>
+      <tr><th></th><th>Linear PK</th><th>Nonlinear (capacity-limited) PK</th></tr>
+      <tr><td>Rate of the process</td><td>∝ C (first-order)</td><td>Vₘₐₓ·C ∕ (Kₘ + C), approaches a ceiling</td></tr>
+      <tr><td>Clearance</td><td>Constant</td><td>Falls as C rises</td></tr>
+      <tr><td>Half-life</td><td>Constant</td><td>Lengthens as C rises</td></tr>
+      <tr><td>AUC ∕ dose, Cₘₐₓ ∕ dose</td><td>Constant</td><td>Changes with dose</td></tr>
+      <tr><td>Steady-state C vs dose rate</td><td>Proportional</td><td>Disproportionate; unbounded as the dose rate approaches Vₘₐₓ</td></tr>
+    </table>
+    <h3>Which processes can saturate?</h3>
+    <table>
+      <tr><th>Process</th><th>Example</th><th>Typical consequence</th></tr>
+      <tr><td>Absorption (carrier-mediated)</td><td>Gabapentin, acyclovir</td><td>Bioavailability falls as dose rises; AUC ∕ dose falls</td></tr>
+      <tr><td>Distribution (protein binding, uptake and efflux transport)</td><td>Valproate binding; blood-brain barrier transporters</td><td>Module B</td></tr>
+      <tr><td>Metabolism (enzyme-mediated)</td><td>Phenytoin, 5-fluorouracil</td><td>Clearance falls; AUC ∕ dose rises</td></tr>
+      <tr><td>Excretion (active tubular secretion)</td><td>Piperacillin</td><td>Module B</td></tr>
+      <tr><td>Glomerular filtration</td><td>—</td><td><b>Not capacity-limited</b>; stays first-order</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>2. The Michaelis–Menten equation (interactive)</h2>
+    <div class="eq"><b>Rate</b> = Vₘₐₓ · C ∕ (Kₘ + C)</div>
+    <p><b>Kₘ</b> is the concentration at which the rate is half of <b>Vₘₐₓ</b>. When C ≪ Kₘ the denominator is about Kₘ, so rate ≈ (Vₘₐₓ ∕ Kₘ)·C (first-order). When C ≫ Kₘ the denominator is about C, so rate ≈ Vₘₐₓ (zero-order, independent of C).</p>
+    <div class="grid2">
+      <div>
+        <div class="row3">
+          <div><label for="t_vmax">Vₘₐₓ (mg/day): <span id="t_vmax_v"></span></label><input type="range" id="t_vmax" min="100" max="1000" step="10" value="500"></div>
+          <div><label for="t_km">Kₘ (mg/L): <span id="t_km_v"></span></label><input type="range" id="t_km" min="1" max="20" step="0.5" value="5"></div>
+          <div><label for="t_c">C ∕ Kₘ: <span id="t_c_v"></span></label><input type="range" id="t_c" min="0" max="10" step="0.05" value="1"></div>
+        </div>
+        <div class="chips" id="t_chips" aria-live="polite"></div>
+        <div class="chartwrap" id="ch_t1"></div><div class="legend" id="lg_t1"></div>
+      </div>
+      <div>
+        <div class="chartwrap" id="ch_t2"></div><div class="legend" id="lg_t2"></div>
+        <div class="callout">Apparent clearance (rate ∕ C) = Vₘₐₓ ∕ (Kₘ + C). Clearance is largest at low concentration and falls as the enzyme or transporter saturates. That falling clearance is why half-life lengthens and exposure rises disproportionately.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>3. Superposition and the dose-normalized test</h2>
+    <p>Linear PK obeys superposition: doubling the dose doubles the concentration at every time. Divide each concentration by its dose (C ∕ dose) and plot the curves together. <b>Linear PK gives overlapping curves; nonlinear PK does not.</b> The same logic applies to AUC ∕ dose and Cₘₐₓ ∕ dose.</p>
+    <div class="callout">The direction of the departure points to the saturating process. For IV doses, curves that rise with dose (higher C ∕ dose, longer half-life) indicate saturable elimination. For oral doses with an unchanged terminal half-life but lower C ∕ dose at higher doses, suspect saturable absorption.</div>
+    <div class="btnrow"><button class="btn alt" data-goto-preset="phyIV">Try it: phenytoin IV</button><button class="btn alt" data-goto-preset="acv">Try it: acyclovir oral</button></div>
+  </div>
+
+  <div class="card">
+    <h2>4. Steady state with Michaelis–Menten elimination</h2>
+    <p>During chronic dosing, the average steady-state dose rate equals the elimination rate. With dose rate X₀∕τ:</p>
+    <div class="eq">X₀∕τ = Vₘₐₓ · Cₛₛ ∕ (Kₘ + Cₛₛ)</div>
+    <div class="eq">Cₛₛ = (X₀∕τ) · Kₘ ∕ (Vₘₐₓ − X₀∕τ)</div>
+    <div class="eq">Oral: replace X₀∕τ by F · X₀∕τ</div>
+    <ul>
+      <li><b>A steady state exists only if the dose rate is below Vₘₐₓ.</b> At or above Vₘₐₓ, elimination cannot keep up and the concentration keeps rising.</li>
+      <li>Cₛₛ is proportional to Kₘ, but changes more than proportionally with Vₘₐₓ. Between-patient variability in Vₘₐₓ is the larger concern.</li>
+      <li>With a parallel first-order pathway (linear clearance), that pathway protects against runaway accumulation, so a steady state exists at any dose rate.</li>
+      <li>One steady-state pair (dose rate, Cₛₛ) gives Vₘₐₓ if Kₘ is assumed. Two pairs give both Kₘ and Vₘₐₓ.</li>
+      <li>A loading dose uses the usual relationship: X<sub>LD</sub> = Cₛₛ · V<sub>d</sub>.</li>
+    </ul>
+    <div class="row3">
+      <div><label for="t_frac">Dose rate as % of Vₘₐₓ: <span id="t_frac_v"></span></label><input type="range" id="t_frac" min="5" max="95" step="1" value="50"></div>
+    </div>
+    <div class="grid2">
+      <div><div class="chartwrap" id="ch_t3"></div><div class="legend" id="lg_t3"></div></div>
+      <div class="chips" id="t_chips2" aria-live="polite" style="align-content:flex-start"></div>
+    </div>
+    <p class="small">Kₘ and Vₘₐₓ above come from the sliders in section 2. Each curve point is computed with the steady-state equation, not by simulation.</p>
+  </div>
+</section>
+
+<!-- ================= SIMULATION ================= -->
+<section class="tab" id="tab-sim" role="tabpanel" aria-labelledby="tb-sim">
+  <div class="sim-layout">
+    <div class="sim-left">
+      <div class="card">
+        <h2>Setup</h2>
+        <label for="preset">Preset</label>
+        <select id="preset"></select>
+        <div class="callout" id="presetInfo" style="font-size:.88rem"></div>
+        <label for="p_route">Route</label>
+        <select id="p_route"><option value="iv">IV bolus</option><option value="oral">Oral</option></select>
+        <div id="grp_abs">
+          <label for="p_abs">Absorption</label>
+          <select id="p_abs"><option value="first">First-order</option><option value="sat">Saturable (carrier-mediated)</option></select>
+          <div class="row2" id="grp_first">
+            <div><label for="p_ka">kₐ (1/h)</label><input type="number" id="p_ka" step="0.05" min="0.01"></div>
+            <div><label for="p_F">F</label><input type="number" id="p_F" step="0.05" min="0.01" max="1"></div>
+          </div>
+          <div id="grp_sat">
+            <div class="row2">
+              <div><label for="p_vabs">Vₘₐₓ,abs (mg/h)</label><input type="number" id="p_vabs" step="1" min="0.1"></div>
+              <div><label for="p_kabs">Kₘ,abs (mg in gut)</label><input type="number" id="p_kabs" step="1" min="0.1"></div>
+            </div>
+            <label for="p_kt">Loss of unabsorbed drug, kₜ (1/h)</label><input type="number" id="p_kt" step="0.01" min="0">
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Doses</h2>
+        <div class="row3">
+          <div><label for="d1" style="color:var(--c1)">Dose 1 (mg)</label><input type="number" id="d1" min="0" step="1"></div>
+          <div><label for="d2" style="color:var(--c2)">Dose 2 (mg)</label><input type="number" id="d2" min="0" step="1"></div>
+          <div><label for="d3" style="color:var(--c3)">Dose 3 (mg)</label><input type="number" id="d3" min="0" step="1"></div>
+        </div>
+        <label for="tEnd">Simulation length (h)</label><input type="number" id="tEnd" min="2" max="500" step="1">
+        <div id="inf_wrap">
+          <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="inf_on"> Add a constant-rate infusion curve</label>
+          <div class="row2" id="inf_grp">
+            <div><label for="inf_rate">Rate (mg/h)</label><input type="number" id="inf_rate" min="0" step="0.1"></div>
+            <div><label for="inf_dur">Duration (h)</label><input type="number" id="inf_dur" min="0.5" step="0.5"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <details id="adv">
+          <summary>Advanced parameters</summary>
+          <div class="row2">
+            <div><label for="p_V">V (L)</label><input type="number" id="p_V" step="1" min="1"></div>
+            <div><label for="p_cl">Linear CL (L/h)</label><input type="number" id="p_cl" step="0.1" min="0"></div>
+          </div>
+          <div class="row2">
+            <div><label for="p_vmax">Vₘₐₓ (mg/day)</label><input type="number" id="p_vmax" step="10" min="0"></div>
+            <div><label for="p_km">Kₘ (mg/L)</label><input type="number" id="p_km" step="0.1" min="0.01"></div>
+          </div>
+          <label for="p_act">Enzyme activity (% of Vₘₐₓ): <span id="p_act_v"></span></label>
+          <input type="range" id="p_act" min="20" max="150" step="5" value="100">
+          <p class="small">Set Vₘₐₓ to 0 for purely linear elimination. Michaelis–Menten and linear elimination act in parallel.</p>
+        </details>
+      </div>
+    </div>
+
+    <div class="sim-right">
+      <div class="seg" id="modeBar" role="tablist" aria-label="Simulation mode">
+        <button data-mode="single">Single dose</button><button data-mode="sweep">Dose sweep</button><button data-mode="steady">Steady state</button>
+      </div>
+      <div class="card plotcard" id="plotCard">
+        <div class="hrow"><div class="seg" id="viewBar"></div><label class="inl" id="semiWrap"><input type="checkbox" id="semilog"> Semilog axis</label></div>
+        <div id="warnBox"></div>
+        <div class="chartwrap" id="plot"></div>
+        <div class="legend" id="plotLegend"></div>
+        <p class="small" id="plotCap"></p>
+      </div>
+      <div class="card" id="panel-single">
+        <h2>Single-dose results</h2>
+        <div id="verdict"></div>
+        <div style="overflow-x:auto"><table id="resTable"></table></div>
+      </div>
+      <div class="card" id="panel-sweep">
+        <h2>Dose sweep results</h2>
+        <div id="sweepMsg"></div>
+        <div style="overflow-x:auto"><table id="sweepTable"></table></div>
+      </div>
+      <div class="card" id="panel-steady">
+        <h2>Multiple dosing</h2>
+        <div class="row3" style="max-width:640px">
+          <div><label for="md_dose">Dose (mg)</label><input type="number" id="md_dose" min="0" step="1"></div>
+          <div><label for="md_tau">Interval τ (h)</label><input type="number" id="md_tau" min="0.1" step="0.1"></div>
+          <div><label for="md_days">Duration (days)</label><input type="number" id="md_days" min="1" max="120" step="1"></div>
+        </div>
+        <div id="mdWarn"></div>
+        <div class="chips" id="mdChips" aria-live="polite"></div>
+        <p class="small">The simulated average is the AUC over the final dosing interval divided by τ. The equation predicts the continuous-input average, so the two agree closely when the fluctuation within an interval is modest.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CASE STUDIES ================= -->
+<section class="tab" id="tab-cases" role="tabpanel" aria-labelledby="tb-cases">
+  <div class="card">
+    <h2>How to use these cases</h2>
+    <p>Predict first, then check. Write your prediction or do the hand calculation before opening the simulator or revealing a solution. Each case loads its own setup in the Simulation tab.</p>
+  </div>
+  <div id="caseList"></div>
+
+  <div class="card">
+    <h2>Session 21 in-class problems: phenytoin steady state</h2>
+    <p>Phenytoin is eliminated almost entirely by capacity-limited metabolism. Population values: <b>Kₘ = 5 mg/L</b>, <b>Vₘₐₓ = 500 mg/day</b>. Therapeutic window 10–20 mg/L. Work each problem by hand, then enter your answer (tolerance ±5%).</p>
+    <div id="s21Problems"></div>
+    <h3>What the variability problems tell us</h3>
+    <div class="chartwrap" id="ch7" style="max-width:640px"></div><div class="legend" id="lg7"></div>
+    <div class="callout">Cₛₛ rises in proportion to Kₘ (red line is straight) but rises far more than proportionally as Vₘₐₓ falls toward the dose rate (steeper curve). A modest drop in Vₘₐₓ can push Cₛₛ out of the therapeutic window.</div>
+  </div>
+</section>
+
+<!-- ================= ASSESSMENT ================= -->
+<section class="tab" id="tab-assess" role="tabpanel" aria-labelledby="tb-assess">
+  <div class="score" id="scoreBar" aria-live="polite"></div>
+  <div class="card">
+    <h2>Part 1. Concept check</h2>
+    <p class="small">One attempt per item shows the explanation. Option order is shuffled each visit.</p>
+    <div id="conceptList"></div>
+  </div>
+  <div class="card">
+    <h2>Part 2. Calculation practice (new numbers every time)</h2>
+    <p class="small">Answers are computed from the numbers shown. Single-step problems accept ±5%; multi-step problems accept ±10%. Use the worked solution after you have tried.</p>
+    <div id="probList"></div>
+  </div>
+</section>
+</main>
+<footer>Natesan Lab · PharDSci 528 · Washington State University College of Pharmacy and Pharmaceutical Sciences. Teaching simulation. Parameters are illustrative; see the notes on each preset for their sources. Not for clinical dosing.</footer>
+
+<script>
+/* ===== PharmKinetix nonlinear PK engine (Module A) =====
+   Units: amount mg, volume L, concentration mg/L, time h.
+   Vmax is supplied in mg/day (course convention) and converted internally.
+   Model: gut compartment (Ag) and central compartment (Ac).
+   Elimination: linear (CLlin, L/h) in parallel with Michaelis-Menten (Vmax, KM).
+   Absorption: first-order (ka, F) or saturable (VmaxAbs mg/h, KMabs mg of drug in gut,
+   transit loss kt) where gut luminal volume is held constant so that amount stands in for concentration.
+*/
+const PKE = (function () {
+  'use strict';
+
+  function rates(p, Ag, Ac, rIn) {
+    const C = Ac / p.V;
+    const vmaxH = (p.vmaxDay || 0) / 24;
+    const mm = vmaxH > 0 ? (vmaxH * C) / (p.km + C) : 0;
+    const elim = (p.clLin || 0) * C + mm;
+    let ab = 0, loss = 0;
+    if (p.route === 'oral') {
+      if (p.absorption === 'sat') {
+        ab = (p.vmaxAbs * Ag) / (p.kmAbs + Ag);
+        loss = p.kt * Ag;
+      } else {
+        ab = p.ka * Ag;
+      }
+    }
+    return [-(ab + loss), ab + rIn - elim];
+  }
+
+  function lambdaMax(p) {
+    let lam = ((p.vmaxDay || 0) / 24) / (p.V * p.km) + (p.clLin || 0) / p.V;
+    if (p.route === 'oral') {
+      if (p.absorption === 'sat') lam = Math.max(lam, p.kt + p.vmaxAbs / p.kmAbs);
+      else lam = Math.max(lam, p.ka);
+    }
+    return Math.max(lam, 1e-6);
+  }
+
+  function chooseDt(p) {
+    return Math.min(0.05, 0.12 / lambdaMax(p));
+  }
+
+  function rk4(p, s, h, rIn) {
+    const k1 = rates(p, s[0], s[1], rIn);
+    const k2 = rates(p, s[0] + 0.5 * h * k1[0], s[1] + 0.5 * h * k1[1], rIn);
+    const k3 = rates(p, s[0] + 0.5 * h * k2[0], s[1] + 0.5 * h * k2[1], rIn);
+    const k4 = rates(p, s[0] + h * k3[0], s[1] + h * k3[1], rIn);
+    let a = s[0] + (h / 6) * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]);
+    let c = s[1] + (h / 6) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
+    if (a < 0) a = 0;
+    if (c < 0) c = 0;
+    return [a, c];
+  }
+
+  function applyDose(p, s, amount) {
+    if (p.route === 'oral') {
+      s[0] += (p.absorption === 'sat' ? 1 : (p.F == null ? 1 : p.F)) * amount;
+    } else {
+      s[1] += amount;
+    }
+  }
+
+  /* spec: { doses:[{t,amount}], infusion:{start,end,rate}|null, tEnd,
+             maxPts, window:[t0,t1] }
+     returns { t:[], c:[], auc (over window if given), cmax, tmax, final:[Ag,Ac] } */
+  function simulate(p, spec) {
+    const dt0 = spec.dt || chooseDt(p);
+    const doses = (spec.doses || []).slice().sort((a, b) => a.t - b.t);
+    const inf = spec.infusion || null;
+    const bps = new Set([0, spec.tEnd]);
+    doses.forEach(d => { if (d.t > 0 && d.t < spec.tEnd) bps.add(d.t); });
+    if (inf) {
+      if (inf.start > 0 && inf.start < spec.tEnd) bps.add(inf.start);
+      if (inf.end > 0 && inf.end < spec.tEnd) bps.add(inf.end);
+    }
+    const pts = Array.from(bps).sort((a, b) => a - b);
+    const totalSteps = pts.reduce((acc, v, i) => i ? acc + Math.max(1, Math.ceil((v - pts[i - 1]) / dt0)) : 0, 0);
+    const stride = Math.max(1, Math.ceil(totalSteps / (spec.maxPts || 1500)));
+    const s = [0, 0];
+    const T = [], Cc = [];
+    let t = 0, step = 0, cmax = 0, tmax = 0, auc = 0;
+    const win = spec.window || null;
+    doses.filter(d => d.t <= 0).forEach(d => applyDose(p, s, d.amount));
+    T.push(0); Cc.push(s[1] / p.V);
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1], b = pts[i];
+      const n = Math.max(1, Math.ceil((b - a) / dt0));
+      const h = (b - a) / n;
+      const mid = 0.5 * (a + b);
+      const rIn = inf && mid >= inf.start && mid <= inf.end ? inf.rate : 0;
+      for (let k = 0; k < n; k++) {
+        const c0 = s[1] / p.V;
+        const ns = rk4(p, s, h, rIn);
+        s[0] = ns[0]; s[1] = ns[1];
+        t = a + (k + 1) * h;
+        const c1 = s[1] / p.V;
+        if (win && t > win[0] + 1e-9 && t <= win[1] + 1e-9) auc += 0.5 * h * (c0 + c1);
+        if (c1 > cmax) { cmax = c1; tmax = t; }
+        step++;
+        if (step % stride === 0 || k === n - 1) { T.push(t); Cc.push(c1); }
+      }
+      // doses at breakpoint b
+      let had = false;
+      doses.forEach(d => {
+        if (Math.abs(d.t - b) < 1e-9 && b < spec.tEnd) { applyDose(p, s, d.amount); had = true; }
+      });
+      if (had) {
+        const cpost = s[1] / p.V;
+        T.push(b); Cc.push(cpost);
+        if (cpost > cmax) { cmax = cpost; tmax = b; }
+      }
+    }
+    return { t: T, c: Cc, auc, cmax, tmax, final: s.slice() };
+  }
+
+  /* AUC from zero to practical infinity for a single dose at t = 0. */
+  function aucInf(p, dose) {
+    const dt = chooseDt(p);
+    const s = [0, 0];
+    applyDose(p, s, dose);
+    let auc = 0, t = 0, cmax = s[1] / p.V, tmax = 0;
+    const tCap = 4000;
+    const thresh = 1e-6 * dose;
+    while (t < tCap) {
+      const c0 = s[1] / p.V;
+      const ns = rk4(p, s, dt, 0);
+      s[0] = ns[0]; s[1] = ns[1];
+      const c1 = s[1] / p.V;
+      auc += 0.5 * dt * (c0 + c1);
+      t += dt;
+      if (c1 > cmax) { cmax = c1; tmax = t; }
+      if (s[0] + s[1] < thresh) break;
+    }
+    return { auc, cmax, tmax, t };
+  }
+
+  /* ---------- steady-state relationships (course equations) ---------- */
+  // Css for effective dose rate R (mg/day) with optional parallel linear clearance (L/h)
+  function cssEq(vmaxDay, km, Rday, clLin) {
+    const cl = (clLin || 0) * 24; // L/day
+    if (cl <= 0) {
+      if (Rday >= vmaxDay) return Infinity;
+      return (Rday * km) / (vmaxDay - Rday);
+    }
+    const b = cl * km + vmaxDay - Rday;
+    return (-b + Math.sqrt(b * b + 4 * cl * Rday * km)) / (2 * cl);
+  }
+  function doseRateForCss(vmaxDay, km, css) { return (vmaxDay * css) / (km + css); }
+  function vmaxFromCss(Rday, km, css) { return (Rday * (km + css)) / css; }
+  function kmFromCss(vmaxDay, Rday, css) { return (vmaxDay * css) / Rday - css; }
+  function kmVmaxFromTwo(k1, c1, k2, c2) {
+    const r = k2 / k1;
+    const km = (c2 * (r - 1)) / (c2 / c1 - r);
+    const vmax = (k1 * (km + c1)) / c1;
+    return { km, vmax };
+  }
+  function aucIVMichaelisMenten(V, vmaxDay, km, dose) {
+    const c0 = dose / V;
+    return ((c0 * km + 0.5 * c0 * c0) * V) / (vmaxDay / 24);
+  }
+
+  return { simulate, aucInf, cssEq, doseRateForCss, vmaxFromCss, kmFromCss, kmVmaxFromTwo,
+           aucIVMichaelisMenten, chooseDt, rates };
+})();
+if (typeof module !== 'undefined') module.exports = PKE;
+
+</script>
+<script>
+'use strict';
+/* ====================== helpers ====================== */
+const $ = id => document.getElementById(id);
+const COL = ['#0072B2', '#D55E00', '#009E73', '#CC79A7'];
+const num = id => { const v = parseFloat($(id).value); return isFinite(v) ? v : 0; };
+function fmt(v, d) {
+  if (!isFinite(v)) return '∞';
+  if (v === 0) return '0';
+  if (d != null) return v.toFixed(d);
+  const a = Math.abs(v);
+  if (a >= 1e5 || a < 1e-3) return v.toExponential(1).replace('e+', 'e');
+  return String(+v.toPrecision(3));
+}
+function sig(v, n) { return isFinite(v) ? String(+v.toPrecision(n || 3)) : '∞'; }
+function debounce(fn, ms) { let t; return function () { clearTimeout(t); t = setTimeout(fn, ms); }; }
+function niceStep(r, n) {
+  const raw = r / n, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+  return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p;
+}
+function linTicks(a, b, n) {
+  const s = niceStep(b - a, n || 5), t = [];
+  for (let v = Math.ceil(a / s - 1e-9) * s; v <= b + s * 1e-6; v += s) t.push(+v.toPrecision(12));
+  return t;
+}
+function logTicks(a, b) {
+  let t = [];
+  for (let k = Math.ceil(Math.log10(a) - 1e-9); k <= Math.floor(Math.log10(b) + 1e-9); k++) t.push(Math.pow(10, k));
+  if (t.length < 3) {
+    t = [];
+    for (let k = Math.floor(Math.log10(a)); k <= Math.ceil(Math.log10(b)); k++) [1, 2, 5].forEach(m => { const v = m * Math.pow(10, k); if (v >= a * 0.999 && v <= b * 1.001) t.push(v); });
+  }
+  return t;
+}
+
+/* ====================== chart ====================== */
+let chartUid = 0;
+function chart(el, o) {
+  const W = 520, H = o.h || 320, m = { l: 62, r: 14, t: 14, b: 48 };
+  const pw = W - m.l - m.r, ph = H - m.t - m.b;
+  const uid = 'cp' + (++chartUid);
+  const xlog = !!o.xlog, ylog = !!o.ylog;
+  const okx = x => isFinite(x) && (!xlog || x > 0);
+  const oky = y => isFinite(y) && (!ylog || y > 0);
+  let xs = [], ys = [];
+  o.series.forEach(s => s.x.forEach((x, i) => { if (okx(x) && oky(s.y[i])) { xs.push(x); ys.push(s.y[i]); } }));
+  (o.points || []).forEach(p => { if (okx(p.x) && oky(p.y)) { xs.push(p.x); ys.push(p.y); } });
+  if (!xs.length) { el.innerHTML = '<p class="small">No data to plot.</p>'; return; }
+  let xmin = o.xmin != null ? o.xmin : Math.min.apply(null, xs);
+  let xmax = o.xmax != null ? o.xmax : Math.max.apply(null, xs);
+  let ymin = o.ymin, ymax = o.ymax != null ? o.ymax : Math.max.apply(null, ys) * 1.06;
+  if (xmax <= xmin) xmax = xmin + 1;
+  if (ylog) {
+    if (ymin == null) { ymin = Math.min.apply(null, ys); ymin = Math.max(ymin, ymax / 1e4); }
+    ymin = Math.pow(10, Math.floor(Math.log10(ymin)));
+    ymax = Math.pow(10, Math.ceil(Math.log10(ymax)));
+    if (ymax <= ymin) ymax = ymin * 10;
+  } else {
+    if (ymin == null) ymin = 0;
+    if (ymax <= ymin) ymax = ymin + 1;
+    if (o.ymax == null) { const st = niceStep(ymax - ymin, 5); ymax = Math.ceil(ymax / st - 1e-9) * st; }
+  }
+  const lx = v => Math.log10(v);
+  const sx = x => m.l + (xlog ? (lx(x) - lx(xmin)) / (lx(xmax) - lx(xmin)) : (x - xmin) / (xmax - xmin)) * pw;
+  const sy = y => m.t + ph - (ylog ? (lx(y) - lx(ymin)) / (lx(ymax) - lx(ymin)) : (y - ymin) / (ymax - ymin)) * ph;
+  const invx = px => { const f = (px - m.l) / pw; return xlog ? Math.pow(10, lx(xmin) + f * (lx(xmax) - lx(xmin))) : xmin + f * (xmax - xmin); };
+  const xt = xlog ? logTicks(xmin, xmax) : linTicks(xmin, xmax, 6);
+  const yt = ylog ? logTicks(ymin, ymax) : linTicks(ymin, ymax, 5);
+  let g = '';
+  yt.forEach(v => { const y = sy(v); g += `<line x1="${m.l}" x2="${W - m.r}" y1="${y}" y2="${y}" stroke="#e3e8e3"/><text x="${m.l - 8}" y="${y + 4}" text-anchor="end" font-size="13" fill="#51606f">${fmt(v)}</text>`; });
+  xt.forEach(v => { const x = sx(v); g += `<line x1="${x}" x2="${x}" y1="${m.t}" y2="${m.t + ph}" stroke="#eef1ee"/><text x="${x}" y="${m.t + ph + 18}" text-anchor="middle" font-size="13" fill="#51606f">${fmt(v)}</text>`; });
+  g += `<line x1="${m.l}" x2="${W - m.r}" y1="${m.t + ph}" y2="${m.t + ph}" stroke="#51606f"/><line x1="${m.l}" x2="${m.l}" y1="${m.t}" y2="${m.t + ph}" stroke="#51606f"/>`;
+  g += `<text x="${m.l + pw / 2}" y="${H - 8}" text-anchor="middle" font-size="14" fill="#1b2a3a">${o.xlabel || ''}</text>`;
+  g += `<text transform="translate(15 ${m.t + ph / 2}) rotate(-90)" text-anchor="middle" font-size="14" fill="#1b2a3a">${o.ylabel || ''}</text>`;
+  let body = '';
+  (o.vlines || []).forEach(l => { if (!okx(l.x) || l.x < xmin || l.x > xmax) return; const x = sx(l.x); body += `<line x1="${x}" x2="${x}" y1="${m.t}" y2="${m.t + ph}" stroke="${l.color || '#6b7a74'}" stroke-dasharray="5 4" stroke-width="1.5"/>`; if (l.label) body += `<text x="${x + 4}" y="${m.t + 13}" font-size="13" fill="${l.color || '#51606f'}">${l.label}</text>`; });
+  (o.hlines || []).forEach(l => { if (!oky(l.y) || l.y < ymin || l.y > ymax) return; const y = sy(l.y); body += `<line x1="${m.l}" x2="${W - m.r}" y1="${y}" y2="${y}" stroke="${l.color || '#6b7a74'}" stroke-dasharray="5 4" stroke-width="1.5"/>`; if (l.label) body += `<text x="${W - m.r - 4}" y="${y - 5}" text-anchor="end" font-size="13" fill="${l.color || '#51606f'}">${l.label}</text>`; });
+  o.series.forEach(s => {
+    let d = '', pen = false;
+    for (let i = 0; i < s.x.length; i++) {
+      if (!okx(s.x[i]) || !oky(s.y[i])) { pen = false; continue; }
+      d += (pen ? 'L' : 'M') + sx(s.x[i]).toFixed(1) + ' ' + sy(s.y[i]).toFixed(1);
+      pen = true;
+    }
+    body += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.w || 2.4}" ${s.dash ? 'stroke-dasharray="7 5"' : ''} stroke-linejoin="round"/>`;
+  });
+  (o.points || []).forEach(p => { if (!okx(p.x) || !oky(p.y)) return; body += `<circle cx="${sx(p.x)}" cy="${sy(p.y)}" r="${p.r || 6}" fill="${p.color}" stroke="#fff" stroke-width="2"/>`; if (p.label) body += `<text x="${sx(p.x) + 9}" y="${sy(p.y) - 8}" font-size="13" fill="${p.color}" font-weight="700">${p.label}</text>`; });
+  const svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${(o.aria || o.ylabel || 'chart').replace(/"/g, '')}"><defs><clipPath id="${uid}"><rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}"/></clipPath></defs>${g}<g clip-path="url(#${uid})">${body}</g><line class="vl" x1="0" x2="0" y1="${m.t}" y2="${m.t + ph}" stroke="#1b2a3a" stroke-width="1" style="display:none"/></svg><div class="tip"></div>`;
+  el.innerHTML = svg;
+  const svgEl = el.querySelector('svg'), tip = el.querySelector('.tip'), vl = svgEl.querySelector('.vl');
+  svgEl.addEventListener('mousemove', e => {
+    const r = svgEl.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width * W;
+    if (px < m.l || px > W - m.r) { tip.style.display = 'none'; vl.style.display = 'none'; return; }
+    const xv = invx(px);
+    let html = `<b>${o.xname || 'x'} = ${fmt(xv)}</b>`;
+    o.series.forEach(s => {
+      let val = null;
+      for (let i = 1; i < s.x.length; i++) {
+        if (xv >= s.x[i - 1] && xv <= s.x[i]) {
+          const dx = s.x[i] - s.x[i - 1];
+          val = dx > 0 ? s.y[i - 1] + (s.y[i] - s.y[i - 1]) * (xv - s.x[i - 1]) / dx : s.y[i];
+          break;
+        }
+      }
+      if (val != null && isFinite(val) && s.name) html += `<br><span style="color:${s.color === '#CC79A7' ? '#f0b4d6' : s.color === '#0072B2' ? '#8cc8f0' : s.color === '#D55E00' ? '#ffb27a' : s.color === '#009E73' ? '#6fe0bc' : '#fff'}">●</span> ${s.name}: ${fmt(val)}`;
+    });
+    tip.innerHTML = html; tip.style.display = 'block';
+    tip.style.left = Math.min(Math.max(px / W * r.width, 70), r.width - 70) + 'px';
+    tip.style.top = '8px';
+    vl.setAttribute('x1', px); vl.setAttribute('x2', px); vl.style.display = '';
+  });
+  svgEl.addEventListener('mouseleave', () => { tip.style.display = 'none'; vl.style.display = 'none'; });
+}
+function legend(el, items) {
+  el.innerHTML = items.filter(i => i.name).map(i => `<span><i class="${i.dash ? 'dash' : ''}" style="border-color:${i.color}"></i>${i.name}</span>`).join('');
+}
+
+/* ====================== tabs ====================== */
+function showTab(name) {
+  document.querySelectorAll('section.tab').forEach(s => s.classList.toggle('active', s.id === 'tab-' + name));
+  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === name ? 'true' : 'false'));
+  window.scrollTo(0, 0);
+  if (name === 'sim') updateSim();
+}
+document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+document.querySelectorAll('[data-goto-preset]').forEach(b => b.addEventListener('click', () => { loadPreset(b.dataset.gotoPreset, { view: 'norm' }); showTab('sim'); }));
+
+/* ====================== THEORY ====================== */
+function updateTheory() {
+  const vmax = parseFloat($('t_vmax').value), km = parseFloat($('t_km').value), r = parseFloat($('t_c').value), frac = parseFloat($('t_frac').value) / 100;
+  $('t_vmax_v').textContent = vmax; $('t_km_v').textContent = km; $('t_c_v').textContent = r.toFixed(2); $('t_frac_v').textContent = Math.round(frac * 100) + '%';
+  const c = r * km, rate = vmax * c / (km + c), clApp = vmax / (km + c), clMax = vmax / km;
+  let region = 'mixed order';
+  if (r <= 0.2) region = 'approximately first-order (rate ∝ C)';
+  else if (r >= 5) region = 'approximately zero-order (rate ≈ Vₘₐₓ)';
+  $('t_chips').innerHTML = `<span class="chip">C = <b>${sig(c)}</b> mg/L</span><span class="chip">Rate = <b>${sig(rate)}</b> mg/day (<b>${sig(rate / vmax * 100)}%</b> of Vₘₐₓ)</span><span class="chip">Apparent CL = <b>${sig(clApp)}</b> L/day (<b>${sig(clApp / clMax * 100)}%</b> of maximum)</span><span class="chip">Region: <b>${region}</b></span>`;
+  const xs = [], ys = [], lin = [], cl = [];
+  for (let i = 0; i <= 200; i++) { const cc = i / 200 * 10 * km; xs.push(cc); ys.push(vmax * cc / (km + cc)); lin.push(vmax / km * cc); cl.push(vmax / (km + cc)); }
+  const s1 = [{ name: 'Michaelis–Menten rate', color: COL[0], x: xs, y: ys }, { name: 'First-order extrapolation', color: '#6b7a74', dash: 1, w: 1.8, x: xs, y: lin }];
+  chart($('ch_t1'), { series: s1, xlabel: 'Concentration (mg/L)', ylabel: 'Rate (mg/day)', xname: 'C', xmin: 0, xmax: 10 * km, ymin: 0, ymax: vmax * 1.15, hlines: [{ y: vmax, label: 'Vₘₐₓ', color: COL[1] }, { y: vmax / 2, label: 'Vₘₐₓ/2', color: '#6b7a74' }], vlines: [{ x: km, label: 'Kₘ', color: COL[1] }], points: [{ x: c, y: rate, color: COL[1], label: 'you are here' }], aria: 'Michaelis-Menten rate versus concentration' });
+  legend($('lg_t1'), s1);
+  const s2 = [{ name: 'Apparent clearance Vₘₐₓ/(Kₘ+C)', color: COL[2], x: xs, y: cl }];
+  chart($('ch_t2'), { series: s2, xlabel: 'Concentration (mg/L)', ylabel: 'Apparent clearance (L/day)', xname: 'C', xmin: 0, xmax: 10 * km, ymin: 0, ymax: clMax * 1.1, vlines: [{ x: km, label: 'Kₘ', color: COL[1] }], points: [{ x: c, y: clApp, color: COL[1] }], aria: 'Apparent clearance versus concentration' });
+  legend($('lg_t2'), s2);
+  // Css vs R
+  const R = [], css = [], proj = [];
+  for (let i = 0; i <= 190; i++) { const f = i / 200; const rr = f * vmax; R.push(rr); css.push(PKE.cssEq(vmax, km, rr, 0)); proj.push(rr * km / vmax); }
+  const myR = frac * vmax, myC = PKE.cssEq(vmax, km, myR, 0);
+  const s3 = [{ name: 'Cₛₛ from equation', color: COL[0], x: R, y: css }, { name: 'Linear projection from low doses', color: '#6b7a74', dash: 1, w: 1.8, x: R, y: proj }];
+  chart($('ch_t3'), { series: s3, xlabel: 'Dose rate X₀/τ (mg/day)', ylabel: 'Cₛₛ (mg/L)', xname: 'X₀/τ', xmin: 0, xmax: vmax, ymin: 0, ymax: 12 * km, vlines: [{ x: vmax, label: 'Vₘₐₓ', color: COL[1] }], points: [{ x: myR, y: myC, color: COL[1] }], aria: 'Steady-state concentration versus dose rate' });
+  legend($('lg_t3'), s3);
+  $('t_chips2').innerHTML = `<span class="chip">Dose rate = <b>${sig(myR)}</b> mg/day</span><span class="chip">Cₛₛ = <b>${sig(myC)}</b> mg/L = <b>${sig(myC / km)}</b> × Kₘ</span><span class="chip">Linear projection would give <b>${sig(myR * km / vmax)}</b> mg/L</span><span class="chip">Actual ÷ projected = <b>${sig(myC / (myR * km / vmax))}</b>×</span>`;
+}
+['t_vmax', 't_km', 't_c', 't_frac'].forEach(id => $(id).addEventListener('input', updateTheory));
+
+/* ====================== PRESETS ====================== */
+const LN2 = Math.log(2);
+const BASE = { V: 70, vmaxDay: 0, km: 5, clLin: 5, route: 'iv', absorption: 'first', ka: 1, F: 1, vmaxAbs: 100, kmAbs: 100, kt: 0.2, act: 100 };
+const PRESETS = {
+  phyIV: { label: 'Phenytoin — IV bolus (Session 21)', p: { V: 72, vmaxDay: 500, km: 5, clLin: 0, route: 'iv' }, doses: [72, 288, 864], tEnd: 96, inf: null, md: { dose: 300, tau: 24, days: 30 },
+    info: 'Km 5 mg/L, Vmax 500 mg/day, and t½ 12 h at low concentration (Session 21). The volume (72 L) is not given in the slides: it is derived so that the low-concentration half-life is 12 h. Doses of 72, 288 and 864 mg give C₀ = 1, 4 and 12 mg/L.' },
+  phyOral: { label: 'Phenytoin — oral, first-order absorption (Session 21)', p: { V: 72, vmaxDay: 500, km: 5, clLin: 0, route: 'oral', absorption: 'first', ka: 0.67, F: 1 }, doses: [90, 400, 950], tEnd: 96, inf: null, md: { dose: 300, tau: 24, days: 30 },
+    info: 'Same elimination as the IV preset. Absorption is first-order (kₐ 0.67 h⁻¹, F = 1), so any change in shape between doses comes from saturable elimination. About 90 mg gives Cₘₐₓ ≈ 1 mg/L and about 950 mg gives Cₘₐₓ ≈ 12 mg/L.' },
+  acv: { label: 'Acyclovir — saturable absorption (Session 21)', p: { V: 48, vmaxDay: 0, km: 1, clLin: LN2 / 3 * 48, route: 'oral', absorption: 'sat', vmaxAbs: 54, kmAbs: 62, kt: 0.97 }, doses: [200, 400, 800], tEnd: 24, inf: null, md: { dose: 400, tau: 8, days: 3 },
+    info: 'Linear elimination (t½ 3 h, V 48 L). Carrier-mediated absorption parameters (Vmax,abs 54 mg/h, Km,abs 62 mg, loss kₜ 0.97 h⁻¹) were fitted so that 200 mg gives Cₘₐₓ ≈ 0.8 mg/L at tₘₐₓ ≈ 2 h and 800 mg gives Cₘₐₓ ≈ 1.5 mg/L (Session 21). Illustrative gut-compartment model, not a published parameter set.' },
+  gbp: { label: 'Gabapentin — dose-dependent absorption', p: { V: 58, vmaxDay: 0, km: 1, clLin: LN2 / 6 * 58, route: 'oral', absorption: 'sat', vmaxAbs: 101.8, kmAbs: 89.4, kt: 0.261 }, doses: [100, 400, 1600], tEnd: 36, inf: null, md: { dose: 1200, tau: 8, days: 4 },
+    info: 'Renal linear elimination (t½ ≈ 6 h, V ≈ 58 L, illustrative). Absorption parameters were fitted to bioavailability falling from about 74% at 100 mg to about 36% at 1600 mg (Stewart 1993, Pharm Res). Illustrative model, not a published parameter set.' },
+  fu: { label: '5-Fluorouracil — bolus vs infusion', p: { V: 15, vmaxDay: 33360, km: 5.57, clLin: 0, route: 'iv' }, doses: [720, 180, 0], tEnd: 48, inf: { rate: 49.09, dur: 22 }, md: { dose: 5, tau: 0.1, days: 2 },
+    info: 'Vmax 1390 mg/h (33,360 mg/day) and Km 5.57 mg/L from Terret 2000 (Clin Pharmacol Ther). The volume of 15 L is assumed for illustration and is not from that study. Bolus 720 mg (400 mg/m² at 1.8 m²) versus 600 mg/m² infused over 22 h (49.1 mg/h). Use the enzyme-activity slider (60%) to mimic DPD deficiency.' },
+  custom: { label: 'Custom', p: {}, doses: [100, 300, 900], tEnd: 48, inf: null, md: { dose: 300, tau: 24, days: 14 }, info: 'Set any parameters. Michaelis–Menten and linear elimination act in parallel; first-order and saturable absorption are alternatives.' }
+};
+let loading = false;
+function setSel(id, v) { $(id).value = v; }
+function loadPreset(key, over) {
+  const pr = PRESETS[key]; if (!pr) return;
+  loading = true;
+  const p = Object.assign({}, BASE, pr.p);
+  if (key !== 'custom') {
+    setSel('p_route', p.route); setSel('p_abs', p.absorption);
+    $('p_ka').value = p.ka; $('p_F').value = p.F; $('p_vabs').value = p.vmaxAbs; $('p_kabs').value = p.kmAbs; $('p_kt').value = p.kt;
+    $('p_V').value = sig(p.V, 4); $('p_cl').value = sig(p.clLin, 4); $('p_vmax').value = p.vmaxDay; $('p_km').value = p.km; $('p_act').value = 100;
+  }
+  const dv = (over && over.doses) || pr.doses;
+  $('d1').value = dv[0] || 0; $('d2').value = dv[1] || 0; $('d3').value = dv[2] || 0;
+  $('tEnd').value = (over && over.tEnd) || pr.tEnd;
+  const inf = pr.inf; $('inf_on').checked = !!inf; $('inf_rate').value = inf ? inf.rate : 10; $('inf_dur').value = inf ? inf.dur : 12;
+  const md = (over && over.md) || pr.md; $('md_dose').value = md.dose; $('md_tau').value = md.tau; $('md_days').value = md.days;
+  if (over && over.act != null) { $('p_act').value = over.act; }
+  $('semilog').checked = !!(over && over.semilog);
+  SIM.mode = (over && over.mode) || 'single'; SIM.view = { single: 'ct', sweep: 'auc', steady: 'profile' }; if (over && over.view) SIM.view[SIM.mode] = over.view;
+  $('preset').value = key;
+  $('presetInfo').textContent = pr.info;
+  loading = false;
+  updateSim();
+}
+function initPresetSelect() {
+  $('preset').innerHTML = Object.keys(PRESETS).map(k => `<option value="${k}">${PRESETS[k].label}</option>`).join('');
+  $('preset').addEventListener('change', () => loadPreset($('preset').value));
+}
+
+/* ====================== SIMULATION ====================== */
+const SIM = { mode: 'single', view: { single: 'ct', sweep: 'auc', steady: 'profile' } };
+function getP() {
+  const act = num('p_act') / 100;
+  const route = $('p_route').value;
+  const ka = Math.max(num('p_ka'), 0.01);
+  return { V: Math.max(num('p_V'), 0.1), vmaxDay: Math.max(num('p_vmax'), 0) * act, km: Math.max(num('p_km'), 1e-4), clLin: Math.max(num('p_cl'), 0),
+    route, absorption: $('p_abs').value, ka, F: Math.min(Math.max(num('p_F'), 0.01), 1), vmaxAbs: Math.max(num('p_vabs'), 0.01), kmAbs: Math.max(num('p_kabs'), 1e-3), kt: Math.max(num('p_kt'), 0) };
+}
+function syncVisibility() {
+  const oral = $('p_route').value === 'oral', sat = $('p_abs').value === 'sat';
+  $('grp_abs').style.display = oral ? '' : 'none';
+  $('grp_first').style.display = oral && !sat ? '' : 'none';
+  $('grp_sat').style.display = oral && sat ? '' : 'none';
+  $('inf_grp').style.display = $('inf_on').checked ? '' : 'none';
+  $('p_act_v').textContent = $('p_act').value + '%';
+}
+const rate = (p, C) => (p.vmaxDay / 24) * C / (p.km + C);
+
+function viewsFor(p) {
+  if (SIM.mode === 'single') {
+    const v = [['ct', 'Concentration–time'], ['norm', 'Dose-normalized (C ÷ dose)']];
+    if (p.vmaxDay > 0) v.push(['rate_el', 'Elimination rate curve']);
+    if (p.route === 'oral' && p.absorption === 'sat') v.push(['rate_abs', 'Absorption rate curve']);
+    return v;
+  }
+  if (SIM.mode === 'sweep') return [['auc', 'AUC ÷ dose'], ['cmax', 'Cₘₐₓ ÷ dose']];
+  return [['profile', 'Multiple-dose profile'], ['css', 'Cₛₛ versus dose rate']];
+}
+const CAPTIONS = {
+  ct: 'Concentration–time curves for each dose. The dashed line marks Kₘ. Use the semilog axis to compare terminal slopes.',
+  norm: 'Each concentration divided by its dose. Overlapping curves indicate superposition (linear PK); separation indicates nonlinear PK.',
+  rate_el: 'The dots mark the highest concentration reached with each dose on the Michaelis–Menten elimination curve. The dashed line is the first-order extrapolation from low concentrations.',
+  rate_abs: 'The dots mark the initial amount of drug in the gut for each dose on the saturable absorption curve.',
+  auc: 'AUC∞ ÷ dose over a wide dose range. A flat line is linear; a rising line suggests saturable elimination; a falling line suggests saturable absorption. Dots mark the doses entered.',
+  cmax: 'Cₘₐₓ ÷ dose over a wide dose range. For IV bolus doses this equals 1 ÷ V and stays constant, so use the AUC view to detect nonlinear elimination after IV dosing.',
+  profile: 'Simulated concentrations during repeated dosing. The dashed line is the equation Cₛₛ, valid for a near-constant concentration.',
+  css: 'Cₛₛ from the steady-state equation across dose rates. The dashed line projects the low-dose slope; the Vₘₐₓ ceiling makes Cₛₛ rise steeply.'
+};
+function updateSim() {
+  syncVisibility();
+  const p = getP();
+  const noElim = p.vmaxDay <= 0 && p.clLin <= 0;
+  document.querySelectorAll('#modeBar button').forEach(b => b.classList.toggle('on', b.dataset.mode === SIM.mode));
+  ['single', 'sweep', 'steady'].forEach(m => { $('panel-' + m).style.display = SIM.mode === m ? '' : 'none'; });
+  $('inf_wrap').style.display = SIM.mode === 'single' ? '' : 'none';
+  $('warnBox').innerHTML = noElim ? '<div class="callout warn">No elimination pathway is defined (Vₘₐₓ = 0 and linear CL = 0). Add one in Advanced parameters.</div>' : '';
+  const views = viewsFor(p);
+  if (!views.some(v => v[0] === SIM.view[SIM.mode])) SIM.view[SIM.mode] = views[0][0];
+  const cur = SIM.view[SIM.mode];
+  $('viewBar').innerHTML = views.map(v => `<button data-v="${v[0]}" class="${v[0] === cur ? 'on' : ''}">${v[1]}</button>`).join('');
+  $('viewBar').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { SIM.view[SIM.mode] = b.dataset.v; updateSim(); }));
+  $('semiWrap').style.display = ((SIM.mode === 'single' && (cur === 'ct' || cur === 'norm')) || (SIM.mode === 'steady' && cur === 'profile')) ? '' : 'none';
+  $('plotCap').textContent = CAPTIONS[cur] || '';
+  if (noElim) { $('plot').innerHTML = ''; $('plotLegend').innerHTML = ''; return; }
+  if (SIM.mode === 'single') renderSingle(p, cur); else if (SIM.mode === 'sweep') renderSweep(p, cur); else renderSteady(p, cur);
+}
+const PH = 250;
+
+function renderSingle(p, cur) {
+  const tEnd = Math.min(Math.max(num('tEnd'), 2), 500);
+  const doses = [num('d1'), num('d2'), num('d3')].map((a, i) => ({ amt: a, col: COL[i], idx: i + 1 })).filter(d => d.amt > 0);
+  const series1 = [], series2 = [], rows = [];
+  const iv = p.route === 'iv';
+  doses.forEach(d => {
+    const s = PKE.simulate(p, { doses: [{ t: 0, amount: d.amt }], tEnd, maxPts: 700 });
+    const a = PKE.aucInf(p, d.amt);
+    const cm = iv ? Math.max(s.cmax, d.amt / p.V) : s.cmax;
+    const name = d.amt + ' mg';
+    series1.push({ name, color: d.col, x: s.t, y: s.c });
+    series2.push({ name, color: d.col, x: s.t, y: s.c.map(v => v / d.amt) });
+    rows.push({ d, cmax: cm, tmax: iv ? 0 : s.tmax, auc: a.auc, aucD: a.auc / d.amt, cmaxD: cm / d.amt });
+  });
+  let infTxt = '';
+  if ($('inf_on').checked && num('inf_rate') > 0) {
+    const dur = Math.max(num('inf_dur'), 0.5), rt = num('inf_rate');
+    const s = PKE.simulate(p, { doses: [], infusion: { start: 0, end: dur, rate: rt }, tEnd: Math.max(tEnd, dur), maxPts: 700 });
+    series1.push({ name: 'Infusion ' + sig(rt, 3) + ' mg/h × ' + dur + ' h', color: COL[3], x: s.t, y: s.c });
+    let cEnd = 0; for (let i = 0; i < s.t.length; i++) if (s.t[i] <= dur + 1e-9) cEnd = s.c[i];
+    const cssI = PKE.cssEq(p.vmaxDay, p.km, rt * 24, p.clLin);
+    infTxt = `<div class="chips"><span class="chip">Infusion rate = <b>${sig(rt * 24)}</b> mg/day</span><span class="chip">Equation Cₛₛ (continuous input) = <b>${sig(cssI)}</b> mg/L</span><span class="chip">Simulated C at end of infusion = <b>${sig(cEnd)}</b> mg/L</span></div>`;
+  }
+  let verdict = '';
+  if (rows.length >= 2) {
+    const base = rows[0].aucD;
+    let worst = 0; rows.forEach(r => { worst = Math.max(worst, Math.abs(r.aucD / base - 1)); });
+    const hi = rows.reduce((a, b) => (b.d.amt > a.d.amt ? b : a)), lo = rows.reduce((a, b) => (b.d.amt < a.d.amt ? b : a));
+    if (worst <= 0.05) verdict = '<span class="badge lin">Linear within 5%</span> AUC ∕ dose is constant across the doses shown.';
+    else verdict = `<span class="badge non">Nonlinear</span> AUC ∕ dose differs by up to ${Math.round(worst * 100)}% across doses. At the highest dose it is ${hi.aucD > lo.aucD ? 'higher' : 'lower'} than at the lowest (${hi.aucD > lo.aucD ? 'typical of saturable elimination' : 'typical of saturable absorption'}).`;
+  } else verdict = 'Enter at least two doses to run the dose-normalized comparison.';
+  $('verdict').innerHTML = '<p>' + verdict + '</p>' + infTxt;
+  let tb = '<tr><th>Dose (mg)</th><th class="num">Cₘₐₓ (mg/L)</th><th class="num">tₘₐₓ (h)</th><th class="num">AUC∞ (mg·h/L)</th><th class="num">AUC∞ ÷ dose</th><th class="num">AUC ÷ dose vs first</th><th class="num">Cₘₐₓ ÷ dose vs first</th></tr>';
+  rows.forEach(r => { tb += `<tr><td><b style="color:${r.d.col}">●</b> ${r.d.amt}</td><td class="num">${sig(r.cmax)}</td><td class="num">${sig(r.tmax)}</td><td class="num">${sig(r.auc)}</td><td class="num">${sig(r.aucD, 3)}</td><td class="num">${(r.aucD / rows[0].aucD * 100).toFixed(0)}%</td><td class="num">${(r.cmaxD / rows[0].cmaxD * 100).toFixed(0)}%</td></tr>`; });
+  $('resTable').innerHTML = tb;
+  const slog = $('semilog').checked;
+  if (cur === 'ct') {
+    const hl = p.vmaxDay > 0 ? [{ y: p.km, label: 'Kₘ', color: '#6b7a74' }] : [];
+    chart($('plot'), { h: PH, series: series1, xlabel: 'Time (h)', ylabel: 'Concentration (mg/L)', xname: 't (h)', xmin: 0, xmax: tEnd, ylog: slog, hlines: hl, aria: 'Concentration versus time' });
+    legend($('plotLegend'), series1);
+  } else if (cur === 'norm') {
+    chart($('plot'), { h: PH, series: series2, xlabel: 'Time (h)', ylabel: 'C ÷ dose (mg/L per mg)', xname: 't (h)', xmin: 0, xmax: tEnd, ylog: slog, aria: 'Dose-normalized concentration versus time' });
+    legend($('plotLegend'), series2);
+  } else if (cur === 'rate_el') {
+    const xm = Math.max(6 * p.km, 1.25 * Math.max.apply(null, rows.map(r => r.cmax)));
+    const X = [], Y = [], L = [];
+    for (let i = 0; i <= 200; i++) { const c = i / 200 * xm; X.push(c); Y.push(rate(p, c) * 24); L.push(p.vmaxDay / p.km * c); }
+    const s = [{ name: 'Michaelis–Menten elimination rate', color: '#22303a', x: X, y: Y }, { name: 'First-order extrapolation', color: '#6b7a74', dash: 1, w: 1.8, x: X, y: L }];
+    chart($('plot'), { h: PH, series: s, xlabel: 'Concentration (mg/L)', ylabel: 'Elimination rate (mg/day)', xname: 'C', xmin: 0, xmax: xm, ymin: 0, ymax: p.vmaxDay * 1.15, hlines: [{ y: p.vmaxDay, label: 'Vₘₐₓ', color: COL[1] }], vlines: [{ x: p.km, label: 'Kₘ', color: COL[1] }], points: rows.map(r => ({ x: r.cmax, y: rate(p, r.cmax) * 24, color: r.d.col, label: r.d.amt + ' mg' })), aria: 'Elimination rate versus concentration with operating points' });
+    legend($('plotLegend'), s.concat(rows.map(r => ({ name: 'Cₘₐₓ, ' + r.d.amt + ' mg', color: r.d.col }))));
+  } else if (cur === 'rate_abs') {
+    const maxD = Math.max.apply(null, rows.map(r => r.d.amt));
+    const xm = Math.max(4 * p.kmAbs, 1.1 * maxD);
+    const X = [], Y = [], L = [];
+    for (let i = 0; i <= 200; i++) { const a = i / 200 * xm; X.push(a); Y.push(p.vmaxAbs * a / (p.kmAbs + a)); L.push(p.vmaxAbs / p.kmAbs * a); }
+    const s = [{ name: 'Saturable absorption rate', color: '#22303a', x: X, y: Y }, { name: 'First-order extrapolation', color: '#6b7a74', dash: 1, w: 1.8, x: X, y: L }];
+    chart($('plot'), { h: PH, series: s, xlabel: 'Amount of drug in gut (mg)', ylabel: 'Absorption rate (mg/h)', xname: 'A', xmin: 0, xmax: xm, ymin: 0, ymax: p.vmaxAbs * 1.15, hlines: [{ y: p.vmaxAbs, label: 'Vₘₐₓ,abs', color: COL[1] }], vlines: [{ x: p.kmAbs, label: 'Kₘ,abs', color: COL[1] }], points: rows.map(r => ({ x: r.d.amt, y: p.vmaxAbs * r.d.amt / (p.kmAbs + r.d.amt), color: r.d.col, label: r.d.amt + ' mg' })), aria: 'Absorption rate versus gut amount with operating points' });
+    legend($('plotLegend'), s.concat(rows.map(r => ({ name: 'Initial gut amount, ' + r.d.amt + ' mg', color: r.d.col }))));
+  }
+}
+
+function renderSweep(p, cur) {
+  const amts = [num('d1'), num('d2'), num('d3')].filter(a => a > 0);
+  const dmin = (amts.length ? Math.min.apply(null, amts) : 30) / 3, dmax = (amts.length ? Math.max.apply(null, amts) : 300) * 3;
+  const N = 10, X = [], A = [], C = [], R = [];
+  for (let i = 0; i < N; i++) { const d = dmin * Math.pow(dmax / dmin, i / (N - 1)); const r = PKE.aucInf(p, d); X.push(d); A.push(r.auc / d); C.push(r.cmax / d); R.push(r); }
+  const useA = cur === 'auc', Y = useA ? A : C;
+  const pts = amts.map((d, i) => { const r = PKE.aucInf(p, d); return { x: d, y: useA ? r.auc / d : r.cmax / d, color: COL[i % 3] }; });
+  const s = [{ name: useA ? 'AUC∞ ÷ dose' : 'Cₘₐₓ ÷ dose', color: COL[0], x: X, y: Y }];
+  chart($('plot'), { h: PH, series: s, xlabel: 'Dose (mg, log scale)', ylabel: (useA ? 'AUC∞ ÷ dose (mg·h/L per mg)' : 'Cₘₐₓ ÷ dose (mg/L per mg)'), xname: 'dose (mg)', xlog: true, xmin: dmin, xmax: dmax, ymin: 0, hlines: [{ y: Y[0], label: 'linear expectation', color: '#6b7a74' }], points: pts, aria: 'Dose-normalized exposure versus dose' });
+  legend($('plotLegend'), s.concat(amts.map((d, i) => ({ name: d + ' mg', color: COL[i % 3] }))));
+  const chg = (A[N - 1] / A[0] - 1) * 100;
+  let msg;
+  if (Math.abs(chg) <= 5) msg = '<span class="badge lin">Linear within 5%</span> AUC ∕ dose is constant across the dose range.';
+  else msg = `<span class="badge non">Nonlinear</span> AUC ∕ dose changes by ${chg > 0 ? '+' : ''}${chg.toFixed(0)}% from the lowest to the highest dose, which is ${chg > 0 ? 'typical of saturable elimination' : 'typical of saturable absorption'}.`;
+  $('sweepMsg').innerHTML = '<p>' + msg + '</p>';
+  let tb = '<tr><th class="num">Dose (mg)</th><th class="num">AUC∞ (mg·h/L)</th><th class="num">AUC∞ ÷ dose</th><th class="num">AUC ÷ dose vs lowest</th><th class="num">Cₘₐₓ (mg/L)</th><th class="num">Cₘₐₓ ÷ dose vs lowest</th></tr>';
+  X.forEach((d, i) => { tb += `<tr><td class="num">${sig(d)}</td><td class="num">${sig(R[i].auc)}</td><td class="num">${sig(A[i], 3)}</td><td class="num">${(A[i] / A[0] * 100).toFixed(0)}%</td><td class="num">${sig(R[i].cmax)}</td><td class="num">${(C[i] / C[0] * 100).toFixed(0)}%</td></tr>`; });
+  $('sweepTable').innerHTML = tb;
+}
+
+function renderSteady(p, cur) {
+  const dose = num('md_dose'), tau = Math.max(num('md_tau'), 0.1), days = Math.min(Math.max(num('md_days'), 1), 120);
+  const n = Math.max(1, Math.floor(days * 24 / tau + 1e-9));
+  const warn = [];
+  let nn = n; if (n > 1500) { nn = 1500; warn.push('Limited to 1,500 doses.'); }
+  const tEnd = nn * tau;
+  const dl = []; for (let k = 0; k < nn; k++) dl.push({ t: k * tau, amount: dose });
+  const sim = PKE.simulate(p, { doses: dl, tEnd, window: [tEnd - tau, tEnd], maxPts: 2000 });
+  const simAvg = sim.auc / tau;
+  const sat = p.route === 'oral' && p.absorption === 'sat';
+  const Feff = p.route === 'oral' && !sat ? p.F : 1;
+  const Rday = Feff * dose * 24 / tau;
+  let chips = `<span class="chip">Dose rate (before F) = <b>${sig(dose * 24 / tau)}</b> mg/day</span>`;
+  if (!sat && p.route === 'oral') chips += `<span class="chip">F · dose rate = <b>${sig(Rday)}</b> mg/day</span>`;
+  const hl = [];
+  let eq = null, runaway = false, wh = warn.length ? `<div class="callout warn">${warn.join(' ')}</div>` : '';
+  if (sat) {
+    chips += `<span class="chip">Simulated average Cₛₛ = <b>${sig(simAvg)}</b> mg/L</span>`;
+    wh += '<div class="callout">Absorption is saturable, so bioavailability depends on the dose and interval. The steady-state equations assume a constant F, so <b>there is no appropriate equation here</b>. Use the simulation and change τ at the same daily dose.</div>';
+  } else {
+    if (p.vmaxDay > 0) { runaway = p.clLin <= 0 && Rday >= p.vmaxDay; if (!runaway) eq = PKE.cssEq(p.vmaxDay, p.km, Rday, p.clLin); }
+    else eq = p.clLin > 0 ? Rday / (p.clLin * 24) : null;
+    if (runaway) {
+      wh += `<div class="callout warn"><b>No steady state exists.</b> The dose rate (${sig(Rday)} mg/day) is at or above Vₘₐₓ (${sig(p.vmaxDay)} mg/day) and there is no parallel linear pathway, so the concentration keeps rising.</div>`;
+      chips += `<span class="chip">Simulated C at end = <b>${sig(sim.final[1] / p.V)}</b> mg/L</span>`;
+    } else {
+      chips += `<span class="chip">Equation Cₛₛ = <b>${sig(eq)}</b> mg/L</span><span class="chip">Simulated average Cₛₛ (last interval) = <b>${sig(simAvg)}</b> mg/L</span><span class="chip">Difference = <b>${((simAvg / eq - 1) * 100).toFixed(1)}%</b></span>`;
+      hl.push({ y: eq, label: 'equation Cₛₛ', color: COL[1] });
+      if (simAvg < 0.97 * eq || simAvg > 1.03 * eq) wh += '<div class="callout">The simulated average differs from the equation by more than 3%. Either steady state has not been reached (lengthen the duration), or the concentration swings across a wide range within each interval. The equation assumes a near-constant concentration; when peaks rise far above Kₘ the real average is higher. Shorten τ and reduce the dose to see the two converge.</div>';
+    }
+  }
+  $('mdWarn').innerHTML = wh; $('mdChips').innerHTML = chips;
+  if (p.vmaxDay > 0) hl.push({ y: p.km, label: 'Kₘ', color: '#6b7a74' });
+  if (cur === 'profile') {
+    const s = [{ name: 'Simulated concentration', color: COL[0], x: sim.t.map(v => v / 24), y: sim.c, w: 1.8 }];
+    chart($('plot'), { h: PH, series: s, xlabel: 'Time (days)', ylabel: 'Concentration (mg/L)', xname: 'day', xmin: 0, xmax: tEnd / 24, ylog: $('semilog').checked, hlines: hl, aria: 'Concentration during multiple dosing' });
+    legend($('plotLegend'), s.concat(hl.map(h => ({ name: h.label, color: h.color, dash: 1 }))));
+  } else if (p.vmaxDay > 0) {
+    const rMax = p.clLin > 0 ? 1.6 * p.vmaxDay : 0.95 * p.vmaxDay;
+    const X = [], Y = [], L = [], ini = 1 / (p.clLin * 24 + p.vmaxDay / p.km);
+    for (let i = 0; i <= 200; i++) { const r = i / 200 * rMax; X.push(r); Y.push(PKE.cssEq(p.vmaxDay, p.km, r, p.clLin)); L.push(r * ini); }
+    const ymx = p.clLin > 0 ? Y[Y.length - 1] * 1.05 : 12 * p.km;
+    const ser = [{ name: 'Cₛₛ from equation', color: COL[0], x: X, y: Y }, { name: 'Linear projection from low doses', color: '#6b7a74', dash: 1, w: 1.8, x: X, y: L }];
+    const pts = []; if (eq != null && isFinite(eq) && !sat) pts.push({ x: Rday, y: eq, color: COL[1], label: 'your regimen' });
+    chart($('plot'), { h: PH, series: ser, xlabel: 'Dose rate F·X₀/τ (mg/day)', ylabel: 'Cₛₛ (mg/L)', xname: 'dose rate', xmin: 0, xmax: rMax, ymin: 0, ymax: ymx, vlines: p.clLin > 0 ? [] : [{ x: p.vmaxDay, label: 'Vₘₐₓ', color: COL[1] }], points: pts, aria: 'Steady-state concentration versus dose rate' });
+    legend($('plotLegend'), ser);
+  } else {
+    $('plot').innerHTML = '<p class="small" style="padding:30px 10px">Elimination is first-order for this preset, so Cₛₛ is simply proportional to the dose rate. Choose a preset with Michaelis–Menten elimination (or set Vₘₐₓ above 0 in Advanced parameters) to see the saturable relationship.</p>';
+    $('plotLegend').innerHTML = '';
+  }
+}
+const dUpdate = debounce(updateSim, 140);
+const PARAM_IDS = ['p_route', 'p_abs', 'p_ka', 'p_F', 'p_vabs', 'p_kabs', 'p_kt', 'p_V', 'p_cl', 'p_vmax', 'p_km'];
+['p_route', 'p_abs', 'p_ka', 'p_F', 'p_vabs', 'p_kabs', 'p_kt', 'p_V', 'p_cl', 'p_vmax', 'p_km', 'p_act', 'd1', 'd2', 'd3', 'tEnd', 'inf_on', 'inf_rate', 'inf_dur', 'semilog', 'md_dose', 'md_tau', 'md_days'].forEach(id => {
+  $(id).addEventListener('input', () => { if (loading) return; if (PARAM_IDS.includes(id) && $('preset').value !== 'custom') { $('preset').value = 'custom'; $('presetInfo').textContent = PRESETS.custom.info; } dUpdate(); });
+  $(id).addEventListener('change', () => { if (!loading) dUpdate(); });
+});
+document.querySelectorAll('#modeBar button').forEach(b => b.addEventListener('click', () => { SIM.mode = b.dataset.mode; updateSim(); }));
+
+/* ====================== PROBLEM CARDS ====================== */
+function renderProblem(host, getProb, opts) {
+  opts = opts || {};
+  const wrap = document.createElement('div'); wrap.className = 'q'; host.appendChild(wrap);
+  let prob, attempts = 0, solved = false;
+  const state = { attempted: false, correct: false };
+  function draw() {
+    prob = getProb(); attempts = 0; solved = false;
+    wrap.innerHTML = `<div class="tag">${prob.title} · ${prob.type} · tolerance ±${prob.tol * 100}%</div><div style="margin:6px 0">${prob.stem}</div>
+      <div class="ansrow"><label class="sr" for="in_${prob.uid}">Your answer</label><input type="number" step="any" id="in_${prob.uid}" aria-label="Your answer"><span>${prob.unit}</span><button class="btn" data-a="check">Check</button><button class="btn alt" data-a="sol" disabled>Show worked solution</button>${opts.regen ? '<button class="btn alt" data-a="new">New numbers</button>' : ''}</div>
+      <div class="fb" id="fb_${prob.uid}" role="status"></div><div class="sol" id="sol_${prob.uid}">${prob.solution}</div>`;
+    const inp = wrap.querySelector('input'), fb = wrap.querySelector('.fb'), sol = wrap.querySelector('.sol'), solBtn = wrap.querySelector('[data-a=sol]');
+    const check = () => {
+      const v = parseFloat(inp.value);
+      if (!isFinite(v)) { fb.className = 'fb show bad'; fb.textContent = 'Enter a number first.'; return; }
+      attempts++; state.attempted = true;
+      const err = Math.abs(v - prob.ans) / Math.abs(prob.ans);
+      solBtn.disabled = false;
+      if (err <= prob.tol) { fb.className = 'fb show ok'; fb.innerHTML = `<b>Correct.</b> Within ±${prob.tol * 100}% of ${fmt(prob.ans, prob.dec)} ${prob.unit}.`; if (!solved) { solved = true; state.correct = true; if (opts.onResult) opts.onResult(true, attempts); } sol.classList.add('show'); }
+      else { fb.className = 'fb show bad'; fb.innerHTML = `<b>Not within tolerance.</b> ${prob.hint || 'Recheck the equation and the units (dose rate in mg/day).'} ${attempts >= 2 ? 'The worked solution is available.' : ''}`; if (opts.onResult && attempts === 1) opts.onResult(false, 1); }
+    };
+    wrap.querySelector('[data-a=check]').addEventListener('click', check);
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
+    solBtn.addEventListener('click', () => sol.classList.toggle('show'));
+    const nb = wrap.querySelector('[data-a=new]'); if (nb) nb.addEventListener('click', draw);
+  }
+  draw();
+  return state;
+}
+let uidN = 0;
+const rnd = (a, b, step) => { const n = Math.round((b - a) / step); return +(a + Math.floor(Math.random() * (n + 1)) * step).toFixed(6); };
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const DRUGS = [
+  { n: 'Phenytoin', cls: 'an antiepileptic', kmR: [3, 8, 0.5], vmR: [300, 700, 10] },
+  { n: 'Theophylline', cls: 'a bronchodilator', kmR: [6, 14, 0.5], vmR: [400, 900, 10] },
+  { n: 'Salicylate', cls: 'an analgesic and antipyretic', kmR: [20, 60, 2.5], vmR: [600, 1400, 20] }
+];
+function drugParams() { const d = pick(DRUGS); return { d, km: rnd(...d.kmR), vmax: rnd(...d.vmR) }; }
+const ssHead = (d, km, vmax) => `<b>${d.n}</b>, ${d.cls}, is eliminated by capacity-limited metabolism with K<sub>M</sub> = <b>${km} mg/L</b> and V<sub>max</sub> = <b>${vmax} mg/day</b>.`;
+
+const PROBLEMS = {
+  cssFromRate: () => { const { d, km, vmax } = drugParams(); const R = Math.round(vmax * rnd(0.3, 0.8, 0.05) / 5) * 5; const ans = R * km / (vmax - R);
+    return { uid: ++uidN, title: 'Css from dose rate', type: 'Single-step', tol: 0.05, dec: 1, unit: 'mg/L', ans,
+      stem: `${ssHead(d, km, vmax)} The drug is given by IV at a dose rate of <b>${R} mg/day</b>. What average steady-state concentration results? Report to one decimal place.`,
+      hint: 'Use C<sub>ss</sub> = (X₀/τ)·K<sub>M</sub> ∕ (V<sub>max</sub> − X₀/τ).',
+      solution: `C<sub>ss</sub> = (${R} × ${km}) ∕ (${vmax} − ${R}) = ${R * km} ∕ ${vmax - R} = <b>${ans.toFixed(2)} mg/L</b>.` }; },
+  doseForCss: () => { const { d, km, vmax } = drugParams(); const tg = rnd(km * 0.8, km * 3, 0.5); const ans = vmax * tg / (km + tg);
+    return { uid: ++uidN, title: 'Dose rate for target Css', type: 'Single-step', tol: 0.05, dec: 0, unit: 'mg/day', ans,
+      stem: `${ssHead(d, km, vmax)} What IV dose rate produces an average steady-state concentration of <b>${tg} mg/L</b>? Report to the nearest whole mg/day.`,
+      hint: 'Rearrange to X₀/τ = V<sub>max</sub>·C<sub>ss</sub> ∕ (K<sub>M</sub> + C<sub>ss</sub>).',
+      solution: `X₀/τ = (${vmax} × ${tg}) ∕ (${km} + ${tg}) = ${(vmax * tg).toFixed(1)} ∕ ${(km + tg).toFixed(1)} = <b>${ans.toFixed(0)} mg/day</b>.` }; },
+  vmaxFromCss: () => { const { d, km, vmax } = drugParams(); const R = Math.round(vmax * rnd(0.35, 0.7, 0.05) / 5) * 5; const css = +(R * km / (vmax - R)).toFixed(1); const ans = R * (km + css) / css;
+    return { uid: ++uidN, title: 'Patient Vmax from one Css', type: 'Single-step', tol: 0.05, dec: 0, unit: 'mg/day', ans,
+      stem: `<b>${d.n}</b>, ${d.cls}, has a population K<sub>M</sub> of <b>${km} mg/L</b>. A patient receiving <b>${R} mg/day</b> IV has a measured average steady-state concentration of <b>${css} mg/L</b>. Assuming the population K<sub>M</sub>, estimate this patient's V<sub>max</sub> to the nearest whole mg/day.`,
+      hint: 'Rearrange to V<sub>max</sub> = (X₀/τ)·(K<sub>M</sub> + C<sub>ss</sub>) ∕ C<sub>ss</sub>.',
+      solution: `V<sub>max</sub> = ${R} × (${km} + ${css}) ∕ ${css} = ${R} × ${(km + css).toFixed(2)} ∕ ${css} = <b>${ans.toFixed(0)} mg/day</b>.` }; },
+  oralF: () => { const { d, km, vmax } = drugParams(); const F = rnd(0.5, 0.9, 0.05); const R = Math.round(vmax * rnd(0.35, 0.65, 0.05) / 5) * 5; const eff = F * R; const ans = eff * km / (vmax - eff);
+    return { uid: ++uidN, title: 'Oral formulation', type: 'Single-step', tol: 0.05, dec: 1, unit: 'mg/L', ans,
+      stem: `${ssHead(d, km, vmax)} An oral formulation with bioavailability <b>F = ${F}</b> is given at a dose rate of <b>${R} mg/day</b>. What average steady-state concentration results? Report to one decimal place.`,
+      hint: 'Replace X₀/τ by F·X₀/τ in the steady-state equation.',
+      solution: `F·X₀/τ = ${F} × ${R} = ${eff.toFixed(1)} mg/day. C<sub>ss</sub> = (${eff.toFixed(1)} × ${km}) ∕ (${vmax} − ${eff.toFixed(1)}) = <b>${ans.toFixed(2)} mg/L</b>.` }; },
+  twoPoint: () => { const { d, km, vmax } = drugParams(); let R1, R2, c1, c2, r;
+    for (let t = 0; t < 50; t++) { R1 = Math.round(vmax * rnd(0.25, 0.45, 0.05) / 5) * 5; R2 = Math.round(vmax * rnd(0.55, 0.8, 0.05) / 5) * 5; c1 = +(R1 * km / (vmax - R1)).toFixed(2); c2 = +(R2 * km / (vmax - R2)).toFixed(2); r = R2 / R1; if (Math.abs(c2 / c1 - r) > 0.5 && R2 > R1 * 1.3) break; }
+    const kv = PKE.kmVmaxFromTwo(R1, c1, R2, c2); const ans = kv.vmax;
+    return { uid: ++uidN, title: 'Km and Vmax from two steady states', type: 'Multi-step', tol: 0.10, dec: 0, unit: 'mg/day', ans,
+      stem: `<b>${d.n}</b>, ${d.cls}, is given by IV to one patient at two dose rates. At <b>${R1} mg/day</b> the average steady-state concentration is <b>${c1} mg/L</b>; at <b>${R2} mg/day</b> it is <b>${c2} mg/L</b>. Estimate this patient's V<sub>max</sub> to the nearest whole mg/day. (Find K<sub>M</sub> first.)`,
+      hint: 'Write X₀/τ = V<sub>max</sub>·C<sub>ss</sub>∕(K<sub>M</sub>+C<sub>ss</sub>) for both pairs, eliminate V<sub>max</sub> to get K<sub>M</sub>, then back-substitute.',
+      solution: `Ratio r = ${R2}∕${R1} = ${r.toFixed(3)}. K<sub>M</sub> = C₂(r − 1)∕(C₂∕C₁ − r) = ${c2}×${(r - 1).toFixed(3)} ∕ (${(c2 / c1).toFixed(3)} − ${r.toFixed(3)}) = <b>${kv.km.toFixed(2)} mg/L</b>. Then V<sub>max</sub> = ${R1}×(${kv.km.toFixed(2)} + ${c1})∕${c1} = <b>${kv.vmax.toFixed(0)} mg/day</b>.` }; },
+  pctChange: () => { const { d, km, vmax } = drugParams(); const R0 = Math.round(vmax * rnd(0.5, 0.75, 0.05) / 5) * 5; let pc = rnd(5, 15, 1); let R1 = Math.round(R0 * (1 + pc / 100)); while (R1 >= 0.95 * vmax) { pc -= 1; R1 = Math.round(R0 * (1 + pc / 100)); }
+    const c0 = R0 * km / (vmax - R0), c1 = R1 * km / (vmax - R1); const ans = (c1 / c0 - 1) * 100; const pcAct = (R1 / R0 - 1) * 100;
+    return { uid: ++uidN, title: 'Percent change in Css', type: 'Multi-step', tol: 0.10, dec: 0, unit: '% increase', ans,
+      stem: `${ssHead(d, km, vmax)} A patient's IV dose rate is raised from <b>${R0} mg/day</b> to <b>${R1} mg/day</b>. By what percentage does the average steady-state concentration increase? Report the percent increase to the nearest whole number.`,
+      hint: 'Calculate C<sub>ss</sub> at both dose rates, then compute (C<sub>ss,new</sub> ∕ C<sub>ss,old</sub> − 1) × 100.',
+      solution: `C<sub>ss,old</sub> = ${R0}×${km}∕(${vmax}−${R0}) = ${c0.toFixed(2)} mg/L. C<sub>ss,new</sub> = ${R1}×${km}∕(${vmax}−${R1}) = ${c1.toFixed(2)} mg/L. Increase = (${c1.toFixed(2)}∕${c0.toFixed(2)} − 1)×100 = <b>${ans.toFixed(0)}%</b>, from a ${pcAct.toFixed(1)}% increase in dose rate.` }; }
+};
+
+/* ---------- Session 21 fixed problems ---------- */
+function s21Probs() {
+  const km = 5, vm = 500;
+  const mk = (title, stem, ans, dec, unit, sol, hint) => () => ({ uid: ++uidN, title, type: 'Single-step', tol: 0.05, dec, unit, ans, stem, solution: sol, hint });
+  const css = (R, K, V) => R * K / (V - R);
+  return [
+    mk('Q1 · Dose rate', 'What dose rate produces an average steady-state concentration of <b>15 mg/L</b>?', vm * 15 / (km + 15), 0, 'mg/day', `X₀/τ = 500 × 15 ∕ (5 + 15) = <b>375 mg/day</b>.`),
+    mk('Q2 · Css after a small dose increase', 'The dose rate is increased to <b>400 mg/day</b> (a 6.7% increase). What is the new average steady-state concentration?', css(400, km, vm), 1, 'mg/L', `C<sub>ss</sub> = 400 × 5 ∕ (500 − 400) = <b>20 mg/L</b>. A 6.7% rise in dose rate gives a 33% rise in C<sub>ss</sub> and exits the therapeutic window.`),
+    mk('Q3 · Oral formulation', 'The original dose rate (<b>375 mg/day</b>) is switched from IV to an oral formulation that is <b>75% bioavailable</b>. What average steady-state concentration results?', css(0.75 * 375, km, vm), 1, 'mg/L', `F·X₀/τ = 0.75 × 375 = 281.25 mg/day. C<sub>ss</sub> = 281.25 × 5 ∕ (500 − 281.25) = <b>6.4 mg/L</b>, a 57% fall.`),
+    mk('Q4 · Lower KM', 'At <b>375 mg/day</b> IV and V<sub>max</sub> = 500 mg/day, what is C<sub>ss</sub> in a patient whose K<sub>M</sub> is <b>2.5 mg/L</b>?', css(375, 2.5, vm), 1, 'mg/L', `C<sub>ss</sub> = 375 × 2.5 ∕ (500 − 375) = <b>7.5 mg/L</b>. Halving K<sub>M</sub> halves C<sub>ss</sub>: proportional.`),
+    mk('Q5 · Higher KM', 'Same dose rate and V<sub>max</sub>. What is C<sub>ss</sub> in a patient whose K<sub>M</sub> is <b>7.5 mg/L</b>?', css(375, 7.5, vm), 1, 'mg/L', `C<sub>ss</sub> = 375 × 7.5 ∕ 125 = <b>22.5 mg/L</b>. A 50% rise in K<sub>M</sub> gives a 50% rise in C<sub>ss</sub>.`),
+    mk('Q6 · Lower Vmax', 'Same dose rate (375 mg/day IV), K<sub>M</sub> = 5 mg/L. What is C<sub>ss</sub> in a patient whose V<sub>max</sub> is <b>450 mg/day</b>?', css(375, km, 450), 0, 'mg/L', `C<sub>ss</sub> = 375 × 5 ∕ (450 − 375) = <b>25 mg/L</b>.`),
+    mk('Q7 · Even lower Vmax', 'Same conditions, but V<sub>max</sub> is <b>400 mg/day</b>. What is C<sub>ss</sub>?', css(375, km, 400), 0, 'mg/L', `C<sub>ss</sub> = 375 × 5 ∕ (400 − 375) = <b>75 mg/L</b>. A 20% fall in V<sub>max</sub> gives a five-fold rise in C<sub>ss</sub>. With V<sub>max</sub> 1000 mg/day it would be 3 mg/L.`)
+  ];
+}
+
+/* ====================== CASE STUDIES ====================== */
+const CASES = [
+  { title: 'Case 1 · Phenytoin IV: two doses, two shapes', preset: 'phyIV', over: { doses: [72, 864, 0], semilog: true, view: 'ct' }, tag: 'Saturable metabolism',
+    scen: 'The same patient receives two IV bolus doses of phenytoin on different occasions: one gives an initial concentration C₀ of 1 mg/L and the other a C₀ of 12 mg/L. Kₘ is 5 mg/L and the half-life at low concentration is 12 h.',
+    qs: [
+      ['Sketch both curves on semilog axes before you look. Is either curve a straight line?', 'The C₀ = 1 mg/L curve is a straight line (first-order, C ≪ Kₘ, t½ ≈ 12 h). The C₀ = 12 mg/L curve is initially flatter (zero-order, elimination saturated) and bends toward the low-dose slope once the concentration falls below about Kₘ = 5 mg/L.'],
+      ['Compare AUC ∕ dose for the two doses. Which is larger and why?', 'AUC ∕ dose is larger for the high dose, because clearance is lower while the enzyme is saturated. A 12-fold higher dose therefore produces a much more than 12-fold higher AUC.'],
+      ['Once both curves are below Kₘ, how do their slopes compare?', 'They become parallel: elimination is first-order again, with the same terminal half-life.']
+    ] },
+  { title: 'Case 2 · Phenytoin oral: why does tₘₐₓ move?', preset: 'phyOral', over: { doses: [90, 950, 0], semilog: false }, tag: 'Saturable metabolism, first-order absorption',
+    scen: 'Oral phenytoin is absorbed by a first-order process. Two doses produce Cₘₐₓ of about 1 mg/L and about 12 mg/L.',
+    qs: [
+      ['Absorption is first-order for both doses. What, then, explains a later tₘₐₓ for the high dose?', 'Elimination is saturated at the higher concentrations, so it is slower in the early phase. Absorption continues to add drug faster than elimination removes it for longer, so the peak occurs later (about 5.7 h versus 4.3 h).'],
+      ['Check Cₘₐₓ ∕ dose for the two doses in the table. What does it tell you?', 'Cₘₐₓ ∕ dose is higher for the high dose, consistent with saturable elimination reducing clearance.']
+    ] },
+  { title: 'Case 3 · Acyclovir: the opposite pattern', preset: 'acv', over: { doses: [200, 800, 0], view: 'norm' }, tag: 'Saturable absorption',
+    scen: 'A 200 mg oral dose of acyclovir gives Cₘₐₓ ≈ 0.8 mg/L at tₘₐₓ ≈ 2 h. An 800 mg dose, which saturates the intestinal transporter, gives Cₘₐₓ ≈ 1.5 mg/L. Elimination is first-order (t½ 3 h).',
+    qs: [
+      ['The dose is four times larger. By what factor does Cₘₐₓ rise? What would linear PK predict?', 'Cₘₐₓ rises about 1.9-fold, whereas linear PK predicts 4-fold.'],
+      ['Compare terminal slopes on a semilog axis. What does this tell you about which process is saturating?', 'The terminal slopes are parallel (same t½ = 3 h), so elimination is still first-order. Lower C ∕ dose at the higher dose therefore points to saturable absorption.'],
+      ['Contrast with phenytoin: in which direction does AUC ∕ dose change, and why?', 'Saturable absorption lowers AUC ∕ dose with dose (less drug absorbed); saturable elimination raises AUC ∕ dose with dose (less drug cleared per unit time).']
+    ] },
+  { title: 'Case 4 · Gabapentin: bioavailability that depends on the dose', preset: 'gbp', over: { doses: [100, 400, 1600], md: { dose: 1200, tau: 8, days: 4 } }, tag: 'Saturable intestinal absorption (real-world)',
+    scen: 'Gabapentin is absorbed by the L-type amino acid transporter. In healthy volunteers, oral bioavailability fell from about 74% at 100 mg to about 36% at 1600 mg (Stewart 1993). It is not metabolized and is not protein bound, and it is eliminated by the kidney, so absorption is the only nonlinearity.',
+    qs: [
+      ['Read AUC ∕ dose for 100 mg and 1600 mg from the table. Does it follow the published change in bioavailability?', 'AUC ∕ dose falls to about half between 100 and 1600 mg, matching the fall in F (from 74% to 36%) because clearance is constant.'],
+      ['Gidal 1998 found that at 4800 mg/day, dividing the dose four ways (instead of three) raised the average bioavailability. In Steady state mode, compare 1200 mg q8h with 900 mg q6h (same 3600 mg/day). Which gives the higher simulated average Cₛₛ, and why?', 'The more frequent, smaller doses put less drug in the gut at once, so the transporter is less saturated and a larger fraction is absorbed; q6h gives a higher average Cₛₛ. This is a model-based demonstration of the published direction of effect; the fitted model is illustrative and is not expected to reproduce the published percentages.'],
+      ['Why is there no appropriate steady-state equation for gabapentin dosing?', 'The equation assumes a constant F. For gabapentin F depends on the dose and the interval, so a single F cannot describe it.']
+    ],
+    note: 'Source: Stewart BH et al., Pharm Res 1993; Gidal BE et al., Epilepsy Res 1998.' },
+  { title: 'Case 5 · 5-Fluorouracil: bolus versus infusion', preset: 'fu', over: { doses: [720, 180, 0], tEnd: 48 }, tag: 'Saturable metabolism (DPD) (real-world)',
+    scen: '5-FU is cleared mainly by dihydropyrimidine dehydrogenase (DPD). In 21 colorectal cancer patients, nonlinear elimination fit with Vₘₐₓ ≈ 1390 mg/h and Kₘ ≈ 5.57 mg/L (Terret 2000). A 400 mg/m² bolus (about 720 mg at 1.8 m²) gives C₀ ≈ 48 mg/L if V ≈ 15 L (assumed for illustration), far above Kₘ. A 600 mg/m² infusion over 22 h (49.1 mg/h) is far below Vₘₐₓ.',
+    qs: [
+      ['Is the bolus eliminated mostly by zero-order or first-order kinetics at first? And the infusion?', 'The bolus starts at about 9 × Kₘ, so elimination is near zero-order and the early decline is nearly linear in time. The infusion sits at about 0.2 mg/L, much lower than Kₘ, so it is in the first-order region.'],
+      ['Calculate Cₛₛ for the 49.1 mg/h infusion by hand (dose rate in mg/day, Vₘₐₓ = 33,360 mg/day).', 'Dose rate = 49.1 × 24 = 1178 mg/day. Cₛₛ = 1178 × 5.57 ∕ (33,360 − 1178) = 0.204 mg/L. The simulated plateau matches.'],
+      ['Set enzyme activity to 60% under Advanced parameters (mimicking DPD deficiency) and look at the infusion. By how much does Cₛₛ rise for a 40% fall in Vₘₐₓ?', 'Cₛₛ rises from about 0.20 to about 0.35 mg/L (roughly 70% higher). In the first-order region Cₛₛ is inversely proportional to Vₘₐₓ, and the reduced capacity also makes a bolus much more dangerous. The 40% reduction is from a secondary source and is used here as an illustration.']
+    ],
+    note: 'Source: Terret C et al., Clin Pharmacol Ther 2000. The volume of distribution is an assumption.' }
+];
+function buildCases() {
+  const host = $('caseList');
+  CASES.forEach((c, i) => {
+    const card = document.createElement('div'); card.className = 'card';
+    card.innerHTML = `<h2>${c.title}</h2><p class="small"><b>${c.tag}</b></p><p>${c.scen}</p>` +
+      c.qs.map((q, j) => `<details><summary>Question ${j + 1}: ${q[0]}</summary><div class="callout">${q[1]}</div></details>`).join('') +
+      (c.note ? `<p class="small">${c.note}</p>` : '') +
+      `<div class="btnrow"><button class="btn" data-case="${i}">Open this case in the simulator</button></div>`;
+    host.appendChild(card);
+  });
+  host.querySelectorAll('[data-case]').forEach(b => b.addEventListener('click', () => { const c = CASES[+b.dataset.case]; loadPreset(c.preset, c.over); showTab('sim'); }));
+  const sp = $('s21Problems'); s21Probs().forEach(f => renderProblem(sp, f, {}));
+  // sensitivity chart
+  const F = [], Km = [], Vm = [];
+  for (let i = 0; i <= 120; i++) { const f = 0.8 + i / 120 * 0.8; F.push(f); Km.push(PKE.cssEq(500, 5 * f, 375, 0) / 15); Vm.push(500 * f > 375 ? PKE.cssEq(500 * f, 5, 375, 0) / 15 : NaN); }
+  const s = [{ name: 'Change in Kₘ', color: COL[1], x: F, y: Km }, { name: 'Change in Vₘₐₓ', color: COL[0], x: F, y: Vm }];
+  chart($('ch7'), { series: s, xlabel: 'Parameter ÷ population value (fold-change)', ylabel: 'Cₛₛ ÷ original Cₛₛ (15 mg/L)', xname: 'fold', xmin: 0.8, xmax: 1.6, ymin: 0, ymax: 6, aria: 'Relative steady-state concentration versus fold change in Km or Vmax' });
+  legend($('lg7'), s);
+}
+
+/* ====================== ASSESSMENT ====================== */
+const CONCEPTS = [
+  { id: 'c1', tag: 'Basic concept', q: 'All of the following processes may lead to nonlinear pharmacokinetics EXCEPT:',
+    opts: [['a', 'Carrier-mediated absorption in the intestine', 0, 'Transporters have a finite capacity and can saturate.'], ['b', 'Enzyme-mediated metabolism in the liver', 0, 'Enzymes have a finite capacity and can saturate.'], ['c', 'Binding of a drug to plasma proteins', 0, 'Binding sites are finite and can saturate.'], ['d', 'Glomerular filtration in the kidneys', 1, 'Filtration is a passive, first-order process with no capacity limit.']] },
+  { id: 'c2', tag: 'Relationship', q: 'An IV bolus of 400 mg gives an AUC about 7 times that of a 100 mg IV bolus in the same subject. What is the most consistent explanation?',
+    opts: [['a', 'Saturable elimination', 1, 'Less drug is cleared per unit time at high concentrations, so AUC ∕ dose rises.'], ['b', 'Saturable absorption', 0, 'IV dosing bypasses absorption.'], ['c', 'First-order elimination obeying superposition', 0, 'Superposition predicts a 4-fold AUC increase.'], ['d', 'A larger volume of distribution at the higher dose', 0, 'A change in volume does not alter AUC for a given dose and clearance.']] },
+  { id: 'c3', tag: 'Special scenario', q: 'An oral dose is increased 4-fold. Cₘₐₓ rises only about 1.9-fold, tₘₐₓ increases modestly, and the terminal half-life is unchanged. Which process is most likely saturating?',
+    opts: [['a', 'Absorption', 1, 'Lower C ∕ dose with an unchanged terminal slope indicates that elimination is still first-order, so absorption is limiting.'], ['b', 'Hepatic metabolism', 0, 'Saturable metabolism would raise C ∕ dose and lengthen the terminal half-life.'], ['c', 'Glomerular filtration', 0, 'Filtration does not saturate.'], ['d', 'None; this is linear', 0, 'Linear PK would give a 4-fold increase in Cₘₐₓ.']] },
+  { id: 'c4', tag: 'Misconception', q: 'A patient is at steady state with dose rate 375 mg/day, Vₘₐₓ 500 mg/day and Kₘ 5 mg/L (Cₛₛ 15 mg/L). Which variation produces the larger change in Cₛₛ at the same dose rate?',
+    opts: [['a', 'A 20% decrease in Vₘₐₓ (to 400 mg/day)', 1, 'Cₛₛ rises five-fold, to 75 mg/L.'], ['b', 'A 50% increase in Kₘ (to 7.5 mg/L)', 0, 'Cₛₛ rises 50%, to 22.5 mg/L: proportional to Kₘ.'], ['c', 'They produce the same change', 0, 'Cₛₛ is proportional to Kₘ but changes more than proportionally with Vₘₐₓ.'], ['d', 'Cannot be determined without Vd', 0, 'Vd does not affect average Cₛₛ.']] },
+  { id: 'c5', tag: 'Special scenario', q: 'A patient with Vₘₐₓ 500 mg/day and no parallel linear pathway is given 520 mg/day by IV infusion. What is expected?',
+    opts: [['a', 'Cₛₛ is about 5 times Kₘ', 0, 'The steady-state equation requires dose rate < Vₘₐₓ.'], ['b', 'No steady state: concentration keeps rising', 1, 'Elimination is capped at Vₘₐₓ, below the input rate.'], ['c', 'Cₛₛ is negative', 0, 'A negative result from the equation signals that no steady state exists; it is not a real concentration.'], ['d', 'Concentration plateaus at Kₘ', 0, 'Kₘ is not a plateau; the rate is only half of Vₘₐₓ there.']] }
+];
+const score = { c: 0, cDone: 0, p: {}, pTry: {} };
+function updateScore() {
+  const pd = Object.keys(score.pTry).length, pc = Object.values(score.p).filter(Boolean).length;
+  $('scoreBar').innerHTML = `<span>Concept items answered: <b>${score.cDone}/${CONCEPTS.length}</b> · correct: <b>${score.c}</b></span><span>Calculation types attempted: <b>${pd}/6</b> · correct: <b>${pc}</b></span>`;
+}
+function buildAssessment() {
+  const host = $('conceptList');
+  CONCEPTS.forEach((c, n) => {
+    const opts = c.opts.slice().sort(() => Math.random() - 0.5);
+    const d = document.createElement('div'); d.className = 'q';
+    d.innerHTML = `<div class="tag">${c.tag} · item ${n + 1}</div><p style="margin:6px 0"><b>${c.q}</b></p>` +
+      opts.map(o => `<label class="opt"><input type="radio" name="${c.id}" value="${o[0]}"><span>${o[1]}</span></label>`).join('') +
+      `<div class="btnrow"><button class="btn">Check answer</button></div><div class="fb" role="status"></div>`;
+    host.appendChild(d);
+    const fb = d.querySelector('.fb'); let done = false;
+    d.querySelector('button').addEventListener('click', () => {
+      const sel = d.querySelector('input:checked'); if (!sel) { fb.className = 'fb show bad'; fb.textContent = 'Choose an option first.'; return; }
+      const o = c.opts.find(x => x[0] === sel.value), good = c.opts.find(x => x[2]);
+      if (!done) { done = true; score.cDone++; if (o[2]) score.c++; updateScore(); }
+      fb.className = 'fb show ' + (o[2] ? 'ok' : 'bad');
+      fb.innerHTML = o[2] ? `<b>Correct.</b> ${o[3]}` : `<b>Not quite.</b> ${o[3]} <br>The best answer is: <b>${good[1]}</b>. ${good[3]}`;
+    });
+  });
+  const ph = $('probList');
+  const types = ['cssFromRate', 'doseForCss', 'vmaxFromCss', 'oralF', 'twoPoint', 'pctChange'];
+  types.forEach(t => renderProblem(ph, PROBLEMS[t], { regen: true, onResult: (ok) => { score.pTry[t] = true; if (ok) score.p[t] = true; updateScore(); } }));
+  updateScore();
+}
+
+/* ====================== init ====================== */
+function setStick(){const h=$('stickyTop').offsetHeight;document.documentElement.style.setProperty('--stickyTop',(h+8)+'px');}
+window.addEventListener('resize',setStick);
+initPresetSelect();
+loadPreset('phyIV');
+updateTheory();
+buildCases();
+buildAssessment();
+setStick();
+</script>
+</body>
+</html>
